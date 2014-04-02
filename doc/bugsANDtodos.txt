@@ -1,0 +1,17 @@
+BUGS
+- Limit to 99 when resource overflow updating resources														FIXED
+- Last text line is not shown in card description														FIXED
+- Remove status brought or in/out deck from card structure
+FIXED
+- Review when a card is applied just to a wall . It should be applied to tower.
+
+
+
+
+
+
+
+TODO
+- Grey out not playable cards																				DONE
+- Squares corners																							DONE
+

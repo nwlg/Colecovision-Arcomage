@@ -1,0 +1,55 @@
+
+
+
+	
+player_tower_height:	ds	1
+player_wall_height:		ds	1
+player_foes_value:		ds	1
+player_dungeon_value:	ds	1
+player_gems_value:		ds	1
+player_magic_value:		ds	1
+player_bricks_value:	ds	1
+player_quarry_value:	ds	1
+
+
+cpu_tower_height:		ds	1
+cpu_wall_height:		ds	1
+cpu_foes_value:			ds	1
+cpu_dungeon_value:		ds	1
+cpu_gems_value:			ds	1
+cpu_magic_value:		ds	1
+cpu_bricks_value:		ds	1
+cpu_quarry_value:		ds	1	
+
+player_hand:			ds	6
+cpu_hand:				ds 	6
+
+cursor_data				ds	2	;+0=0/1 +1=0-5
+turn:					ds	1	;0=player,1=cpu
+play_again				ds	1
+
+keyboard_pressed		ds	1
+cpu_delay				ds	1
+
+seed:					ds  2
+
+shop_card_list:			ds	7	;initialy 6 , future versions 7 (better scroll)
+
+shop_cards_in_deck:		ds	1
+shop_cards_owned:		ds	1
+shop_coins:				ds	2
+shop_filter:			ds	1	;0 all, 1 brown 2 blue 3 green 
+shop_action:			ds	5	;action message
+
+card_detail_buffer:
+tmp_buffer:				ds	300	;max 288 (shop cards)
+
+shop_card_deck_buffer:	ds	300
+
+filter_buffer:
+tmp_buffer2:			ds	80	
+
+tmp_buffer3:			ds	8
+
+shop_counters_buffer	ds	9 
+

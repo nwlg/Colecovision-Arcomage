@@ -1,0 +1,367 @@
+;--------------------------------------------------------------------------------------------------------------
+;Shop stuff
+shop_keyboard_polling:
+	ld		hl,KEY_RIGHT
+	call	get_keyboard
+	and		a
+	jr		nz,shop_keyboard_polling_KEY_RIGHT
+
+	ld		hl,KEY_DOWN
+	call	get_keyboard
+	and		a
+	jr		nz,shop_keyboard_polling_KEY_DOWN
+		
+	ld		hl,KEY_UP
+	call	get_keyboard
+	and		a
+	jr		nz,shop_keyboard_polling_KEY_UP
+
+	ld		hl,KEY_LEFT
+	call	get_keyboard
+	and		a
+	jr		nz,shop_keyboard_polling_KEY_LEFT
+
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	jr		nz,shop_keyboard_polling_KEY_SPACE
+
+	;ld		hl,KEY_ESC
+	;call	get_keyboard
+	;and		a
+
+	;esc
+
+
+	;no key was pressed , we should unset keyboard_pressed to 0
+	ld		hl,keyboard_pressed
+	xor		a
+	ld		[hl],a
+	
+	jr.		shop_keyboard_polling_end
+shop_keyboard_polling_KEY_RIGHT:
+
+	call	keyboard_proccess_key
+	and		a
+	jr.		z,shop_keyboard_polling_end					;key still pressed , exit
+
+	;update filter in memory
+	call	shop_move_filter_right
+	;prints filter in memory
+	call	print_filter
+
+	ld		a,[shop_filter]
+	and		a
+	jr		z,shop_keyboard_polling_KEY_RIGHT_filter_all
+	;populate shop card list depending on the color
+	ld		a,[shop_filter]								;TODO: probably I don't need to do it ... a is not destroyed by and a
+	call	search_firstcard_by_color					;a contains the card number on return
+	ld		b,1
+	jr		shop_keyboard_polling_KEY_RIGHT_do_filter_color
+	
+shop_keyboard_polling_KEY_RIGHT_filter_all:	
+	ld		b,0											;no filter
+	ld		a,[shop_card_list]							;first card for all filter will display first the current first card	
+
+shop_keyboard_polling_KEY_RIGHT_do_filter_color:	
+	;update card list
+	call	populate_shop_card_list
+	
+	;update	card action
+	ld		a,[shop_card_list+1]
+	call	print_shop_action
+	;print deck
+	call	shop_print_deck
+	;update	card detail
+	ld		a,[shop_card_list+1]
+	call	shop_print_card_detail
+	
+
+	jr		shop_keyboard_polling_end
+
+	
+	
+	
+	
+	
+shop_keyboard_polling_KEY_LEFT:
+
+	call	keyboard_proccess_key
+	and		a
+	jr		z,shop_keyboard_polling_end					;key still pressed , exit
+
+	;update filter left
+
+
+	jr		shop_keyboard_polling_end
+
+
+shop_keyboard_polling_KEY_DOWN:
+
+
+	call	keyboard_proccess_key
+	and		a
+	jr		z,shop_keyboard_polling_end					;key still pressed , exit
+
+
+	;update card deck down
+	ld		a,[shop_card_list+1]
+	call	populate_shop_card_list
+	;update	card action
+	ld		a,[shop_card_list+3]
+	call	print_shop_action
+	;update deck
+	call	shop_print_deck
+	;update	card detail
+	ld		a,[shop_card_list+3]
+	call	shop_print_card_detail
+
+
+
+	jr		shop_keyboard_polling_end
+	
+
+shop_keyboard_polling_KEY_UP:
+
+
+	call	keyboard_proccess_key
+	and		a
+	jr		z,shop_keyboard_polling_end					;key still pressed , exit
+
+
+	;update card deck up
+
+
+	jr		shop_keyboard_polling_end
+
+
+shop_keyboard_polling_KEY_SPACE:
+
+
+	call	keyboard_proccess_key
+	and		a
+	jr		z,shop_keyboard_polling_end					;key still pressed , exit
+
+	;perform action
+	ld		a,[shop_card_list+3]
+	call	shop_action_required
+
+	
+	jr		shop_keyboard_polling_end
+
+shop_keyboard_polling_end:
+
+	ret
+
+
+
+;end shop stuff
+;----------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+keyboard_polling:
+	ld		hl,KEY_RIGHT
+	call	get_keyboard
+	and		a
+	jr		nz,keyboard_polling_KEY_RIGHT
+
+	ld		hl,KEY_DOWN
+	call	get_keyboard
+	and		a
+	jr		nz,keyboard_polling_KEY_DOWN
+		
+	ld		hl,KEY_UP
+	call	get_keyboard
+	and		a
+	jr		nz,keyboard_polling_KEY_UP
+
+	ld		hl,KEY_LEFT
+	call	get_keyboard
+	and		a
+	jr		nz,keyboard_polling_KEY_LEFT
+
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	jr		nz,keyboard_polling_KEY_SPACE
+
+	;ld		hl,KEY_ESC
+	;call	get_keyboard
+	;and		a
+
+	;esc
+
+
+	;no key was pressed , we should unset keyboard_pressed to 0
+	ld		hl,keyboard_pressed
+	xor		a
+	ld		[hl],a
+	
+	jr.		keyboard_polling_end
+keyboard_polling_KEY_RIGHT:
+
+	call	keyboard_proccess_key
+	and		a
+	jr.		z,keyboard_polling_end					;key still pressed , exit
+
+	ld		hl,cursor_data+1
+	ld		a,[hl]
+	cp		5
+	jr		z,keyboard_polling_KEY_RIGHT_TO_0
+	inc		a
+	ld		[hl],a
+	jr		keyboard_polling_end
+keyboard_polling_KEY_RIGHT_TO_0:
+	ld		[hl],0
+	jr		keyboard_polling_end
+	
+keyboard_polling_KEY_LEFT:
+
+	call	keyboard_proccess_key
+	and		a
+	jr		z,keyboard_polling_end					;key still pressed , exit
+
+
+	ld		hl,cursor_data+1
+	ld		a,[hl]
+	and		a			;0?
+	jr		z,keyboard_polling_KEY_LEFT_TO_5
+	dec		a
+	ld		[hl],a
+	jr		keyboard_polling_end
+keyboard_polling_KEY_LEFT_TO_5:
+	ld		[hl],5
+	jr		keyboard_polling_end
+
+keyboard_polling_KEY_DOWN:
+
+
+	call	keyboard_proccess_key
+	and		a
+	jr		z,keyboard_polling_end					;key still pressed , exit
+
+
+
+	ld		hl,cursor_data
+	ld		a,[hl]
+	and		a
+	jr		z,keyboard_polling_KEY_DOWN_TO_1	
+	xor		a
+	ld		[hl],a
+	jr		keyboard_polling_end
+keyboard_polling_KEY_DOWN_TO_1:
+	ld		[hl],1	
+	jr		keyboard_polling_end
+	
+
+keyboard_polling_KEY_UP:
+
+
+	call	keyboard_proccess_key
+	and		a
+	jr		z,keyboard_polling_end					;key still pressed , exit
+
+
+	ld		hl,cursor_data
+	ld		a,[hl]
+	dec		a
+	jr		z,keyboard_polling_KEY_UP_TO_0	
+	ld		[hl],1
+	jr		keyboard_polling_end
+keyboard_polling_KEY_UP_TO_0:
+	ld		[hl],a	
+	jr		keyboard_polling_end
+
+
+keyboard_polling_KEY_SPACE:
+
+
+	call	keyboard_proccess_key
+	and		a
+	jr		z,keyboard_polling_end					;key still pressed , exit
+
+
+
+	ld		hl,cursor_data
+	ld		a,[hl]
+	and		a
+	jr		nz,keyboard_polling_call_discard
+	call	play_player_selected_card
+	;a=0 if card couldn't be played
+	and		a
+	jr		nz,keyboard_polling_KEY_SPACE_played
+	jr		keyboard_polling_end		;player still playing
+keyboard_polling_KEY_SPACE_played:	
+	ld		a,[play_again]
+	and		a							;play again ?;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	jr		nz,keyboard_polling_end		;yes=> don't update turn (still same player)
+	ld		a,1
+	ld		[turn],a					;cpu turn
+	jr		keyboard_polling_end
+	
+keyboard_polling_call_discard:
+	ld		a,1							;check 'don't drop flag'
+	call	discard_player_selected_card	
+	and		a							;was card discarded?
+	jr		nz,keyboard_polling_call_discard_done
+	jr		keyboard_polling_end
+keyboard_polling_call_discard_done:		;player still playing	
+	ld		a,1
+	ld		[turn],a					;cpu turn
+	jr		keyboard_polling_end
+
+keyboard_polling_end:
+
+	ret
+
+
+
+;process a key command if key was pressed after no key pressed.
+;must be called when a key is pressed
+;returns	a=0 if command should be executed, a=1 if may be executed and keyboard_pressed flag is set
+keyboard_proccess_key:
+	ld		hl,keyboard_pressed
+	ld		a,[hl]
+	and		a
+	jr		z,keyboard_not_previously_pressed
+	xor		a
+	ret								;ret a=0
+
+keyboard_not_previously_pressed:
+	ld		a,1
+	ld		[hl],a					;pressed flag set
+	ret								;ret a=1
+
+
+
+
+
+
+;hl keycode passed (from equs)
+;ret a =0 no pressed  ,a=1 pressed
+get_keyboard:
+	ld 		a, l
+	push 	hl
+	call 	SNSMAT
+	pop 	hl
+	and 	h
+	jr 		z, key_pressed
+	xor 	a
+	ret
+key_pressed:
+	ld a, 1
+	ret
+
+

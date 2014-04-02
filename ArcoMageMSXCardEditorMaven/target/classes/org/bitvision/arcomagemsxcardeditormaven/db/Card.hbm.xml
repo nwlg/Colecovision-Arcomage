@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+<!-- Generated 12-Feb-2014 00:19:26 by Hibernate Tools 3.6.0 -->
+<hibernate-mapping>
+    <class name="org.bitvision.arcomagemsxcardeditormaven.db.Card" table="CARD" catalog="TEST">
+        <id name="id" type="short">
+            <column name="ID" precision="4" scale="0" />
+            <!--<generator class="assigned" />-->
+            <generator class="identity" />
+        </id>
+        <property name="flags" type="short">
+            <column name="FLAGS" not-null="true" />
+        </property>
+
+        <property name="weight" type="short">
+            <column name="WEIGHT" not-null="true" />
+        </property>
+        <property name="cost" type="short">
+            <column name="COST" not-null="true" />
+        </property>
+
+        <property name="ownerTower" type="short">
+            <column name="OWNER_TOWER" not-null="true" />
+        </property>
+        <property name="ownerWall" type="short">
+            <column name="OWNER_WALL" not-null="true" />
+        </property>
+        <property name="enemyTower" type="short">
+            <column name="ENEMY_TOWER" not-null="true" />
+        </property>
+        <property name="enemyWall" type="short">
+            <column name="ENEMY_WALL" not-null="true" />
+        </property>
+        <property name="ownerBricks" type="short">
+            <column name="OWNER_BRICKS" not-null="true" />
+        </property>
+        <property name="enemyBricks" type="short">
+            <column name="ENEMY_BRICKS" not-null="true" />
+        </property>
+        <property name="ownerFoes" type="short">
+            <column name="OWNER_FOES" not-null="true" />
+        </property>
+        <property name="enemyFoes" type="short">
+            <column name="ENEMY_FOES" not-null="true" />
+        </property>
+        <property name="ownerGems" type="short">
+            <column name="OWNER_GEMS" not-null="true" />
+        </property>
+        <property name="enemyGems" type="short">
+            <column name="ENEMY_GEMS" not-null="true" />
+        </property>
+        <property name="ownerQuarry" type="short">
+            <column name="OWNER_QUARRY" not-null="true" />
+        </property>
+        <property name="enemyQuarry" type="short">
+            <column name="ENEMY_QUARRY" not-null="true" />
+        </property>
+        <property name="ownerDungeon" type="short">
+            <column name="OWNER_DUNGEON" not-null="true" />
+        </property>
+        <property name="enemyDungeon" type="short">
+            <column name="ENEMY_DUNGEON" not-null="true" />
+        </property>
+        <property name="ownerMagic" type="short">
+            <column name="OWNER_MAGIC" not-null="true" />
+        </property>
+        <property name="enemyMagic" type="short">
+            <column name="ENEMY_MAGIC" not-null="true" />
+        </property>
+        <property name="name" type="string">
+            <column name="NAME" length="16" not-null="true" />
+        </property>
+        <property name="text" type="string">
+            <column name="TEXT" length="40" not-null="true" />
+        </property>
+    </class>
+</hibernate-mapping>
