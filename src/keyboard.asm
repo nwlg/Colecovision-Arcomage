@@ -105,6 +105,17 @@ shop_keyboard_polling_KEY_DOWN:
 
 
 	;update card deck down
+	
+	ld		a,[shop_filter]
+	and		a
+	jr		nz,shop_keyboard_polling_KEY_DOWN_withFilter
+	ld		b,0
+	jr		shop_keyboard_polling_KEY_DOWN_Filter_set
+	
+shop_keyboard_polling_KEY_DOWN_withFilter:
+	ld		b,1
+shop_keyboard_polling_KEY_DOWN_Filter_set:
+	
 	ld		a,[shop_card_list+1]
 	call	populate_shop_card_list
 	;update	card action
