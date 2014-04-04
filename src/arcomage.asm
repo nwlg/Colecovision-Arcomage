@@ -227,6 +227,7 @@ BEGIN:
 	;call	show_all_patterns
 	
 	call	cls_screen
+	call	init_player_deck_status
 	call	shop_display_init_screen
 	
 	call	shop_main_loop
@@ -383,19 +384,26 @@ search_slot:
 ;copies from rom deck status to ram
 init_player_deck_status:
 	ld		b,MAX_CARDS_GAME+1
+	
 	ld		hl,cards_regs+1					;pointing at first card flag
 	ld		de,player_deck_status
-	ld		b,0
-	ld		c,CARD_REG_SIZE
+	
 init_player_deck_status_loop:
+	push	bc
 	ld		a,[hl]
 	and		11000000b
 	ld		[de],a							;TODO: check if I can use LDI
 
-	inc		hl
+	ld		b,0
+	ld		c,CARD_REG_SIZE
+
+	add		hl,bc
+
+
 	inc		de
-	dec		bc
+	pop		bc	
 	djnz	init_player_deck_status_loop
+
 
 	ret
 
@@ -532,9 +540,16 @@ calculate_cards_in_deck_loop_not_owned:
 ;modifies all basic registers
 shop_action_required:
 
-	call	get_card_address	
-	
+	call	get_card_address
 	inc		hl
+	inc		hl
+	ld		[tmp_buffer3],hl				;saving hl pointing at card weight
+
+	ld		hl,player_deck_status
+	ld		d,0
+	ld		e,a
+	add		hl,de
+	;dec		hl
 	push	hl
 	
 	ld		a,[hl]
@@ -549,6 +564,17 @@ shop_action_required_in:
 	set		7,a								;in deck
 shop_action_required_owned_done:
 	ld		[hl],a							;done, already in deck
+
+	;update counters
+	call	print_shop_counters
+	;update deck
+	call	shop_print_deck
+	;update shop action
+	ld		hl,shop_card_list+3
+	ld		a,[hl]
+	call	print_shop_action	
+
+	
 	jr		shop_action_required_done
 shop_action_required_buy:
 	;money owned is two bytes (no more than 999)
@@ -557,7 +583,7 @@ shop_action_required_buy:
 	;		else buying cancelled
 	;
 	
-	inc		hl
+	ld		hl,[tmp_buffer3]
 	ld		a,[hl]							;a card weight
 	call	get_card_price					;a card price
 	ld		c,a								;save card price on c

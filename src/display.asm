@@ -22,8 +22,12 @@ display_update_shop:
 ;a = card number
 print_shop_action:
 	
-	call	get_card_address			;based on card number on a, hl = card record address
-	inc		hl
+	ld		hl,player_deck_status
+	ld		d,0
+	ld		e,a
+	add		hl,de
+	;dec		hl
+	
 	ld		a,[hl]
 	bit		6,a
 	jr		nz,print_shop_action_owned
@@ -499,9 +503,24 @@ shop_print_card:
 	push	hl
 	pop		iy						;iy	card
 
+	
+	
+	ld		hl,player_deck_status
+	ld		d,0
+	ld		e,a
+	add		hl,de
+	;dec		hl
+	ld		d,[hl]					;d=actual card status (owner , in deck)	
+
 	ld		a,[iy+1]				;a=card flags
 	;push	af						;(*3)
+	and		00111111b				;delete default status flags 
+	or		d						;or actual status flags
+
 	ld		[tmp_buffer3+3],a		;saving flags
+	
+	
+	
 	
 	ld		a,[iy+2]				
 	ld		[tmp_buffer3+4],a		;saving weight (base price)
