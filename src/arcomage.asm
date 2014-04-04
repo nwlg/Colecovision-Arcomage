@@ -377,6 +377,29 @@ search_slot:
 
 
 
+
+
+
+;copies from rom deck status to ram
+init_player_deck_status:
+	ld		b,MAX_CARDS_GAME+1
+	ld		hl,cards_regs+1					;pointing at first card flag
+	ld		de,player_deck_status
+	ld		b,0
+	ld		c,CARD_REG_SIZE
+init_player_deck_status_loop:
+	ld		a,[hl]
+	and		11000000b
+	ld		[de],a							;TODO: check if I can use LDI
+
+	inc		hl
+	inc		de
+	dec		bc
+	djnz	init_player_deck_status_loop
+
+	ret
+
+
 ;shop routines
 
 
@@ -392,6 +415,8 @@ shop_main_loop:
 
 
 	ret
+
+
 
 
 

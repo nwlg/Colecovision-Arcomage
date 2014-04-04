@@ -51,5 +51,8 @@ tmp_buffer2:			ds	80
 
 tmp_buffer3:			ds	8
 
-shop_counters_buffer	ds	9 
+shop_counters_buffer:	ds	9 
+
+player_deck_status:		ds	MAX_CARDS_GAME+1		;describes whether card is owned and in deck (&b01000000 and &b10000000 )
+
 
