@@ -860,7 +860,7 @@ populate_shop_card_list_next_filter_loop:
 ;Beware! we should have at least a card of each color in deck
 ;modifies af,bc,de,hl
 search_firstcard_by_color:
-	ld		d,1							;first card counter
+	ld		d,0							;first card counter
 	cp		1
 	jr		z,search_firstcard_by_color_brown
 	cp		2
