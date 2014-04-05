@@ -126,7 +126,30 @@ shop_keyboard_polling_KEY_UP:
 	jr		z,shop_keyboard_polling_end					;key still pressed , exit
 
 
-	;update card deck up
+	;update card deck up	
+	ld		a,[shop_filter]
+	and		a
+	jr		nz,shop_keyboard_polling_KEY_UP_withFilter
+	ld		b,0
+	jr		shop_keyboard_polling_KEY_UP_Filter_set
+	
+shop_keyboard_polling_KEY_UP_withFilter:
+	ld		b,1
+shop_keyboard_polling_KEY_UP_Filter_set:
+	push	bc
+	ld		a,[shop_card_list]
+	call	search_firstcard_backward
+	pop		bc											;b filtered option is set
+														;a is set
+	call	populate_shop_card_list
+	;update	card action
+	ld		a,[shop_card_list+3]
+	call	print_shop_action
+	;update deck
+	call	shop_print_deck
+	;update	card detail
+	ld		a,[shop_card_list+3]
+	call	shop_print_card_detail
 
 
 	jr		shop_keyboard_polling_end

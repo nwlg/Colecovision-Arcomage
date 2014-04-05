@@ -795,12 +795,28 @@ populate_shop_card_list_next:
 	inc		a
 	ret
 
-
 populate_shop_card_list_next_equal:
 	xor		a
 
 	ret
 	
+
+;a = current card
+;return a = previous card
+populate_shop_card_list_prev:
+	cp		0
+	jr		z,populate_shop_card_list_prev_reset
+	dec		a						;easy , just the prev card in deck
+	ret	
+
+populate_shop_card_list_prev_reset:
+	ld		a,MAX_CARDS_GAME		;last one
+	ret
+
+
+
+
+
 	
 
 
@@ -877,6 +893,47 @@ search_firstcard_by_color_found:
 	ret
 
 
+
+
+;a = current card
+;b = 0 not filtered, 1 filtered
+;returns a = previous card
+;modifies all basic regs
+search_firstcard_backward:
+	dec		b
+	jr		z,search_firstcard_backward_filtered
+	;not filter is needed
+	call	populate_shop_card_list_prev
+	ret
+	
+search_firstcard_backward_filtered:
+	push	af
+	call	get_card_address
+	inc		hl
+	ld		b,[hl]	
+	ld		a,b
+	and		0x07
+	ld		b,a										;b holds color flags to compare
+
+search_firstcard_backward_filtered_loop:	
+	pop		af										
+	call	populate_shop_card_list_prev			;next card (without taking into account color)
+	push	af
+	push	bc
+	
+	call	get_card_address
+	
+	pop		bc
+	
+	inc		hl										;hl pointing at flags mem address
+	
+	ld		a,[hl]									;flags on a
+	and		b										;zero if it's not same color
+	jr		z,search_firstcard_backward_filtered_loop
+	;found!	, ret a
+	
+	pop		af										;set stack pointer in right mem address
+	ret
 
 
 
