@@ -228,6 +228,7 @@ BEGIN:
 	
 	call	cls_screen
 	call	init_player_deck_status
+	call	shop_init_counters
 	call	shop_display_init_screen
 	
 	call	shop_main_loop
@@ -381,6 +382,11 @@ search_slot:
 
 
 
+
+;shop routines
+
+
+
 ;copies from rom deck status to ram
 init_player_deck_status:
 	ld		b,MAX_CARDS_GAME+1
@@ -395,7 +401,7 @@ init_player_deck_status_loop:
 	ld		[de],a							;TODO: check if I can use LDI
 
 	ld		b,0
-	ld		c,CARD_REG_SIZE
+	ld		c,CARD_REG_SIZE					;TODO: can I optimize this bit?
 
 	add		hl,bc
 
@@ -408,7 +414,37 @@ init_player_deck_status_loop:
 	ret
 
 
-;shop routines
+;inits cards owned and cards in deck vars
+;destroys all basic regs
+shop_init_counters:
+	xor		a
+	ld		[shop_cards_in_deck],a
+	ld		[shop_cards_owned],a
+	
+	ld		b,MAX_CARDS_GAME+1
+	ld		hl,player_deck_status
+
+shop_init_counters_loop:	
+	ld		a,[hl]
+	bit		7,a
+	jr		z,shop_init_counters_dont_add_indeck
+	push	af
+	ld		a,[shop_cards_in_deck]
+	inc		a
+	ld		[shop_cards_in_deck],a
+	pop		af
+shop_init_counters_dont_add_indeck:
+	bit		6,a
+	jr		z,shop_init_counters_dont_add_owned
+	ld		a,[shop_cards_owned]
+	inc		a
+	ld		[shop_cards_owned],a
+	inc		hl
+shop_init_counters_dont_add_owned:	
+	djnz	shop_init_counters_loop
+
+	ret
+
 
 
 shop_main_loop:
@@ -559,9 +595,19 @@ shop_action_required:
 	jr		z,shop_action_required_in		;not in deck -> include in deck
 	;in deck -> exclude from deck
 	res		7,a								;removed from deck
+	push	af								;update shop_cards_in_deck counter
+	ld		a,[shop_cards_in_deck]
+	dec		a
+	ld		[shop_cards_in_deck],a
+	pop		af
 	jr		shop_action_required_owned_done
 shop_action_required_in:
 	set		7,a								;in deck
+	push	af								;update shop_cards_in_deck counter
+	ld		a,[shop_cards_in_deck]
+	inc		a
+	ld		[shop_cards_in_deck],a
+	pop		af	
 shop_action_required_owned_done:
 	ld		[hl],a							;done, already in deck
 
@@ -630,6 +676,14 @@ shop_action_required_can_buy:
 	ld		a,[hl]
 	or		64							;owned flag set
 	ld		[hl],a
+	
+	
+	;update shop_cards_owned counter
+	ld		a,[shop_cards_owned]
+	inc		a							;one more
+	ld		[shop_cards_owned],a
+
+	
 	;update counters
 	call	print_shop_counters
 	;update deck
@@ -1773,14 +1827,6 @@ init_vars:
 	ld		[hl],a
 	
 	
-	ld		hl,shop_cards_in_deck
-	ld		a,10
-	ld		[hl],a
-
-	ld		hl,shop_cards_owned
-	ld		a,21
-	ld		[hl],a
-
 	ld		hl,shop_coins
 	ld		a,0x38					;824 dec = 0x0338 hex
 	ld		[hl],a
