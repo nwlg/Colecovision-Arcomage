@@ -448,6 +448,7 @@ shop_init_counters_dont_add_owned:
 
 
 shop_main_loop:
+;Following Jon Cortazar advices 
 	
 	call	shop_keyboard_polling
 	
@@ -464,8 +465,42 @@ shop_main_loop:
 
 
 
+;this routine must be called after shop_move_filter_right or shop_move_filter_left
+;modifies all basic registers
+shop_filter_leftright_common_code:
+
+	;prints filter in memory
+	call	print_filter
+
+	ld		a,[shop_filter]
+	and		a
+	jr		z,shop_filter_leftright_common_code_all
+	;populate shop card list depending on the color
+	ld		a,[shop_filter]								;TODO: probably I don't need to do it ... a is not destroyed by and a
+	call	search_firstcard_by_color					;a contains the card number on return
+	ld		b,1
+	jr		shop_filter_leftright_common_code_color
+	
+shop_filter_leftright_common_code_all:	
+	ld		b,0											;no filter
+	ld		a,[shop_card_list]							;first card for all filter will display first the current first card	
+
+shop_filter_leftright_common_code_color:	
+	;update card list
+	call	populate_shop_card_list
+	
+	;update	card action
+	ld		a,[shop_card_list+1]
+	call	print_shop_action
+	;print deck
+	call	shop_print_deck
+	;update	card detail
+	ld		a,[shop_card_list+1]
+	call	shop_print_card_detail
 
 
+
+	ret
 
 
 
