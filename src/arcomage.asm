@@ -157,6 +157,13 @@ SHOP_TOKEN_GREEN_OFFSET		equ	18
 SHOP_TOKEN_BLUE				equ	1
 SHOP_TOKEN_BLUE_GREYOUT		equ	154
 
+;----------------------------------------------
+;main menu
+MMENU_TITLE					equ	172
+MMENU_SUBTITLE				equ	172+32
+MMENU_CURSOR_START			equ	172-3+(32*7)			;it will be a sprite later on
+MMENU_FIRST_OPTION_START	equ 172+32*7
+
 
 ;----------------------------------------------
 CARD_NW_TILE				equ	94
@@ -218,113 +225,12 @@ BEGIN:
 	call	load_sprites
 
 	call	init_vars
-	/*
-	call	load_main_screen
-	call	display_two_digits_counters
-	call	display_one_digits_counters
-	call	display_towers_walls
-	*/
+	
 	;call	show_all_patterns
 	
-	call	cls_screen
-	call	init_player_deck_status
-	call	shop_init_counters
-	call	shop_display_init_screen
+	call	init_main_menu
+	call	mmenu_main_loop
 	
-	call	shop_main_loop
-	
-	jr		$
-	
-	call	display_player_hand
-
-	xor		a
-	push	af							;previous turn player , initially 0
-	
-main_loop:
-
-
-	halt								;vdp int after painting screen (dump)
-
-	pop		af							
-	and		a							;how was the previous player/cpu?
-	jr		z,main_loop_previous_player
-	ld		a,[turn]					;previous was cpu
-	dec		a							;if non zero flag => a was 0 => actual player is the player
-	call	nz,update_player_turn_resources
-
-	jr		main_loop_previous_check_end
-	
-main_loop_previous_player:		
-	ld		a,[turn]
-	dec		a							;if zero flag => a was 1 => actual player is cpu
-	call	z,update_cpu_turn_resources
-
-
-
-main_loop_previous_check_end:
-	ld		a,[turn]
-	;save prevous player
-	push	af
-	
-	and		a							;who's next?
-	jr		nz,main_loop_cpu_turn		
-
-	call	keyboard_polling
-
-main_loop_not_keyboard_polling:
-
-
-	ld		hl,cursor_data+1			;draw card TODO: make sub
-	ld		a,[hl]
-	ld		b,0
-	ld		c,a
-	ld		hl,player_hand
-	add		hl,bc
-	ld		a,[hl]
-	ld		l,LCARDART_F_TILE
-	call	display_card
-
-	
-	jr		main_loop_turn_check_end
-
-main_loop_cpu_turn:						;cpu turn
-	ld		a,[cpu_delay]
-	dec		a
-	ld		[cpu_delay],a
-	jr		nz,main_loop_turn_check_end	;delay (cpu logic will be apply later) (delay)
-	call	cpu_turn
-	ld		a,120							;reset delay
-	ld		[cpu_delay],a
-main_loop_turn_check_end:
-
-
-	;general refresh
-	call	display_two_digits_counters
-	call	display_one_digits_counters
-	call	display_towers_walls
-
-
-	call	display_cursor
-
-
-	;delay
-
-	ld		hl,0
-main_loop_delay:		
-	ld		b,0
-main_loop_delay_2:
-	
-	djnz	main_loop_delay_2
-	dec		hl
-	jr		nz,main_loop_delay
-	;;;;;;;;;;;;;;;
-	
-	
-
-
-
-	
-	jr		main_loop
 	
 	ret
 
@@ -462,7 +368,192 @@ shop_main_loop:
 	ret
 
 
+;main menu main loop
+mmenu_main_loop:
+	call	mmenu_keyboard_polling
+	
+	halt
+	
+	jr		mmenu_main_loop
 
+	ret
+
+
+	
+	
+;battle main loop
+battle_main_loop:
+	xor		a
+	push	af							;previous turn player , initially 0
+
+	halt								;vdp int after painting screen (dump)
+
+	pop		af							
+	and		a							;how was the previous player/cpu?
+	jr		z,battle_main_loop_previous_player
+	ld		a,[turn]					;previous was cpu
+	dec		a							;if non zero flag => a was 0 => actual player is the player
+	call	nz,update_player_turn_resources
+
+	jr		battle_main_loop_previous_check_end
+	
+battle_main_loop_previous_player:		
+	ld		a,[turn]
+	dec		a							;if zero flag => a was 1 => actual player is cpu
+	call	z,update_cpu_turn_resources
+
+
+
+battle_main_loop_previous_check_end:
+	ld		a,[turn]
+	;save prevous player
+	push	af
+	
+	and		a							;who's next?
+	jr		nz,battle_main_loop_cpu_turn		
+
+	call	keyboard_polling
+
+battle_main_loop_not_keyboard_polling:
+
+
+	ld		hl,cursor_data+1			;draw card TODO: make sub
+	ld		a,[hl]
+	ld		b,0
+	ld		c,a
+	ld		hl,player_hand
+	add		hl,bc
+	ld		a,[hl]
+	ld		l,LCARDART_F_TILE
+	call	display_card
+
+	
+	jr		battle_main_loop_turn_check_end
+
+battle_main_loop_cpu_turn:						;cpu turn
+	ld		a,[cpu_delay]
+	dec		a
+	ld		[cpu_delay],a
+	jr		nz,battle_main_loop_turn_check_end	;delay (cpu logic will be apply later) (delay)
+	call	cpu_turn
+	ld		a,120							;reset delay
+	ld		[cpu_delay],a
+battle_main_loop_turn_check_end:
+
+
+	;general refresh
+	call	display_two_digits_counters
+	call	display_one_digits_counters
+	call	display_towers_walls
+
+
+	call	display_cursor
+
+
+	;delay
+
+	ld		hl,0
+battle_main_loop_delay:		
+	ld		b,0
+battle_main_loop_delay_2:
+	
+	djnz	battle_main_loop_delay_2
+	dec		hl
+	jr		nz,battle_main_loop_delay
+	;;;;;;;;;;;;;;;
+	
+	jr		battle_main_loop	
+	
+	ret
+
+	
+	
+	
+
+;main menu routines	
+;if mmenu_position<5 then mmenu_position=mmenu_position+1 else mmenu_position=0
+mmenu_update_next_option:
+	ld		a,[mmenu_position]
+	cp		4
+	jr		z,mmenu_update_next_option_reset
+	inc		a
+	ld		[mmenu_position],a
+	ret
+
+mmenu_update_next_option_reset:
+	xor		a
+	ld		[mmenu_position],a	
+	ret
+	
+
+	
+	
+mmenu_update_prev_option:
+	ld		a,[mmenu_position]
+	and		a									;0?
+	jr		z,mmenu_update_prev_option_reset
+	dec		a
+	ld		[mmenu_position],a
+	ret
+
+mmenu_update_prev_option_reset:
+	ld		a,4
+	ld		[mmenu_position],a	
+	ret
+	
+	
+
+mmenu_perform_action:
+	ld		a,[mmenu_position]
+	cp		0
+	jr		z,mmenu_perform_action_noactionyet
+	
+	cp		1
+	jr		z,mmenu_init_shop
+	
+	cp		2
+	jr		z,mmenu_init_battle
+	
+	cp		3
+	jr		z,mmenu_perform_action_noactionyet
+	
+	cp		4
+	jr		z,mmenu_perform_action_noactionyet
+	
+	
+mmenu_perform_action_noactionyet:
+	
+	ret
+
+
+mmenu_init_shop:
+	call	cls_screen
+	call	init_player_deck_status
+	call	shop_init_counters
+	call	shop_display_init_screen
+	
+	call	shop_main_loop
+	ret
+
+	
+mmenu_init_battle:
+	call	display_player_hand
+	call	load_main_screen
+	call	display_two_digits_counters
+	call	display_one_digits_counters
+	call	display_towers_walls
+	
+	call	battle_main_loop
+
+	ret
+	
+;main menu routines END		
+
+
+
+	
+	
+	
 
 
 ;this routine must be called after shop_move_filter_right or shop_move_filter_left
@@ -1902,7 +1993,7 @@ init_vars:
 	ld		[hl],0
 
 	ld		hl,cpu_delay
-	ld		[hl],5
+	ld		[hl],120
 	
 	;shop
 	ld		hl,shop_card_list
@@ -1924,8 +2015,10 @@ init_vars:
 	ld		[hl],a
 	inc		hl
 	ld		a,0x03
-	ld		[hl],a
+	ld		[hl],a	
 	
+	ld		a,0
+	ld		[mmenu_position],a	
 	
 	ret
 

@@ -41,6 +41,9 @@ shop_coins:				ds	2
 shop_filter:			ds	1	;0 all, 1 brown 2 blue 3 green 
 shop_action:			ds	5	;action message
 
+mmenu_position:			ds	1	;0-first,..
+
+
 card_detail_buffer:
 tmp_buffer:				ds	300	;max 288 (shop cards)
 

@@ -577,9 +577,29 @@ shop_out_text:
 shop_buy_text:
 	db	">>BUY"
 
-
-
-
+;TODO: it will be changed for something more graphical
+main_menu_title:
+	db	"ARCOMAGE  MSX"
+main_menu_subtitle:
+	db	"BY      BITVISION"
+	
+main_menu_cursor:
+	db	40,42
+	
+main_menu_option0_txt:
+	db	"STORY MODE"
+main_menu_option1_txt:
+	db  "SHOP"
+main_menu_option2_txt:
+	db	"QUICK GAME"
+main_menu_option3_txt:
+	db	"SAVE"
+main_menu_option4_txt:
+	db	"LOAD"
+	
+	
+	
+	
 	
 sprt_play:
 	db $00,$00,$00,$00,$00,$00,$E8,$A8

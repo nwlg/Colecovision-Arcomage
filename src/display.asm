@@ -1365,7 +1365,8 @@ print_card_mem_color_end:
 ;hl	dest
 ;a		lines
 ;ix	src
-;returns a=0 if zero was found, a=1 if zero wan't found
+;returns a=0 if zero was found, a=1 if zero wasn't found
+;all basic registers are modified
 print_string0_mem:
 print_string0_mem_line_loop:	
 	ld		b,CARD_TEXT_WIDTH
@@ -1797,6 +1798,117 @@ calc_three_digits_counter:
 
 
 
+	
+	
+	
+	
+;main menu code	
+;
+init_main_menu:
+	
+	call	cls_screen
+	
+	;extra graphics here
+	
+	
+	ld		hl,main_menu_title				;title
+	ld		de,NAMTBL+MMENU_TITLE
+	ld		bc,8
+	call	0x005c
+	ld		hl,main_menu_title+8			;title next line
+	ld		de,NAMTBL+MMENU_TITLE+32
+	ld		bc,5
+	call	0x005c
+
+	ld		hl,main_menu_subtitle			;subtitle
+	ld		de,NAMTBL+MMENU_TITLE+(32*3)
+	ld		bc,8
+	call	0x005c
+	ld		hl,main_menu_subtitle+8			;subtitle next line
+	ld		de,NAMTBL+MMENU_TITLE+(32*4)
+	ld		bc,9
+	call	0x005c
+
+	
+	;options
+	ld		hl,main_menu_option0_txt			
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START
+	ld		bc,10
+	call	0x005c
+
+	ld		hl,main_menu_option1_txt			
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*2)
+	ld		bc,4
+	call	0x005c
+	
+	ld		hl,main_menu_option2_txt			
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*4)
+	ld		bc,10
+	call	0x005c
+	
+	ld		hl,main_menu_option3_txt			
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*6)
+	ld		bc,4
+	call	0x005c
+	
+	ld		hl,main_menu_option4_txt			
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*8)
+	ld		bc,4
+	call	0x005c
+		
+	call	mmenu_display_cursor
+	
+	ret
+	
+;TODO: /////////////this is temporary code. Final version will NEVER be like this	
+;af,hl,bc,de modified	
+mmenu_display_cursor:
+	;we will use sprites rather than tiles, but this is a temporary quick solution
+	;
+	
+	;delete all posible positions
+	ld		b,5
+	ld		hl,NAMTBL+MMENU_CURSOR_START
+	ld		de,63
+mmenu_display_cursor_loop:
+	ld		a,0
+	call	0x004d
+
+	inc		hl
+	ld		a,0
+	call	0x004d
+	
+	add		hl,de
+	djnz	mmenu_display_cursor_loop
+
+	;calculate de reg value (dest at vram) based on MMENU_CURSOR_START and mmenu_position
+	;de=MMENU_CURSOR_START + (64*mmenu_position)
+	ld		h,0
+	ld		a,[mmenu_position]
+	ld		l,a								;hl=mmenu_position
+	REPEAT	6
+			sla		l
+			rl		h
+	ENDREPEAT
+											;hl=mmenu_position*64
+	ld		de,NAMTBL+MMENU_CURSOR_START
+	add		hl,de
+	
+	ex		de,hl	
+	ld		hl,main_menu_cursor
+	ld		bc,2
+	call	0x005c
+
+	ret
+
+
+;/////////////this is temporary code. Final version will NEVER be like this END
+	
+	
+	
+;main menu code END	
+	
+	
 
 
 ;2 digits version

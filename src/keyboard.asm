@@ -1,4 +1,77 @@
 ;--------------------------------------------------------------------------------------------------------------
+;Main menu stuff
+
+;--------------------------------------------------------------------------------------------------------------
+;Shop stuff
+mmenu_keyboard_polling:
+	ld		hl,KEY_DOWN
+	call	get_keyboard
+	and		a
+	jr		nz,mmenu_keyboard_polling_KEY_DOWN
+		
+	ld		hl,KEY_UP
+	call	get_keyboard
+	and		a
+	jr		nz,mmenu_keyboard_polling_KEY_UP
+
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	jr		nz,mmenu_keyboard_polling_KEY_SPACE
+
+	;no key was pressed , we should unset keyboard_pressed to 0
+	ld		hl,keyboard_pressed
+	xor		a
+	ld		[hl],a
+	
+	jr.		mmenu_keyboard_polling_end
+mmenu_keyboard_polling_KEY_DOWN:
+
+	call	keyboard_proccess_key
+	and		a
+	jr.		z,mmenu_keyboard_polling_end					;key still pressed , exit
+
+	;down action
+	call	mmenu_update_next_option
+	call	mmenu_display_cursor
+	
+	jr		mmenu_keyboard_polling_end
+
+mmenu_keyboard_polling_KEY_UP:
+
+	call	keyboard_proccess_key
+	and		a
+	jr.		z,mmenu_keyboard_polling_end					;key still pressed , exit
+
+	;up action
+	call	mmenu_update_prev_option
+	call	mmenu_display_cursor
+
+	jr		mmenu_keyboard_polling_end
+
+mmenu_keyboard_polling_KEY_SPACE:
+
+	call	keyboard_proccess_key
+	and		a
+	jr.		z,mmenu_keyboard_polling_end					;key still pressed , exit
+
+	;space action
+	call	mmenu_perform_action
+		
+	jr		mmenu_keyboard_polling_end
+
+
+
+
+
+mmenu_keyboard_polling_end:
+	
+	ret
+
+
+;
+
+;--------------------------------------------------------------------------------------------------------------
 ;Shop stuff
 shop_keyboard_polling:
 	ld		hl,KEY_RIGHT
