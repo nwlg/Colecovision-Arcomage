@@ -384,11 +384,15 @@ mmenu_main_loop:
 ;battle main loop
 battle_main_loop:
 	xor		a
-	push	af							;previous turn player , initially 0
+	ld		[prev_turn],a
+	;push	af							;previous turn player , initially 0
+
+battle_main_loop_loop:					;TODO:tidy this labels, initalization , etc up
 
 	halt								;vdp int after painting screen (dump)
 
-	pop		af							
+	;pop		af
+	ld		a,[prev_turn]							
 	and		a							;how was the previous player/cpu?
 	jr		z,battle_main_loop_previous_player
 	ld		a,[turn]					;previous was cpu
@@ -407,7 +411,8 @@ battle_main_loop_previous_player:
 battle_main_loop_previous_check_end:
 	ld		a,[turn]
 	;save prevous player
-	push	af
+	ld		[prev_turn],a
+	;push	af
 	
 	and		a							;who's next?
 	jr		nz,battle_main_loop_cpu_turn		
@@ -462,7 +467,7 @@ battle_main_loop_delay_2:
 	jr		nz,battle_main_loop_delay
 	;;;;;;;;;;;;;;;
 	
-	jr		battle_main_loop	
+	jr		battle_main_loop_loop	
 	
 	ret
 
@@ -471,40 +476,40 @@ battle_main_loop_delay_2:
 	
 
 ;main menu routines	
-;if mmenu_position<5 then mmenu_position=mmenu_position+1 else mmenu_position=0
+;if mmenu_option<5 then mmenu_position=mmenu_option+1 else mmenu_option=0
 mmenu_update_next_option:
-	ld		a,[mmenu_position]
+	ld		a,[mmenu_option]
 	cp		4
 	jr		z,mmenu_update_next_option_reset
 	inc		a
-	ld		[mmenu_position],a
+	ld		[mmenu_option],a
 	ret
 
 mmenu_update_next_option_reset:
 	xor		a
-	ld		[mmenu_position],a	
+	ld		[mmenu_option],a	
 	ret
 	
 
 	
 	
 mmenu_update_prev_option:
-	ld		a,[mmenu_position]
+	ld		a,[mmenu_option]
 	and		a									;0?
 	jr		z,mmenu_update_prev_option_reset
 	dec		a
-	ld		[mmenu_position],a
+	ld		[mmenu_option],a
 	ret
 
 mmenu_update_prev_option_reset:
 	ld		a,4
-	ld		[mmenu_position],a	
+	ld		[mmenu_option],a	
 	ret
 	
 	
 
 mmenu_perform_action:
-	ld		a,[mmenu_position]
+	ld		a,[mmenu_option]
 	cp		0
 	jr		z,mmenu_perform_action_noactionyet
 	
@@ -537,11 +542,12 @@ mmenu_init_shop:
 
 	
 mmenu_init_battle:
-	call	display_player_hand
 	call	load_main_screen
 	call	display_two_digits_counters
 	call	display_one_digits_counters
 	call	display_towers_walls
+	call	display_player_hand
+
 	
 	call	battle_main_loop
 
@@ -2018,7 +2024,7 @@ init_vars:
 	ld		[hl],a	
 	
 	ld		a,0
-	ld		[mmenu_position],a	
+	ld		[mmenu_option],a	
 	
 	ret
 

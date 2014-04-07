@@ -1884,7 +1884,7 @@ mmenu_display_cursor_loop:
 	;calculate de reg value (dest at vram) based on MMENU_CURSOR_START and mmenu_position
 	;de=MMENU_CURSOR_START + (64*mmenu_position)
 	ld		h,0
-	ld		a,[mmenu_position]
+	ld		a,[mmenu_option]
 	ld		l,a								;hl=mmenu_position
 	REPEAT	6
 			sla		l
