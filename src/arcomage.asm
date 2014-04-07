@@ -2040,9 +2040,6 @@ init_vars:
 	include "cards.asm"
 
 
-drop_text:
-	db	"DROP",0
-
 
 	page 3
 	org	0xc000

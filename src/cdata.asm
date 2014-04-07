@@ -553,6 +553,11 @@ shop_card_green_topborder:
 	ENDREPEAT
 	db	GREEN_SQUARE_CORNER_NW+SQUARE_OFFSET_CORNER_NE
 
+
+
+drop_text:
+	db	"DROP",0
+
 shop_filter_title:
 	db	"FILTER"
 
