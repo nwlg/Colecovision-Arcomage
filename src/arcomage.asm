@@ -22,6 +22,8 @@ JIFFY  equ 0xFC9E
 
 SNSMAT equ 0x0141  ; keyb bios call	
 
+CLIKSW equ 0xF3DB  ; bios click switch
+
 
 ;-----------------------------------------------
 ;screen locations for counters and widgets

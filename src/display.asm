@@ -2114,6 +2114,10 @@ screen2x16:
 	ld		[hl],1
 	call    0x062
 
+;click off	
+	xor	a		
+	ld	[CLIKSW],a
+		
 ;- screen 2
 	ld a,2
 	call 0x005f
