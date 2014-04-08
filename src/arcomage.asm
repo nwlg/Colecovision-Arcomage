@@ -225,11 +225,13 @@ BEGIN:
 	call	load_sprites
 
 	call	init_vars
+
+	call	init_player_deck_status
 	
 	;call	show_all_patterns
-	
+main_menu_entry_point:	
 	call	init_main_menu
-	call	mmenu_main_loop
+	jr.		mmenu_main_loop
 	
 	
 	ret
@@ -533,7 +535,6 @@ mmenu_perform_action_noactionyet:
 
 mmenu_init_shop:
 	call	cls_screen
-	call	init_player_deck_status
 	call	shop_init_counters
 	call	shop_display_init_screen
 	
@@ -2003,12 +2004,12 @@ init_vars:
 	
 	;shop
 	ld		hl,shop_card_list
-	ld		a,0
+	xor		a
 
 	REPEAT	6
 	ld		[hl],a
 	inc		hl
-	add		a,20
+	inc		a
 	ENDREPEAT
 	
 	ld		hl,shop_filter

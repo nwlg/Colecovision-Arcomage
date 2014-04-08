@@ -1,8 +1,6 @@
 ;--------------------------------------------------------------------------------------------------------------
 ;Main menu stuff
 
-;--------------------------------------------------------------------------------------------------------------
-;Shop stuff
 mmenu_keyboard_polling:
 	ld		hl,KEY_DOWN
 	call	get_keyboard
@@ -61,9 +59,6 @@ mmenu_keyboard_polling_KEY_SPACE:
 	jr		mmenu_keyboard_polling_end
 
 
-
-
-
 mmenu_keyboard_polling_end:
 	
 	ret
@@ -97,12 +92,13 @@ shop_keyboard_polling:
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
-	jr		nz,shop_keyboard_polling_KEY_SPACE
+	jr.		nz,shop_keyboard_polling_KEY_SPACE
 
-	;ld		hl,KEY_ESC
-	;call	get_keyboard
-	;and		a
-
+	ld		hl,KEY_ESC
+	call	get_keyboard
+	and		a
+	jr.		nz,shop_keyboard_polling_KEY_ESC
+	
 	;esc
 
 
@@ -123,7 +119,7 @@ shop_keyboard_polling_KEY_RIGHT:
 	
 	call	shop_filter_leftright_common_code
 
-	jr		shop_keyboard_polling_end
+	jr.		shop_keyboard_polling_end
 
 	
 	
@@ -143,13 +139,6 @@ shop_keyboard_polling_KEY_LEFT:
 	call	shop_move_filter_left
 
 	call	shop_filter_leftright_common_code
-
-
-
-
-
-
-
 
 
 	jr		shop_keyboard_polling_end
@@ -242,6 +231,25 @@ shop_keyboard_polling_KEY_SPACE:
 	
 	jr		shop_keyboard_polling_end
 
+	
+	
+shop_keyboard_polling_KEY_ESC:
+	call	keyboard_proccess_key
+	and		a
+	jr.		z,shop_keyboard_polling_end					;key still pressed , exit
+	
+	;escape action
+	;TODO: ask about exiting
+	;TODO: try to avoid this pop stuff
+	pop		af 												;mmloop ret address is in the stack
+	pop		af
+	pop		af
+	pop		af
+	jr.		main_menu_entry_point
+	
+	
+	
+	
 shop_keyboard_polling_end:
 
 	ret
@@ -290,13 +298,13 @@ keyboard_polling:
 	and		a
 	jr		nz,keyboard_polling_KEY_SPACE
 
-	;ld		hl,KEY_ESC
-	;call	get_keyboard
-	;and		a
+	ld		hl,KEY_ESC
+	call	get_keyboard
+	and		a
+	jr.		nz,keyboard_polling_KEY_ESC
+	
 
-	;esc
-
-
+	
 	;no key was pressed , we should unset keyboard_pressed to 0
 	ld		hl,keyboard_pressed
 	xor		a
@@ -315,10 +323,10 @@ keyboard_polling_KEY_RIGHT:
 	jr		z,keyboard_polling_KEY_RIGHT_TO_0
 	inc		a
 	ld		[hl],a
-	jr		keyboard_polling_end
+	jr.		keyboard_polling_end
 keyboard_polling_KEY_RIGHT_TO_0:
 	ld		[hl],0
-	jr		keyboard_polling_end
+	jr.		keyboard_polling_end
 	
 keyboard_polling_KEY_LEFT:
 
@@ -415,6 +423,24 @@ keyboard_polling_call_discard_done:		;player still playing
 	ld		[turn],a					;cpu turn
 	jr		keyboard_polling_end
 
+	
+	
+keyboard_polling_KEY_ESC:
+	call	keyboard_proccess_key
+	and		a
+	jr.		z,keyboard_polling_end					;key still pressed , exit
+	
+	;escape action
+	;TODO: ask about exiting
+	;TODO: try to avoid this pop stuff
+	call	hide_cursor_sprites
+	
+	pop		af 										;mmloop ret address is in the stack
+	pop		af
+	pop		af
+	pop		af
+	jr.		main_menu_entry_point
+	
 keyboard_polling_end:
 
 	ret

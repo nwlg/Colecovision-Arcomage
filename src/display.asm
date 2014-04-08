@@ -895,6 +895,32 @@ display_cursor_color_end:
 
 	ret
 
+	
+hide_cursor_sprites:
+	ld		hl,tmp_buffer
+	push	hl
+	pop		ix
+	
+	ld		[ix],193					;>192
+	ld		[ix+1],0
+	ld		[ix+2],0
+	ld		[ix+3],13
+	
+	ld		[ix+4],193					;>192
+	ld		[ix+5],0
+	ld		[ix+6],4
+	ld		[ix+7],13
+
+	ld 		hl,tmp_buffer
+	ld 		de,SPRATR
+	ld 		bc,2*4 ;(2 sprites * 4 attributes)
+	call 	0x005c		;copia a memoria de video
+
+
+	ret
+	
+	
+	
 
 ;shows player minicards
 display_player_hand:
