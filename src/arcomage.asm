@@ -26,6 +26,9 @@ CLIKSW equ 0xF3DB  ; bios click switch
 
 
 ;-----------------------------------------------
+
+NUMBER_OF_CARDS	equ	102
+
 ;screen locations for counters and widgets
 PLAYER_TOWER   equ NAMTBL + 736;23-0 	
 PLAYER_WALL    equ NAMTBL + 739;23-3	
@@ -1041,6 +1044,139 @@ search_firstcard_backward_filtered_loop:
 
 
 
+
+;Modifies all basic registers (af,bc,de,hl)
+build_player_deck_for_battle:
+	xor		a
+	ld		[shop_cards_in_deck],a
+	
+	ld		b,MAX_CARDS_GAME
+	ld		c,0
+	ld		de,player_cards_deck
+	ld		hl,player_deck_status
+	
+build_player_deck_for_battle_loop:	
+	ld		a,[hl]
+	bit		7,a
+	jr		nz,build_player_deck_for_battle_include
+	jr		build_player_deck_for_battle_next
+build_player_deck_for_battle_include:
+	ld		a,c
+	ld		[de],a	
+	inc		de
+	push	hl												;updates shop_cards_in_deck
+	ld		hl,shop_cards_in_deck
+	inc		[hl]
+	pop		hl
+	
+build_player_deck_for_battle_next:	
+	inc		hl
+	inc		c
+
+	
+	djnz	build_player_deck_for_battle_loop
+
+	ret
+
+
+
+
+;takes into account player_max_cards_mask
+;returns a = card number
+;Modifies all basic registers (af,bc,de,hl)
+select_random_card_for_player:
+	ld		a,[shop_cards_in_deck]
+	ld		h,a
+	
+	ld		de,player_max_cards_mask
+	ld		a,[de]
+	ld		l,a
+	call	rand_max
+	
+	ld		hl,player_cards_deck
+	ld		d,0
+	ld		e,a
+	add		hl,de
+	ld		a,[hl]
+
+	ret
+	
+	
+
+
+;takes into account cpu_max_cards_mask
+;hl = enemy deck
+;returns a=card number
+select_random_card_for_ai:
+	ld		a,[hl]
+	push	hl
+	ld		h,a						;h number of cards in deck
+	
+	ld		de,cpu_max_cards_mask
+	ld		a,[de]
+	ld		l,a
+	call	rand_max
+	
+	pop		hl
+	inc		hl						;pointing at first enemy's card
+	ld		d,0
+	ld		e,a
+	add		hl,de
+	ld		a,[hl]
+	
+	ret
+
+
+setup_player_cpu_max_cards_masks:
+
+
+
+	ret
+
+
+;a=number
+;ret a=mask
+;TODO: do that with bit shifts
+calc_mask:
+	bit		7,a
+	jr		nz,calc_mask_7
+	bit		6,a
+	jr		nz,calc_mask_6
+	bit		5,a
+	jr		nz,calc_mask_5
+	bit		4,a
+	jr		nz,calc_mask_4
+	bit		3,a
+	jr		nz,calc_mask_3
+
+		
+calc_mask_7:
+	ld		a,11111111b
+	ret
+
+calc_mask_6:
+	ld		a,01111111b
+	ret
+
+calc_mask_5:
+	ld		a,00111111b
+	ret
+
+calc_mask_4:
+	ld		a,00011111b
+	ret
+
+calc_mask_3:
+	ld		a,00001111b
+	ret
+
+;don't need to implement all
+
+
+
+
+
+
 ;player_foes_value = player_foes_value + player_dungeon_value
 ;player_gems_value = player_gems_value + player_magic_value
 ;player_bricks_value = player_bricks_value + player_quarry_value
@@ -1103,7 +1239,7 @@ update_cpu_turn_resources:
 
 cpu_turn:
 
-	call	ia_medium_play_card
+	call	ai_medium_play_card
 
 
     ld		a,[tmp_buffer]
@@ -1255,7 +1391,7 @@ is_card_playable_false:
 ;return tmp_buffer+1 !=0 => tmp_buffer=card position in hand to play (tmp_buffer+1 holds weight(useless?))
 ;		tmp_buffer+1 ==0 => tmp_buffer=card position in hand to discard
 ;
-ia_medium_play_card:
+ai_medium_play_card:
 	ld		hl,tmp_buffer
 	push	hl
 	pop		ix
@@ -1266,7 +1402,7 @@ ia_medium_play_card:
 	ld		hl,cpu_hand+5	
 	ld		b,6						;loop 6 times				
 	
-ia_medium_play_card_loop:	
+ai_medium_play_card_loop:	
 	push	bc
 	ld		a,[hl]					;card number
 			
@@ -1279,16 +1415,16 @@ ia_medium_play_card_loop:
 	pop		bc
 
 	and		a						;playable?
-	jr		z,ia_medium_play_card_next	;not playable ... check next card	
+	jr		z,ai_medium_play_card_next	;not playable ... check next card	
 									;playable ... let's check it's weight vs maximum weight so far [tmp_buffer+1]<[tmp_buffer+2]?	
 	ld		a,[tmp_buffer+2]
 	ld		c,a
 	ld		a,[tmp_buffer+1]		
 	cp		c						;a<c ? [tmp_buffer+1] < [tmp_buffer+2] ? max weight < current_card_weight
-	jr		c,ia_medium_play_card_newmax
-	jr		ia_medium_play_card_next ;max weight is still max weight
+	jr		c,ai_medium_play_card_newmax
+	jr		ai_medium_play_card_next ;max weight is still max weight
 	
-ia_medium_play_card_newmax:
+ai_medium_play_card_newmax:
 	push	bc						;save b counter
 	ld		a,b
 	dec		a
@@ -1297,25 +1433,25 @@ ia_medium_play_card_newmax:
 	ld		[ix+1],c				;save weight on mem
 	;jr		ia_medium_play_card_next
 
-ia_medium_play_card_next:
+ai_medium_play_card_next:
 	dec		hl						;next card in hand (counting down)
-	djnz	ia_medium_play_card_loop
+	djnz	ai_medium_play_card_loop
 	
 	;tmp_buffer (card pos) and tmp_buffer+1 (weight) at this point , (0,0) means ... no playable card (so , ia must discard this card)
 	; in fact it will be (X,0) ... if tmp_buffer+1 == 0 {discard tmp_buffer will contain discard card position in hand}
 	
 	ld		a,[tmp_buffer+1]
 	and		a						
-	jr		z,ia_medium_play_card_discard					;discard?
-	jr		ia_medium_play_card_end							;not discard , goto end
+	jr		z,ai_medium_play_card_discard					;discard?
+	jr		ai_medium_play_card_end							;not discard , goto end
 
-ia_medium_play_card_discard:
+ai_medium_play_card_discard:
 	;I presume all cards are suitable to be dropped 
 	;just looking for higher cost tmp_buffer,tmp_buffer+1 must be 0,0
 	ld		hl,cpu_hand+5	
 	ld		b,6						;loop 6 times
 	
-ia_medium_play_card_discard_loop:	
+ai_medium_play_card_discard_loop:	
 	push	hl
 	
 	ld		a,[hl]
@@ -1330,23 +1466,23 @@ ia_medium_play_card_discard_loop:
 	ld		a,[tmp_buffer+1]		;a = max cost
 	cp		c						;a<c ?
 	pop		hl						;restore  hand pointer
-	jr		c,ia_medium_play_card_new_drop_candidate	
-	jr		ia_medium_play_card_discard_next
+	jr		c,ai_medium_play_card_new_drop_candidate	
+	jr		ai_medium_play_card_discard_next
 
-ia_medium_play_card_new_drop_candidate:
+ai_medium_play_card_new_drop_candidate:
 	ld		a,b
 	dec		a
 	ld		[tmp_buffer],a			;position in hand updated
 	ld		a,c
 	ld		[tmp_buffer+1],a		;update new cost
 
-ia_medium_play_card_discard_next:
+ai_medium_play_card_discard_next:
 	dec		hl						;new hand pointer
-	djnz	ia_medium_play_card_discard_loop
+	djnz	ai_medium_play_card_discard_loop
 	xor		a
 	ld		[tmp_buffer+1],a		;set as discard (0 for tmp_buffer+1) ,[tmp_buffer] has the position to discard
 
-ia_medium_play_card_end:	
+ai_medium_play_card_end:	
 
 	ret
 
