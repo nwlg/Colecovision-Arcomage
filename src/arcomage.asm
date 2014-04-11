@@ -474,6 +474,10 @@ battle_main_loop_delay_2:
 	jr		nz,battle_main_loop_delay
 	;;;;;;;;;;;;;;;
 	
+	call	display_player_hand						;TODO: without this sometimes is now properly rendered
+													;I definitely need to refactor the battle main loop
+													;following Jon Cortazar advices 
+	
 	jr		battle_main_loop_loop	
 	
 	ret

@@ -931,6 +931,7 @@ display_player_hand:
 	ld		hl,player_tower_height
 	call	is_card_playable	
 	cpl		
+	and		0x01
 	ld		b,a
 	pop		ix
 	ld		a,[ix]
