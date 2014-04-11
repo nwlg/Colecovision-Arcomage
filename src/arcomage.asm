@@ -1,4 +1,4 @@
-	OUTPUT "arcomage.rom"
+		OUTPUT "arcomage.rom"
 
 	;defpage 0, $0000, $4000 
     defpage 1, $4000, $8000 
@@ -554,6 +554,11 @@ mmenu_init_battle:
 	call	display_towers_walls
 	call	display_player_hand
 
+	call	build_player_deck_for_battle
+	
+	ld		hl,enemy1_deck
+	ld		[enemy_current_deck_pointer],hl
+	call	setup_player_cpu_max_cards_masks
 	
 	call	battle_main_loop
 
@@ -1126,17 +1131,25 @@ select_random_card_for_ai:
 	
 	ret
 
-
+;hl= enemy card deck
 setup_player_cpu_max_cards_masks:
 
+	;for cpu_max_cards_mask
+	ld		a,[hl]						;hl is pointing at enemydeck. First byte is the deck length
+	call	calc_mask
+	ld		[cpu_max_cards_mask],a
 
-
+	;for player_max_cards_mask
+	ld		a,[shop_cards_in_deck]
+	call	calc_mask
+	ld		[player_max_cards_mask],a
+	
 	ret
 
 
 ;a=number
 ;ret a=mask
-;TODO: do that with bit shifts
+;TODO: do that with shifting bits
 calc_mask:
 	bit		7,a
 	jr		nz,calc_mask_7
@@ -1147,6 +1160,8 @@ calc_mask:
 	bit		4,a
 	jr		nz,calc_mask_4
 	bit		3,a
+	jr		nz,calc_mask_3
+	bit		2,a
 	jr		nz,calc_mask_3
 
 		
@@ -1170,6 +1185,11 @@ calc_mask_3:
 	ld		a,00001111b
 	ret
 
+calc_mask_2:
+	ld		a,00000111b
+	ret
+	
+	
 ;don't need to implement all
 
 
@@ -1928,9 +1948,11 @@ discard_player_selected_card:
 	
 	ld		[tmp_buffer],a	
 	
-	ld		h,MAX_CARDS_GAME
-	ld		l,MASK_MAX_CARDS_GAME
-	call	rand_max
+	;ld		h,MAX_CARDS_GAME
+	;ld		l,MASK_MAX_CARDS_GAME
+	;call	rand_max
+	call	select_random_card_for_player
+	
 	
 	push	af				;save random next card
 	
@@ -1986,9 +2008,11 @@ discard_player_selected_card_drop:
 discard_cpu_card:
 	push	af
 	
-	ld		h,MAX_CARDS_GAME
-	ld		l,MASK_MAX_CARDS_GAME
-	call	rand_max
+	;ld		h,MAX_CARDS_GAME
+	;ld		l,MASK_MAX_CARDS_GAME
+	;call	rand_max
+	ld		hl,[enemy_current_deck_pointer]
+	call	select_random_card_for_ai
 	
 	ld		d,a					;next random card on d
 	

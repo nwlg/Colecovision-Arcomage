@@ -40,6 +40,8 @@ shop_card_list:			ds	7	;initialy 6 , future versions 7 (better scroll)
 player_max_cards_mask:	ds	1
 cpu_max_cards_mask:		ds	1
 player_cards_deck:		ds	NUMBER_OF_CARDS	;max cards
+
+enemy_current_deck_pointer	ds	2
 shop_cards_in_deck:		ds	1
 shop_cards_owned:		ds	1
 shop_coins:				ds	2
