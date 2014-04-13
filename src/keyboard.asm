@@ -436,7 +436,7 @@ keyboard_polling_KEY_ESC:
 	call	hide_cursor_sprites
 	
 	pop		af 										;mmloop ret address is in the stack
-	pop		af
+	pop		af										;TODO:do that updating the stack pointer
 	pop		af
 	pop		af
 	jr.		main_menu_entry_point

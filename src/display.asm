@@ -440,8 +440,12 @@ shop_display_init_screen_border_card_detail_loop:
 shop_print_card_detail:
 	call	get_card_address								;hl = card record address
 	push	hl
-															
+												
 	ld		e,LCARDART_F_TILE								;we use left card from the battle	
+	ld		hl,tmp_buffer
+	ld		[pointer_to_buffer],hl
+	pop		hl
+	push	hl
 	call	print_card_mem
 	
 	pop		ix
@@ -841,7 +845,7 @@ shop_display_deck_loop:
 
 ;updates cursor sprites
 display_cursor:
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	push	hl
 	pop		ix				;ix=dest
 	
@@ -886,7 +890,7 @@ display_cursor_color_end:
 	ld		[ix+2],0
 	ld		[ix+6],4
 	
-	ld 		hl,tmp_buffer
+	ld 		hl,tmp_buffer3
 	ld 		de,SPRATR
 	ld 		bc,2*4 ;(2 sprites * 4 attributes)
 	call 	0x005c		;copia a memoria de video
@@ -1008,7 +1012,7 @@ display_player_hand:
 display_minicard:
 	push	de				;(*1)
 	
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		[hl],b
 	push	hl
 	pop		iy				;tmp_buffer contains flag to know whether greyed out or not 
@@ -1169,53 +1173,9 @@ display_card_updatevrampatternscolors_end:
 
 
 
-
-
-
-;a card number
-;l (LCARDART_F_TILE or RCARDART_F_TILE)
+;a = LCARDART_F_TILE or RCARDART_F_TILE (player card or enemy card)
+;pointer_to_buffer must be already set
 display_card:
-	push	hl	;(*1)
-
-	ld		d,a
-	ld		e,CARD_REG_SIZE
-	call	multiply
-	push	hl				;save despl=(card number * card reg size)
-
-	ld		hl,cards_regs
-	pop		bc				;ready for base(first card reg)+despl	
-	add		hl,bc			;hl pointing at the right card mem address
-
-	push	hl				;save right card mem address
-
-	ld		ix,tmp_buffer
-	ld		[ix],l
-	ld		[ix+1],h		;tmp_buffer,tmp_buffer+1 has right reg card address
-
-	pop		ix				;ix pointing at the right card mem address
-
-;update graphic on vram
-
-	pop		hl				;(*1);l=LCARDART_F_TILE or RCARDART_F_TILE
-	push	hl				;save for later (**1)
-	ld		a,l
-
-
-	call	load_car_art_vram
-
-
-	pop		de	;(**1)		;e first card art tile
-	push	de
-	ld		ix,tmp_buffer
-	ld		h,[ix+1]
-	ld		l,[ix]			;hl card_record start
-	push	hl
-
-	push	de
-	call	print_card_mem
-	pop		de				;tmp_buffer+1 = card ready to send to vram
-
-	ld		a,e
 	cp		LCARDART_F_TILE	;left?	
 	jr		z,display_card_left_side_cardmem
 	ld		de,CPU_CARD_DETAIL
@@ -1223,7 +1183,8 @@ display_card:
 display_card_left_side_cardmem:	
 	ld		de,PLAYER_CARD_DETAIL
 display_card_vram_dump:	
-	ld		hl,tmp_buffer							;TODO: hl,tmpbuffer+1
+	;ld		hl,tmp_buffer
+	ld		hl,[pointer_to_buffer]							;TODO: hl,tmpbuffer+1
 	inc		hl	
 	;hl = buffer addr +1
 	ld		a,14				;14 lines
@@ -1251,6 +1212,87 @@ display_card_vram_dump_loop:
 	dec		a
 	jr		nz,display_card_vram_dump_loop
 
+	ret
+
+
+
+
+
+
+
+
+;a card number
+;l (LCARDART_F_TILE or RCARDART_F_TILE)
+print_card:
+	;push	af
+	;ld		a,l
+	;ld		[tmp_buffer3],a
+	;pop		af
+	;;;;;;;;;;;;;;;;;;;;;;;;;
+	push	af
+	push	hl
+	;tmp_buffer for left card
+	;shop_card_deck_buffer for right card
+	ld		a,l
+	cp		LCARDART_F_TILE
+	jr		z,print_card_set_buffer_pointer_left
+	ld		hl,shop_card_deck_buffer
+	ld		[pointer_to_buffer],hl
+	jr		print_card_set_buffer_pointer_end
+print_card_set_buffer_pointer_left:
+	ld		hl,tmp_buffer
+	ld		[pointer_to_buffer],hl
+print_card_set_buffer_pointer_end:	
+	
+	pop		hl
+	pop		af
+	;;;;;;;;;;;;;;;;;;;;;;;;;;
+	push	hl	;(*1)
+
+
+	ld		d,a
+	ld		e,CARD_REG_SIZE
+	call	multiply
+	push	hl				;save despl=(card number * card reg size)
+
+	ld		hl,cards_regs
+	pop		bc				;ready for base(first card reg)+despl	
+	add		hl,bc			;hl pointing at the right card mem address
+
+	push	hl				;save right card mem address
+
+	ld		ix,[pointer_to_buffer]
+	;ld		ix,tmp_buffer
+	ld		[ix],l
+	ld		[ix+1],h		;tmp_buffer,tmp_buffer+1 has right reg card address
+
+	pop		ix				;ix pointing at the right card mem address
+
+;update graphic on vram
+
+	pop		hl				;(*1);l=LCARDART_F_TILE or RCARDART_F_TILE
+	push	hl				;save for later (**1)
+	ld		a,l
+
+
+	call	load_car_art_vram
+
+
+	pop		de	;(**1)		;e first card art tile
+	push	de
+	;ld		ix,tmp_buffer
+	ld		ix,[pointer_to_buffer]
+	ld		h,[ix+1]
+	ld		l,[ix]			;hl card_record start
+	push	hl
+
+	;push	de
+	call	print_card_mem
+	;pop		de				;tmp_buffer+1 = card ready to send to vram
+
+	;ld		a,[tmp_buffer3]
+	;call	display_card
+
 	pop		ix
 	pop		de
 
@@ -1259,6 +1301,7 @@ display_card_vram_dump_loop:
 
 ;hl	card_record_start
 ;e	First art tile (LCARDART_F_TILE or RCARDART_F_TILE)
+;[pointer_to_buffer] must be already set!!!
 print_card_mem:
 
 	push	hl						;for card text (*1)
@@ -1277,7 +1320,8 @@ print_card_mem:
 	pop		ix						;ix title text address
 
 
-	ld		hl,tmp_buffer
+	;ld		hl,tmp_buffer
+	ld		hl,[pointer_to_buffer]
 	and		0x1						;TODO: use bit comparison!!!
 	cp		0x1
 	jr		z,print_card_mem_brown
@@ -1295,18 +1339,28 @@ print_card_mem_blue:
 	ld		[hl],BLUE_SQUARE_CORNER_NW
 
 print_card_mem_color_end:	
-	ld		hl,tmp_buffer+1
+	;ld		hl,tmp_buffer+1
+	ld		hl,[pointer_to_buffer]
+	inc		hl
 	ld		a,2					;number of lines
 	call	print_string0_mem	;title
 
 
 
 
-	ld		hl,tmp_buffer
+	;ld		hl,tmp_buffer
+	ld		hl,[pointer_to_buffer]
 	push	hl	
 	pop		iy					;iy has the address for first corner value
 	
-	ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*2)
+	
+	;ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*2)
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; OJO1!!!!
+	;ld		hl,[pointer_to_buffer]
+	ld		d,0
+	ld		e,1+(CARD_TEXT_WIDTH*2)
+	add		hl,de
+	
 	ld		a,[iy]				;get first border character (corner nw)
 	ld		[hl],a				;square nw corner
 	inc		hl
@@ -1320,16 +1374,30 @@ print_card_mem_color_end:
 	ld		b,0
 	ld		c,CARD_TEXT_WIDTH-1-1-1;bc=CARD_TEXT_WIDTH-1-1
 	ldir
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; OJO2!!!
+	;ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*3)-1
+	ld		hl,[pointer_to_buffer]
+	ld		d,0
+	ld		e,1+(CARD_TEXT_WIDTH*3)-1
+	add		hl,de
 
-	ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*3)-1
+	
+	
 	ld		a,[iy]
 	add		a,SQUARE_OFFSET_CORNER_NE	;ne corner
 	ld		[hl],a
 	
 
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;   OJO3!!!			
+	;ld		hl,tmp_buffer+0+(CARD_TEXT_WIDTH*3) ;next inc hl = same + 1
+	ld		hl,[pointer_to_buffer]
+	ld		d,0
+	ld		e,0+(CARD_TEXT_WIDTH*3) ;next inc hl = same + 1
+	add		hl,de	
+
 	pop		de					;e=LCARDART_F_TILE or RCARDART_F_TILE
-	ld		hl,tmp_buffer+0+(CARD_TEXT_WIDTH*3) ;next inc hl = same + 1
+	
 	;card color and drawing
 	REPEAT	4
 	inc		hl			
@@ -1361,8 +1429,13 @@ print_card_mem_color_end:
 	ld		b,0
 	ld		c,CARD_TEXT_WIDTH-3	;bc=CARD_TEXT_WIDTH-1
 	ldir
-
-	ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*8)-1
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;   OJO4!!!
+	;ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*8)-1
+	ld		hl,[pointer_to_buffer]
+	ld		d,0
+	ld		e,1+(CARD_TEXT_WIDTH*8)-1
+	add		hl,de		
+	
 	ld		a,[iy]
 	add		a,SQUARE_OFFSET_CORNER_SE
 	ld		[hl],a	
@@ -1375,13 +1448,26 @@ print_card_mem_color_end:
 
 	push	hl
 	pop		ix					;ix src
-	ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*8)	;hl buffer position to print in
+	
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;   OJO5!!!	
+	;ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*8)	;hl buffer position to print in
+	ld		hl,[pointer_to_buffer]
+	ld		d,0
+	ld		e,1+(CARD_TEXT_WIDTH*8)	;hl buffer position to print in
+	add		hl,de		
+	
 	ld		a,5					;number of lines
 	call	print_string0_mem	;print txt in buffer
 		
 	;print cost
 	ld		a,[iy+3]		;a=card cost
-	ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*13)+6
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;   OJO6!!!	
+	;ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*13)+6	
+	ld		hl,[pointer_to_buffer]
+	ld		d,0
+	ld		e,1+(CARD_TEXT_WIDTH*13)+6
+	add		hl,de		
+		
 	call	calc_two_digits_counter_dest_hl				
 
 	ret
@@ -1479,18 +1565,18 @@ display_towers_walls:
 ;de = lowest position in pattern table
 ;tmp_buffer = 2 bytes with the drawing per floor
 print_tower_or_wall:
-	ld		hl,tmp_buffer+2
+	ld		hl,tmp_buffer3+2
 	ld		[hl],a
 
 	ld		a,0
 print_tower_or_wall_loop:	
 	push	af
-	ld		hl,tmp_buffer+2
+	ld		hl,tmp_buffer3+2
 	cp		[hl]
 	jr		z,print_tower_or_wall_buffer_to_delete
 print_tower_or_wall_buffer_to_delete_end:	
 	push	de
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		bc,2
 	call 	0x005c
 
@@ -1515,7 +1601,7 @@ print_tower_or_wall_buffer_to_delete_end:
 
 
 print_tower_or_wall_buffer_to_delete:
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		[hl],0
 	inc		hl
 	ld		[hl],0
@@ -1528,10 +1614,10 @@ print_tower_or_wall_end:
 
 ;a=height
 calc_tower_wall:
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	call	binbcd
 
-	ld		a,[tmp_buffer]
+	ld		a,[tmp_buffer3]
 	inc		a						;a = how tall tower/wall must be in squares
 
 	ret
@@ -1539,7 +1625,7 @@ calc_tower_wall:
 
 
 set_player_tower:
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		[hl],TOWER_BACK_TILE
 	inc		hl
 	ld		[hl],TOWER_FRONT_TILE	;tmp buffer has the right two patterns
@@ -1550,7 +1636,7 @@ set_player_tower:
 
 
 set_cpu_tower:
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		[hl],TOWER_FRONT_TILE
 	inc		hl
 	ld		[hl],TOWER_BACK_TILE	;tmp buffer has the right two patterns
@@ -1561,7 +1647,7 @@ set_cpu_tower:
 
 
 set_player_wall:
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		[hl],P_WALL_BACK_TILE
 	inc		hl
 	ld		[hl],P_WALL_FRONT_TILE	;tmp buffer has the right two patterns
@@ -1572,7 +1658,7 @@ set_player_wall:
 
 
 set_cpu_wall:
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		[hl],C_WALL_FRONT_TILE
 	inc		hl
 	ld		[hl],C_WALL_BACK_TILE	;tmp buffer has the right two patterns
@@ -1630,7 +1716,7 @@ calc_one_digit_big_counter:
 	sla		a
 	add		BIG_NUMBER_0	;offset+base
 
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	REPEAT	3
 	ld		[hl],a
 	inc		hl
@@ -1646,7 +1732,7 @@ calc_one_digit_big_counter:
 print_one_big_digit_counter:
 	push	de
 
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		bc,2	
 	call 	0x005c
 ;TODO: review if de & hl have the right value
@@ -1658,7 +1744,7 @@ print_one_big_digit_counter:
 	push	hl
 	pop		de				;de=de+32
 
-	ld		hl,tmp_buffer+2	;hl=hl+2
+	ld		hl,tmp_buffer3+2	;hl=hl+2
 	ld		bc,2
 	call 	0x005c
 
@@ -1724,7 +1810,7 @@ display_two_digits_counters:
 ;tmp_buffer must contain ascii codes
 ;de pattern table position
 print_two_digit_counter:
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		bc,2
 
 	call 	0x005c
@@ -1737,7 +1823,7 @@ print_two_digit_counter:
 ;tmp_buffer bytes 0 and 1 holds ascii values to be printed
 calc_two_digits_counter:
 	
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	call	calc_two_digits_counter_dest_hl
 	ret
 

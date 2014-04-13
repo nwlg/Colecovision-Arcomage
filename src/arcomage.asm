@@ -296,14 +296,13 @@ search_slot:
 ;battle main loop
 battle_main_loop:
 	xor		a
-	ld		[prev_turn],a
-	;push	af							;previous turn player , initially 0
+	ld		[prev_turn],a				;previous turn player , initially 0
 
 battle_main_loop_loop:					;TODO:tidy this labels, initalization , etc up
 
-	halt								;vdp int after painting screen (dump)
+	
 
-	;pop		af
+
 	ld		a,[prev_turn]							
 	and		a							;how was the previous player/cpu?
 	jr		z,battle_main_loop_previous_player
@@ -342,7 +341,7 @@ battle_main_loop_not_keyboard_polling:
 	add		hl,bc
 	ld		a,[hl]
 	ld		l,LCARDART_F_TILE
-	call	display_card
+	call	print_card
 
 	
 	jr		battle_main_loop_turn_check_end
@@ -358,15 +357,31 @@ battle_main_loop_cpu_turn:						;cpu turn
 battle_main_loop_turn_check_end:
 
 
-	;general refresh
+	halt								;vdp int after painting screen (dump)
+
+
+	ld		hl,tmp_buffer
+	ld		[pointer_to_buffer],hl
+	ld		a,LCARDART_F_TILE
+	call	display_card
+
+
+	ld		hl,shop_card_deck_buffer
+	ld		[pointer_to_buffer],hl
+	ld		a,RCARDART_F_TILE
+	call	display_card
+	
 	call	display_two_digits_counters
 	call	display_one_digits_counters
 	call	display_towers_walls
 
 
 	call	display_cursor
+	call	display_player_hand						;TODO: without this sometimes is now properly rendered
+													;I definitely need to refactor the battle main loop
+													;following Jon Cortazar advices 
 
-
+/*
 	;delay
 
 	ld		hl,0
@@ -378,10 +393,8 @@ battle_main_loop_delay_2:
 	dec		hl
 	jr		nz,battle_main_loop_delay
 	;;;;;;;;;;;;;;;
+*/	
 	
-	call	display_player_hand						;TODO: without this sometimes is now properly rendered
-													;I definitely need to refactor the battle main loop
-													;following Jon Cortazar advices 
 	
 	jr		battle_main_loop_loop	
 	
@@ -565,7 +578,7 @@ cpu_turn:
 	call	ai_medium_play_card
 
 
-    ld		a,[tmp_buffer]
+    ld		a,[tmp_buffer3]
     ld		b,0
     ld		c,a
     ld		hl,cpu_hand
@@ -574,9 +587,9 @@ cpu_turn:
     
     push	af						;
 									
-	ld		a,[tmp_buffer+1]		;let's check if drop or play
+	ld		a,[tmp_buffer3+1]		;let's check if drop or play
 	and		a
-	ld		[tmp_buffer+113],a			;save whether discard or not //113 (f14*c8) card size on screen + 1
+	ld		[tmp_buffer3+10],a			;save whether discard or not //113 (f14*c8) card size on screen + 1
 	jr		z,cpu_turn_discard		;z= discard
 									;!z play card
 	
@@ -593,26 +606,26 @@ cpu_turn_discard:
 	pop		af						;restore card number
 	
 	ld		b,a
-	ld		a,[tmp_buffer]
+	ld		a,[tmp_buffer3]
 	push	af						;save card position in hand
 	
 	ld		a,b
 	ld		l,RCARDART_F_TILE
-	call	display_card	
+	call	print_card	
 
 
-	ld		a,[tmp_buffer+113]
+	ld		a,[tmp_buffer3+10]
 	and		a						;discard?
 	jr		nz,cpu_turn_discard_not_FX
 	;discard FX
 	ld		hl,drop_text
 	push	hl
 	pop		ix
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		a,1
 	call	print_string0_mem
 	
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	ld		de,DROP_TEXT_LOC
 	ld		bc,4
 	call	0x005c
@@ -664,7 +677,7 @@ is_card_playable:
 	push	hl
 	pop		ix				;ix base vars address
 
-	ld		hl,tmp_buffer+2
+	ld		hl,tmp_buffer3+2
 	push	hl
 	pop		iy				;iy address to save ia_weight
 	
@@ -715,7 +728,7 @@ is_card_playable_false:
 ;		tmp_buffer+1 ==0 => tmp_buffer=card position in hand to discard
 ;
 ai_medium_play_card:
-	ld		hl,tmp_buffer
+	ld		hl,tmp_buffer3
 	push	hl
 	pop		ix
 	ld		[ix],0	
@@ -740,9 +753,9 @@ ai_medium_play_card_loop:
 	and		a						;playable?
 	jr		z,ai_medium_play_card_next	;not playable ... check next card	
 									;playable ... let's check it's weight vs maximum weight so far [tmp_buffer+1]<[tmp_buffer+2]?	
-	ld		a,[tmp_buffer+2]
+	ld		a,[tmp_buffer3+2]
 	ld		c,a
-	ld		a,[tmp_buffer+1]		
+	ld		a,[tmp_buffer3+1]		
 	cp		c						;a<c ? [tmp_buffer+1] < [tmp_buffer+2] ? max weight < current_card_weight
 	jr		c,ai_medium_play_card_newmax
 	jr		ai_medium_play_card_next ;max weight is still max weight
@@ -763,7 +776,7 @@ ai_medium_play_card_next:
 	;tmp_buffer (card pos) and tmp_buffer+1 (weight) at this point , (0,0) means ... no playable card (so , ia must discard this card)
 	; in fact it will be (X,0) ... if tmp_buffer+1 == 0 {discard tmp_buffer will contain discard card position in hand}
 	
-	ld		a,[tmp_buffer+1]
+	ld		a,[tmp_buffer3+1]
 	and		a						
 	jr		z,ai_medium_play_card_discard					;discard?
 	jr		ai_medium_play_card_end							;not discard , goto end
@@ -786,7 +799,7 @@ ai_medium_play_card_discard_loop:
 	
 	ld		a,[ix+3]				;cost
 	ld		c,a						;c = card cost
-	ld		a,[tmp_buffer+1]		;a = max cost
+	ld		a,[tmp_buffer3+1]		;a = max cost
 	cp		c						;a<c ?
 	pop		hl						;restore  hand pointer
 	jr		c,ai_medium_play_card_new_drop_candidate	
@@ -795,15 +808,15 @@ ai_medium_play_card_discard_loop:
 ai_medium_play_card_new_drop_candidate:
 	ld		a,b
 	dec		a
-	ld		[tmp_buffer],a			;position in hand updated
+	ld		[tmp_buffer3],a			;position in hand updated
 	ld		a,c
-	ld		[tmp_buffer+1],a		;update new cost
+	ld		[tmp_buffer3+1],a		;update new cost
 
 ai_medium_play_card_discard_next:
 	dec		hl						;new hand pointer
 	djnz	ai_medium_play_card_discard_loop
 	xor		a
-	ld		[tmp_buffer+1],a		;set as discard (0 for tmp_buffer+1) ,[tmp_buffer] has the position to discard
+	ld		[tmp_buffer3+1],a		;set as discard (0 for tmp_buffer+1) ,[tmp_buffer] has the position to discard
 
 ai_medium_play_card_end:	
 
@@ -1234,9 +1247,9 @@ play_player_selected_card:
 	call	nz,discard_player_selected_card		;discard card just if it was played
 	;refresh
 	;TODO get rid of excesive refresh
-	call	display_two_digits_counters
-	call	display_one_digits_counters
-	call	display_towers_walls
+	;call	display_two_digits_counters
+	;call	display_one_digits_counters
+	;call	display_towers_walls
 	
 	pop		af
 	

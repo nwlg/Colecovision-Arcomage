@@ -51,6 +51,8 @@ shop_action:			ds	5	;action message
 mmenu_option:			ds	1	;0-first,..
 
 
+pointer_to_buffer		ds	2	;will be tmpbuffer or shop_card_deck_buffer
+
 card_detail_buffer:
 tmp_buffer:				ds	300	;max 288 (shop cards)
 
@@ -59,7 +61,7 @@ shop_card_deck_buffer:	ds	300
 filter_buffer:
 tmp_buffer2:			ds	80	
 
-tmp_buffer3:			ds	8
+tmp_buffer3:			ds	10
 
 shop_counters_buffer:	ds	9 
 
