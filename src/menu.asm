@@ -73,6 +73,9 @@ mmenu_init_shop:
 	call	shop_init_counters
 	call	shop_display_init_screen
 	
+	ld		a,TUNE_SHOP
+	call	start_music
+	
 	call	shop_main_loop
 	ret
 
@@ -89,10 +92,22 @@ mmenu_init_battle:
 	ld		hl,enemy1_deck
 	ld		[enemy_current_deck_pointer],hl
 	call	setup_player_cpu_max_cards_masks
+
+	call	clear_shop_card_deck_buffer
+	
+	ld		a,TUNE_BATTLE
+	call	start_music
 	
 	call	battle_main_loop
 
 	ret
 	
-
+clear_shop_card_deck_buffer:
+	ld		hl,shop_card_deck_buffer
+	xor		a
+	ld		[hl],a	
+	ld		de,shop_card_deck_buffer+1
+	ld		bc,300
+	ldir
+	ret
 	

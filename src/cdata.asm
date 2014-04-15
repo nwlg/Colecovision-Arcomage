@@ -586,7 +586,12 @@ shop_buy_text:
 main_menu_title:
 	db	"ARCOMAGE  MSX"
 main_menu_subtitle:
-	db	"BY      BITVISION"
+	db	"CODE:   BITVISION"
+
+main_menu_subtitle2:
+	db	"SOUND:  NELSON   "
+
+
 	
 main_menu_cursor:
 	db	40,42
