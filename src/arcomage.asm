@@ -234,13 +234,15 @@ BEGIN:
 	call	init_player_deck_status
 	
 	;call	show_all_patterns
+	
+	call	start_music
+	
 main_menu_entry_point:	
 	call	init_main_menu
 	jr.		mmenu_main_loop
 	
 	
 	ret
-
 
 
 
@@ -289,6 +291,54 @@ search_slot:
 
 
 ;original from Ramones END
+
+
+
+
+
+;start music
+
+start_music:
+
+
+
+	DI
+	CALL	PLAYER_OFF
+	
+
+
+; MUSICA DATOS INICIALES
+
+	LD      HL,buffer_player        	;* RESERVAR MEMORIA PARA BUFFER DE SONIDO!!!!!
+	LD      [CANAL_A],HL		;RECOMENDABLE $10 O MAS BYTES POR CANAL. 
+					
+	LD      HL,buffer_player + $10        	
+	LD      [CANAL_B],HL       	
+
+	LD      HL,buffer_player + $20       	
+	LD      [CANAL_C],HL 
+
+	LD      HL,buffer_player + $30       	
+	LD      [CANAL_P],HL 
+
+
+	LD      A,0             	;REPRODUCIR LA CANCION Nº 0
+	CALL    CARGA_CANCION
+
+	
+;INICIA INTERRUPCIONES
+
+	LD      HL,INICIO
+	LD      [HOOK+1],HL
+	LD      A,$C3
+	LD      [HOOK],A
+	EI
+
+
+
+	ret
+
+
 
 
 
@@ -1515,9 +1565,17 @@ init_vars:
 	include "display.asm"
 	include "shop.asm"
 
+	include	"WYZPROPLAY47aMSX.asm"
+	include	"../music/track2.mus.asm"
+TABLA_SONG:     
+	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
+SONG_0:		
+	incbin	"../music/track2.mus"
 	include "cdata.asm"	
 	include "cards.asm"
 
+
+	
 
 
 	page 3

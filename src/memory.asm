@@ -67,4 +67,4 @@ shop_counters_buffer:	ds	9
 
 player_deck_status:		ds	MAX_CARDS_GAME+1		;describes whether card is owned and in deck (&b01000000 and &b10000000 )
 
-
+buffer_player:			ds	0x40		; buffer del player de WYZ
