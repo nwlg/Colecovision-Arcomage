@@ -958,7 +958,9 @@ apply_card_effects_color_done:
 	add		hl,bc					;enemy var (de+bc)
 	ld		bc,0x6300
 	ld		a,[ix+7]				;enemy wall
+	push	de
 	call	hit_wall_and_tower	
+	pop		de
 	pop		hl
 	
 	
@@ -1023,13 +1025,13 @@ apply_card_effects_color_done:
 	ld		c,QUARRY_VALUE_OFFSET
 	push	bc
 	add		hl,bc
-	ld		bc,0xff01				;a set, bc set , hl set
+	ld		bc,0x0901				;a set, bc set , hl set
 	call	add_integer_value
 	pop		bc
 	ld		h,d
 	ld		l,e
 	add		hl,bc					;enemy var (de+bc)
-	ld		bc,0xff01
+	ld		bc,0x0901
 	ld		a,[ix+15]				;enemy quarry
 	call	add_integer_value	
 	pop		hl	
@@ -1040,13 +1042,13 @@ apply_card_effects_color_done:
 	ld		c,DUNGEON_VALUE_OFFSET
 	push	bc
 	add		hl,bc
-	ld		bc,0xff01				;a set, bc set , hl set
+	ld		bc,0x0901				;a set, bc set , hl set
 	call	add_integer_value
 	pop		bc
 	ld		h,d
 	ld		l,e
 	add		hl,bc					;enemy var (de+bc)
-	ld		bc,0xff01
+	ld		bc,0x0901
 	ld		a,[ix+17]				;enemy dungeon
 	call	add_integer_value		
 	pop		hl	
@@ -1057,13 +1059,13 @@ apply_card_effects_color_done:
 	ld		c,MAGIC_VALUE_OFFSET
 	push	bc
 	add		hl,bc
-	ld		bc,0xff01				;a set, bc set , hl set
+	ld		bc,0x0901				;a set, bc set , hl set
 	call	add_integer_value
 	pop		bc
 	ld		h,d
 	ld		l,e
 	add		hl,bc					;enemy var (de+bc)
-	ld		bc,0xff01
+	ld		bc,0x0901
 	ld		a,[ix+19]				;enemy magic
 	call	add_integer_value	
 	pop		hl	
