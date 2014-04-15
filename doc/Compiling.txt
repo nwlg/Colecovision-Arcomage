@@ -1,0 +1,12 @@
+Compiling instructions
+
+Arcomage MSX is a MSX open source game developed in pure z80 assembler, so if you need to compile the source code and generate the final binary (it's a MSX rom), you just simply execute the included assember sjasm from command line
+
+sjasm -s arcomage.asm
+
+It shouldn't show anyerror or warning.
+Finally, the generated binary file will be arcomage.rom
+
+
+Do you want to use another assembler?
+Please be awere ome specific sjasm syntax were used developing this game, so please read the sjasm manual (http://home.wanadoo.nl/smastijn/sjasm.html) to move the code to another assembler tool.
