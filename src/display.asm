@@ -47,7 +47,7 @@ print_shop_action_in:				;already in
 
 print_shop_action_end:
 	ld		de,shop_action
-	ld		bc,0x0005
+	ld		bc,0x0003
 	ldir
 
 	ret
@@ -57,7 +57,7 @@ print_shop_action_end:
 display_shop_action:
 	ld		hl,shop_action
 	ld		de,NAMTBL + SHOP_ACTION
-	ld		bc,0x0005
+	ld		bc,0x0003
 	call	0x005c
 	ret
 

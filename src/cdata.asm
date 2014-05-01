@@ -574,13 +574,13 @@ shop_coins_grp:
 	db	"COINS",94,99,99,99,95,93,0,0,0,101,96,98,98,98,97
 
 shop_in_text:
-	db	">>>IN"
+	db	" IN"
 
 shop_out_text:
-	db	">>OUT"
+	db	"OUT"
 
 shop_buy_text:
-	db	">>BUY"
+	db	"BUY"
 
 ;TODO: it will be changed for something more graphical
 main_menu_title:
@@ -610,7 +610,7 @@ main_menu_option4_txt:
 	
 	
 story_mode_title_txt:
-	db	"STORY"
+	db	"QUEST"
 
 ;Enemies definitions
 enemy1_name:
