@@ -1946,7 +1946,7 @@ init_main_menu:
 	ld		de,NAMTBL+MMENU_TITLE+(32*5)
 	ld		bc,8
 	call	0x005c
-	ld		hl,main_menu_subtitle2+8			;subtitle2 next line
+	ld		hl,main_menu_subtitle2+8		;subtitle2 next line
 	ld		de,NAMTBL+MMENU_TITLE+(32*6)
 	ld		bc,9
 	call	0x005c

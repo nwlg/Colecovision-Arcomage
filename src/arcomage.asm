@@ -168,7 +168,10 @@ MMENU_TITLE					equ	172-64
 ;MMENU_SUBTITLE				equ	172+32-64
 MMENU_CURSOR_START			equ	172-3+(32*7)			;it will be a sprite later on
 MMENU_FIRST_OPTION_START	equ 172+32*7
-
+;----------------------------------------------
+;story mode
+STORY_TITLE					equ	NAMTBL+32+12
+STORY_ENEMY_LIST_FIRST		equ	NAMTBL+(32*4)+12
 
 ;----------------------------------------------
 CARD_NW_TILE				equ	94
@@ -237,9 +240,9 @@ BEGIN:
 	call	init_music
 	
 main_menu_entry_point:	
+	
 	call	init_main_menu
 	jr.		mmenu_main_loop
-	
 	
 	ret
 
@@ -293,6 +296,129 @@ search_slot:
 
 
 
+
+;Story mode routines
+
+;simple quick routine to display quest status... TODO: let's do it with gtreat graphics/music/sfx
+display_story_mode:
+	call	cls_screen	
+	
+	ld		hl,story_mode_title_txt				;title
+	ld		de,STORY_TITLE
+	ld		bc,5
+	call	0x005c
+
+
+	ld		a,[quest_current_enemy]
+	cp		1
+	jr		nc,display_story_mode_1
+
+	ld		hl,enemy1_name
+	ld		de,STORY_ENEMY_LIST_FIRST
+	ld		bc,5
+	call	0x005c
+	
+	
+display_story_mode_1:
+	ld		a,[quest_current_enemy]
+	cp		2
+	jr		nc,display_story_mode_2
+
+	ld		hl,enemy2_name
+	ld		de,STORY_ENEMY_LIST_FIRST+(32*2)
+	ld		bc,5
+	call	0x005c
+
+
+display_story_mode_2:
+	ld		a,[quest_current_enemy]
+	cp		3
+	jr		nc,display_story_mode_3
+	
+	ld		hl,enemy3_name
+	ld		de,STORY_ENEMY_LIST_FIRST+(32*4)
+	ld		bc,6
+	call	0x005c
+	
+	
+	
+display_story_mode_3:
+	ld		a,[quest_current_enemy]
+	cp		4
+	jr		nc,display_story_mode_4
+	
+	ld		hl,enemy1_name
+	ld		de,STORY_ENEMY_LIST_FIRST+(32*6)
+	ld		bc,5
+	call	0x005c
+	
+	
+	
+display_story_mode_4:
+	ld		a,[quest_current_enemy]
+	cp		5
+	jr		nc,display_story_mode_5
+	
+	ld		hl,enemy2_name
+	ld		de,STORY_ENEMY_LIST_FIRST+(32*8)
+	ld		bc,5
+	call	0x005c
+	
+	
+display_story_mode_5:
+	ld		a,[quest_current_enemy]
+	cp		6
+	jr		nc,display_story_mode_6
+	
+	ld		hl,enemy3_name
+	ld		de,STORY_ENEMY_LIST_FIRST+(32*10)
+	ld		bc,6
+	call	0x005c
+	
+	
+display_story_mode_6:
+	ld		a,[quest_current_enemy]
+	cp		7
+	jr		nc,display_story_mode_7
+	
+	ld		hl,enemy1_name
+	ld		de,STORY_ENEMY_LIST_FIRST+(32*12)
+	ld		bc,5
+	call	0x005c
+
+	
+display_story_mode_7:
+	ld		a,[quest_current_enemy]
+	cp		8
+	jr		nc,display_story_mode_8
+	
+	ld		hl,enemy2_name
+	ld		de,STORY_ENEMY_LIST_FIRST+(32*14)
+	ld		bc,5
+	call	0x005c
+
+	
+display_story_mode_8:
+	ld		a,[quest_current_enemy]
+	cp		9
+	jr		nc,display_story_mode_9
+	
+	ld		hl,enemy3_name
+	ld		de,STORY_ENEMY_LIST_FIRST+(32*16)	
+	ld		bc,6
+	call	0x005c
+
+display_story_mode_9:	
+	ld		hl,enemy1_name
+	ld		de,STORY_ENEMY_LIST_FIRST+(32*18)
+	ld		bc,5
+	call	0x005c
+
+	ret
+
+
+
+;Story mode routines END
 
 
 
@@ -1510,6 +1636,8 @@ init_vars:
 	
 	ld		a,0
 	ld		[mmenu_option],a	
+
+	ld		[quest_current_enemy],a
 	
 	ret
 

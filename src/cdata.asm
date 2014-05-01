@@ -608,6 +608,9 @@ main_menu_option4_txt:
 	db	"LOAD"
 	
 	
+	
+story_mode_title_txt:
+	db	"STORY"
 
 ;Enemies definitions
 enemy1_name:
