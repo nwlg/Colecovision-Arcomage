@@ -26,3 +26,23 @@ As well as having a "Tower", "Wall" and Deck of Cards, each player also has:
 "Dungeon" - controls how many "army" are gained each turn
 "Army" - spent on army cards
 Arcomage employs a wide range of cards, each with their own name, effects and picture. Several cards were added to the original deck from Might and Magic.
+
+This MSX version has the following options:
+- Quest mode
+- Training mode
+- Shop
+- Load
+- Save
+
+Quest mode
+ This is the 'history' mode. Our wizard hero (you) has to defeat several evil mages taking over their towers. 
+ 
+Training mode
+	Our wizard hero may get more experience playing randomly against different opponents earning (or losing) coins might be used to buy new powerfull cards (spells) at ArcoMage Shop	
+
+Shop	
+	The player may spend his money buying new cards here as well as set up his own deck for the next battle , including/excluding his owned cards.
+	
+Load/Save
+	Saves our hero progress to be loaded later on and fight another day. It can be done through with a standard MSX tape (future version disk, password?)
+	
