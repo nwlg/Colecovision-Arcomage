@@ -3,7 +3,7 @@
 	;defpage 0, $0000, $4000 
     defpage 1, $4000, $8000 
     ;defpage 2, $8000, $4000 
-    defpage 3, $C000, $4000 
+    ;defpage 3, $C000, $4000 
 
 
 	page	1
@@ -1664,7 +1664,7 @@ SONG_1:
 	
 
 
-	page 3
+	;page 3
 	org	0xc000
 	
 	include	"memory.asm"
