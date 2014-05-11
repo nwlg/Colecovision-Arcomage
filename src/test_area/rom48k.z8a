@@ -1,0 +1,795 @@
+; -----------------------------
+; EJEMPLO DE 48K ROM 
+; Utilizando las 16 inferiores
+; Como almacen de datos
+; ------------------------------
+
+
+
+; *** CONSTANTES ***
+
+NEWKEY:					equ		0FBE5h
+CHGMOD:					equ		05Fh
+
+PTRFLG:					equ		0F416h
+PTRFIL:					equ		0F864h
+OUTDO:					equ		18h
+FORCLR:					equ		0F3E9h
+BAKCLR:					equ		0F3EAh
+BDRCLR:					equ		0F3EBh
+LINL40:					equ		0F3AEh
+CLIKSW:					equ		0F3DBh
+CSRY:					equ		0F3DCh
+CSRX:					equ		0F3DDh
+
+ENASLT:                 equ     024h
+
+
+EXPTBL:                 equ     0FCC1h
+SLTTBL:                 equ     0FCC5h
+RDSLT:                  equ     000Ch
+RGSAV:                  equ     0F3DFh
+
+KEYROWS:				equ		11
+
+
+
+; **** 16 K BAJOS ALMACEN DE DATOS ORG 0 ***
+
+
+                        org     0
+                        
+DATA_VRAM:
+                        incbin  "VRAM.DAT"                        
+                        
+                        
+                        ds      04000h-$,0FFh       ; Rellenamos hasta 16k
+
+
+
+; *** PROGRAMA, BOOT  *** 
+
+						org		04000h
+						db		041h,042h
+						dw		initmain
+						ds		12
+
+initmain:
+						di
+						im		1
+						ld		sp,0F380h
+
+
+                        call    search_slotset
+                        
+                        call    init_port               ; Buscamos los puertos del VDP
+						
+						; Screen 2 colores 0,0,0
+
+						ld		hl,0
+						ld		(BAKCLR),hl
+						xor     a						
+						ld		(FORCLR),a	
+						
+                        ld      a,2
+						call	CHGMOD
+						
+						ld      a,010b                  ; 16x16 No Mag
+						call    initsprites
+						
+
+                        call    loadscreen
+
+						jr		mainwait				; Ejecutamos 1 int para rellenar teclado
+														; y que funcionen las teclas "trigger"
+main:
+
+mainwait:
+						ei
+						halt
+						call	teclado
+						jr		main
+
+
+
+
+
+; *** LOADSCREEN *** 
+
+; Esta rutina hace uso de la pagina baja de 48k
+; Posiciona la misma
+; Manda a la VRAM los datos
+; Y vuelve a dejar la BIOS
+
+
+loadscreen:
+
+                        di                               ; Muy importante 
+                        call    setrompage0              ; Posicionamos la pagina de 16k bajos de nuestro rom en la zona 0-3FFFh
+
+
+                        
+                        ld      hl,DATA_VRAM
+                        ld      de,0
+                        ld      bc,04000h
+                        call    fillvram                ; Mandamos los 16k de Vram
+                        
+                        
+                        
+                        call    recbios                 ; Recuperamos la bios
+                        ret
+                        
+                                                
+                        
+
+
+
+
+; *** KEYBOARD AND JOY SUBR ***
+
+
+
+; -----------------
+; PRESSKEY
+; Press any key
+; -----------------
+
+presskey:
+
+						ld		hl,keys
+						ld		b,KEYROWS
+presskey0:
+						ld		a,(hl)
+						inc		hl
+						inc		a
+						jr		nz,checkfirepush
+						djnz	presskey0
+						or		a		
+						ret
+
+
+; -----------------
+; PRESSKEY
+; Press any key trigger
+; -----------------
+
+presskeytrigger:
+
+
+						ld		b,KEYROWS
+						ld		c,0
+
+presskeytrigger0:
+						push	bc
+						ld		a,c
+						call	teclaold
+						pop		bc
+						inc		a
+						jr		nz,checkfirepush
+						inc		c
+						djnz	presskeytrigger0
+						or		a		
+						ret
+
+
+
+;----------------
+; CHECKFIRE
+; Chequea fuego
+; Cy = 1 Si
+; ----------------
+
+checkfire:
+
+						ld		a,(keys+8)
+						and		1
+						jr		z,checkfirepush
+						ld		a,(keys+7)
+						bit		3,a
+						jr		z,checkfirepush
+						bit		7,a
+						jr		z,checkfirepush
+						ld		a,(keys+6)
+						and		1
+						jr		z,checkfirepush
+						or		a
+						ret
+
+checkfirepush:
+						scf
+						ret
+
+
+
+
+;----------------
+; CHECKFIRETRIGGER
+; Chequea fuego
+; Cy = 1 Si
+; ----------------
+
+checkfiretrigger:
+
+						ld		a,8
+						call	teclaold
+						and		1
+						jr		z,checkfirepush
+						ld		a,7
+						call	teclaold
+						bit		3,a
+						jr		z,checkfirepush
+						bit		7,a
+						jr		z,checkfirepush
+						ld		a,6
+						call	teclaold
+						and		1
+						jr		z,checkfirepush
+						or		a
+						ret
+
+
+; -------------------------
+; CHECKFIRETRIGGERALL
+; Chequea AMBOS fires 1 y 2
+; --------------------------
+
+checkfiretriggerall:
+
+						call	checkfiretrigger
+						ret		c
+
+
+
+; ----------------------
+; CHECKFIRETRIGGER2
+; Checkfiredos (CTRL / GRAPH)
+; ----------------------
+
+checkfiretrigger2:
+						ld		a,6
+						call	teclaold
+						bit		2,a
+						jr		z,checkfirepush
+						and		2
+						jr		z,checkfirepush
+						or		a
+						ret
+
+
+; ------------------
+; TECLADO
+; Lee el mapa del
+; teclado
+; ------------------
+
+teclado:
+						; pasamos lo anterior a old
+						di
+						ld		hl,keys
+						ld		de,keysold
+						ld		bc,KEYROWS
+						ldir
+
+						ld		hl,NEWKEY
+						ld		de,keys
+						ld		bc,KEYROWS
+						ldir
+
+
+						call	tecladogen
+						ei
+						ret
+
+tecladogen:			
+						call	joystick
+
+joystick2:
+
+						ld		a,0Fh
+						out		(0A0h),a
+						in		a,(0A2h)
+						and		%10111111
+						or		%01000000
+						out		(0A1h),a
+
+						ld		a,0Eh
+						out		(0A0h),a
+						in		a,(0A2h)
+						or		%11000000
+						ld		hl,keys+8
+
+						bit		0,a
+						call	z,set_arriba
+
+						bit		1,a
+						call	z,set_abajo
+
+						bit		2,a
+						call	z,set_izq
+
+						bit		3,a
+						call	z,set_derecha
+
+						bit		4,a
+						call	z,set_fire
+
+						bit		5,a
+						call	z,set_fire2
+						ret
+
+
+
+
+
+joystick:	
+						ld		hl,keys+8
+						ld		a,0Fh
+						out		(0A0h),a
+						in		a,(0A2h)
+						and		%10111111
+
+						out		(0A1h),a
+
+						ld		a,0Eh
+						out		(0A0h),a
+						in		a,(0A2h)
+						or		%11000000
+
+						bit		0,a
+						call	z,set_arriba
+
+						bit		1,a
+						call	z,set_abajo
+
+						bit		2,a
+						call	z,set_izq
+
+						bit		3,a
+						call	z,set_derecha
+
+						bit		4,a
+						call	z,set_fire
+
+						bit		5,a
+						call	z,set_fire2	
+						ret
+
+set_arriba:
+						res		5,(hl)
+						ret
+set_abajo:
+						res		6,(hl)
+						ret
+set_izq:
+						res		4,(hl)
+						ret
+set_derecha:	
+						res		7,(hl)
+						ret
+set_fire:	
+						res		0,(hl)
+						ret
+set_fire2:
+						ld		hl,keys+6
+						res		1,(hl)			; Control
+						ret
+
+; --------------
+; TECLAOLD
+; A : Fila
+; -----------
+
+teclaold:
+						push    hl
+						ld      c,a
+						ld      hl,keys
+						call    sumahl
+						ld      a,(hl)
+						ld      b,a
+						ld      a,c
+						ld      hl,keysold
+						call    sumahl
+						ld      a,(hl)
+						xor     b
+						cpl
+						or      b
+						pop     hl
+						ret
+
+; *** GENERICAS ***
+
+; -------------
+; SUMAHL
+; HL = HL + A
+; ------------
+
+sumahl:
+
+						add     a,l
+						ld      l,a
+						ret		nc
+						inc		h
+						ret
+
+
+
+
+; *** RUTINAS DE SLOT *** 
+
+
+; -----------------------
+; SEARCH_SLOTSET
+; Posiciona en pagina 2
+; Nuestro ROM.
+; -----------------------
+
+search_slotset:
+				        call	search_slot
+				        ld		(slotvar),a
+				
+        				jp		ENASLT
+
+
+; -----------------------
+; SEARCH_SLOT
+; Busca slot de nuestro rom
+; Siempre que se ejecute
+; En 04000h-07FFFh (pagina1)
+; -----------------------
+
+search_slot:
+				
+				        call	0138h
+				        rrca
+				        rrca
+				        and		3
+				        ld		c,a
+				        ld		b,0
+				        ld		hl,0FCC1h
+				        add		hl,bc
+				        ld		a,(hl)
+				        and		080h
+				        jr		z,search_slot0
+				        or		c
+				        ld		c,a
+				        inc		hl
+				        inc		hl
+				        inc		hl
+				        inc		hl
+				        ld		a,(hl)
+				        and		0Ch
+search_slot0:
+				        or		c
+				        ld		h,080h
+				        ret
+		
+		
+		
+; ---------------------
+; SEARCH_SLOTRAM
+; Busca el slot de la ram
+; Y almacena
+; ----------------------				
+				
+search_slotram:
+				        call	0138h
+				        rlca
+				        rlca
+				        and		3
+				        ld		c,a
+				        ld		b,0
+				        ld		hl,0FCC1h
+				        add		hl,bc
+				        ld		a,(hl)
+				        and		080h
+				        jr		z,search_slotram0
+				        or		c
+				        ld		c,a
+				        inc		hl
+				        inc		hl
+				        inc		hl
+				        inc		hl
+				        ld		a,(hl)
+				        rlca
+				        rlca
+				        rlca
+				        rlca
+				        and		0Ch
+search_slotram0:
+				        or		c
+				        ld		(slotram),a
+    				
+	        			ret
+			
+			
+; ------------------------------
+; SETROMPAGE0			
+; Posiciona nuestro cartucho en 
+; Pagina 0
+; -----------------------------
+
+setrompage0:			
+				
+        				ld		a,(slotvar)		
+				        jr		setslotpage0	
+				
+			
+			
+; ------------------------------
+; RECBIOS
+; Posiciona la bios ROM
+; -------------------------------
+					
+recbios:		
+        				ld		a,(EXPTBL)
+				
+			
+
+; ---------------------------
+; SETSLOTPAGE0
+; Posiciona el slot pasado 
+; en pagina 0 del Z80
+; A: Formato FxxxSSPP
+; ----------------------------
+            
+setslotpage0:       
+                    di
+
+                    ld      b,a                 ; B = Slot param in FxxxSSPP format                
+                    
+                    
+                    in      a,(0A8h)
+                    and     011111100b
+                    ld      d,a                 ; D = Primary slot value
+                    
+                    ld      a,b         
+                    
+                    and     03  
+                    or      d
+                    ld      d,a                 ; D = Final Value for primary slot 
+
+                    
+                    out     (0A8h),a
+                    
+                    ; Check if expanded
+                    ld      a,b
+                    bit     7,a
+                    ret     z   
+                    
+                    and     03h                             
+                    rrca
+                    rrca
+                    and     011000000b
+                    ld      c,a                 
+                    ld      a,d
+                    and     00111111b
+                    or      c
+                    ld      c,a                 ; Primary slot value with main slot in page 3  
+
+                    ld      a,b
+                    and     00001100b
+                    rrca
+                    rrca    
+                    and     03h
+                    ld      b,a                 ; B = Expanded slot in page 3
+                    ld      a,c
+                    out     (0A8h),a            ; Slot : Main Slot, xx, xx, Main slot
+                    ld      a,(0FFFFh)
+                    cpl
+                    and     011111100b
+                    or      b
+                    ld      (0FFFFh),a          ; Expanded slot selected 
+
+                    ld      c,a
+
+                                                ; Slot Final. Ram, rom c, rom c, Main
+                    ld      a,d                 ; A = Final value
+                    out     (0A8h),a
+
+                    and     3                   ; Set value in STLTBL 
+                    ld      de,SLTTBL    
+                    add     a,e
+                    ld      e,a
+                    jr      nc,.nocarry
+                    inc     d
+.nocarry:
+                    ld      a,c
+                    ld      (de),a
+
+                    ret
+
+                    
+setslotpage0_end:
+
+
+
+; *** VRAM *** 
+
+
+
+; -------------------
+; INITVRAM
+; Inicializa la VRAM
+;  HL : Puntero
+; A = 1 Escritura
+; A = 0 Lectura
+; -------------------
+
+initvram:	
+				or		a
+				jp		z,initvramrd
+initvramwr:		
+				di				
+				ld		a,(vdp_reg99)
+				ld		c,a							
+				out		(c),l
+				set		6,h
+				nop
+				out		(c),h
+				ret
+				
+initvramrd:
+				di
+				ld		a,(vdp_reg99)
+				ld		c,a							
+				out		(c),l
+				res		6,h
+				nop
+				out		(c),h
+				ret
+
+
+; -------------------
+; FILLVRAM
+; HL :	 Origen datos
+; DE :	 Destino Vram
+; BC :	 Datos
+; A: Page 
+; -------------------
+
+
+fillvram:	
+
+	
+				ex		de,hl
+				push	de
+				push	bc
+				call	initvramwr	
+				pop		bc
+				pop		hl
+
+fillvram_10:	
+				ld		a,c				
+				or		a
+				ld		d,a
+				
+				ld		a,(vdp_reg98)			
+				ld		c,a
+				ld		a,b
+				
+				
+				jp		z,fillvram_11
+
+				
+				ld		b,d
+fillvram_10l:	
+				outi				
+				jp		nz,fillvram_10l
+				or		a
+				ret		z
+     	
+				
+fillvram_11:	
+	
+fillvram_12:	
+				ld		b,0
+fillvram_12l:
+				outi
+				
+				jp		nz,fillvram_12l
+				dec		a
+				jp		nz,fillvram_12
+				ret
+
+
+
+; ----------------------
+; INIT_PORT
+; Inicializa los puertos
+; ----------------------
+
+init_port:
+				; buscamos los puertos
+
+				; Escritura
+				
+				ld		hl,07h
+				ld		a,(0FCC1h)
+				call	RDSLT
+				ld		(vdp_reg98),a
+				inc		a
+				ld		(vdp_reg99),a
+				inc		a
+				ld		(vdp_reg9A),a
+				inc		a
+				ld		(vdp_reg9B),a
+
+				; Lectura
+				
+				ld		hl,06h
+				ld		a,(0FCC1h)
+				call	RDSLT
+
+				ld		(vdp_reg98r),a
+				inc		a
+				ld		(vdp_reg99r),a
+				inc		a
+				ld		(vdp_reg9Ar),a
+				inc		a
+				ld		(vdp_reg9Br),a
+				
+				
+				
+				ret
+
+
+; ------------------------------------
+; INITSPRITES
+; A :	b0 0 normal		b0 1 Magnificed
+;		b1 0 8x8		b1 1 16x16
+; Init Sprite Mode 1 and clean
+; -------------------------------------
+
+initsprites:
+
+				
+				ld		b,a
+				
+				ld		a,(vdp_reg99)
+				ld		c,a
+				
+				
+				
+				ld		a,(RGSAV+1)
+				
+				and		011111100b
+				or		b
+				
+				di
+				ld		(RGSAV+1),a
+				
+				
+				out		(c),a
+				ld		a,128+1
+				out		(c),a
+                ret
+
+
+						; 32k fillRom
+
+						ds		0C000h - $,0FFh
+
+
+
+;  *** VARIABLES ***
+
+
+keys:					equ		0E000h								; Tecla actual
+keysold:				equ		keys			+ KEYROWS			; Para tecla old
+keytrigger:				equ		keysold			+ KEYROWS
+keynotrigger:			equ		keytrigger		+ 1
+keybutton1:				equ		keynotrigger	+ 1
+keybutton2:				equ		keybutton1		+ 1
+
+slotvar:                equ     keybutton2      + 1
+slotram:                equ     slotvar         + 1
+
+vdp_reg98:              equ     slotram         + 1
+vdp_reg99:              equ     vdp_reg98       + 1
+vdp_reg9A:              equ     vdp_reg99       + 1
+vdp_reg9B:              equ     vdp_reg9A       + 1
+
+vdp_reg98r:             equ     vdp_reg9B       + 1
+vdp_reg99r:             equ     vdp_reg98r      + 1
+vdp_reg9Ar:             equ     vdp_reg99r      + 1
+vdp_reg9Br:             equ     vdp_reg9Ar      + 1
