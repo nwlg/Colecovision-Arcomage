@@ -10,6 +10,8 @@ card structure
 		8 play again
 	   16 cannot be discarded	
 	   
+	   32 special card
+	   
 	   64 owned
 	  128 in deck
 	weight(1)
@@ -1150,7 +1152,7 @@ card_var_length_10:     db "STURDY  WALL",0
 card_var_length_10t:    db "+4 WALL",0
 card_var_length_11:     db "INNO    VATION",0
 card_var_length_11t:    db "+1 ALL  PLAYERS QUARRY. YOU GAIN4 GEMS",0
-card_var_length_12:     db "FUNDATIONS",0
+card_var_length_12:     db "FOUNDATIONS",0
 card_var_length_12t:    db "IF WALL=0 +4 WALL ELSE +3 WALL",0
 card_var_length_13:     db "TREMORS",0
 card_var_length_13t:    db "ALL WALLTAKE 5  DAMAGE",0

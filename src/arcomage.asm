@@ -953,7 +953,152 @@ ai_medium_play_card_end:
 	ret
 
 
+	
+	
+	
+	
+	
+	
+	
+;"IF QUARRY<EQUARRY +2QUARRY ELSE +1QUARRY"	
+apply_card_effects_special_card_05:
+	ld		bc,QUARRY_VALUE_OFFSET
+	add		hl,bc
+	push	hl										;saved for later
+	ld		a,[hl]
 
+	inc		[hl]									;owner quarry +1 at least  ; TODO: check overflow!
+	
+	ex		de,hl
+	;ld		bc,QUARRY_VALUE_OFFSET
+	add		hl,bc
+	cp		[hl]									;a-[hl]
+	pop		hl										;flags not modified
+	jr		nc,apply_card_effects_special_card_05_eqgt	;quarry<equarry?
+	inc		[hl]									;quarry finally +2 			;TODO: check overflow!
+apply_card_effects_special_card_05_eqgt:
+	
+	ret
+
+;"IF QUARRY<EQUARRY QUARRY=ENEMY QUARRY"	
+apply_card_effects_special_card_08:
+	ld		bc,QUARRY_VALUE_OFFSET
+	add		hl,bc
+	push	hl										;owner quarry pointer
+	ld		a,[hl]
+
+	ex		de,hl
+	
+	;ld		bc,QUARRY_VALUE_OFFSET
+	add		hl,bc
+	push	hl										;enemy quarry pointer
+	cp		[hl]									;a-[hl]
+	pop		de
+	pop		hl
+	jr		nc,apply_card_effects_special_card_08_eqgt	;quarry<equarry?
+	ld		a,[de]
+	ld		[hl],a	
+apply_card_effects_special_card_08_eqgt:
+
+	ret
+	
+	
+;"IF WALL=0 +4 WALL ELSE +3 WALL"
+apply_card_effects_special_card_12:
+	ld		bc,WALL_HEIGHT_OFFSET
+	add		hl,bc
+	ld		a,[hl]
+	xor		a
+	;wall=0?
+	jr		z,apply_card_effects_special_card_12_cero
+	ld		c,3
+	jr		apply_card_effects_special_card_12_cero_end
+apply_card_effects_special_card_12_cero:
+	ld		c,6
+apply_card_effects_special_card_12_cero_end:	
+	ld		a,[hl]
+	add		a,c										;check overflow!!!  ;TODO: check overflow!
+	ld		[hl],a
+	ret
+	
+	
+	
+;"+6 FOES +8 WALL IF DUNG <EDUNG  +1DUNG"
+apply_card_effects_special_card_32:
+	
+	push	hl
+	ld		bc,FOES_VALUE_OFFSET
+	add		hl,bc
+	ld		a,[hl]
+	add		a,6										;TODO: check overflow!							
+	ld		[hl],a
+	pop		hl
+	
+	push	hl
+	ld		bc,WALL_HEIGHT_OFFSET
+	add		hl,bc
+	ld		a,[hl]
+	add		a,8										;TODO: check overflow!							
+	ld		[hl],a
+	pop		hl
+	
+
+	ld		bc,DUNGEON_VALUE_OFFSET
+	add		hl,bc
+	push	hl										;owner quarry pointer
+	ld		a,[hl]
+	
+	ex		de,hl
+	;ld		bc,DUNGEON_VALUE_OFFSET
+	add		hl,bc
+	cp		[hl]
+	jr		nc,apply_card_effects_special_card_32_eqgt
+	ex		de,hl
+	inc		[hl]									;owner dungeon +1 ;TODO: check overflow!
+apply_card_effects_special_card_32_eqgt:	
+
+
+	ret
+	
+
+;"SWITCH  YOU WALL WITH   ENEMY   WALL"
+apply_card_effects_special_card_34:
+	ld		bc,WALL_HEIGHT_OFFSET
+	add		hl,bc
+	
+	ld		a,[hl]
+	push	af									;owner wall saved
+	
+	ex		de,hl
+	add		hl,bc
+												;hl=enemy wall height pointer, de=owner wall height pointer
+	ld		a,[hl]
+	ld		[de],a								;owner wall populated
+	pop		af									;retrieving owner original wall height 
+	ld		[hl],a								;to assign to enemy wall height var
+
+	ret
+	
+	
+;ix pointer to card
+;hl pointer to owner mem
+;de pointer to enemy mem
+;card cost must be already applied
+apply_card_effects_special_card:
+	ld		a,[ix]					;card number?
+	cp		05						;mother lode?
+	jr.		z,apply_card_effects_special_card_05
+	cp		08						;copping tech?
+	jr.		z,apply_card_effects_special_card_08
+	cp		12						;foundations?
+	jr.		z,apply_card_effects_special_card_12
+	cp		32						;barracks?
+	jr.		z,apply_card_effects_special_card_32
+	cp		34						;shift?
+	jr.		z,apply_card_effects_special_card_34
+
+
+	ret
 
 
 
@@ -980,7 +1125,7 @@ apply_card_effects_enough_resources:
 	pop		af
 
 	call	get_card_address														;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
+	
 	push	hl				
 	pop		ix				;save pointer to card to ix
 	
@@ -1045,6 +1190,18 @@ apply_card_effects_color_done:
 	ld		bc,0xff00				;a set, bc set , hl set
 	call	add_integer_value
 	pop		hl
+	
+	
+	;special card?;;;;
+	bit		5,[ix+1]
+	jr.		nz,apply_card_effects_special_card    	;jump with 
+													;ix pointer to card
+													;hl pointer to owner mem
+													;de pointer to enemy mem	
+	;;;;;;;;;;;;;;;;;;
+	
+	
+	
 	
 	push	hl
 	ld		a,[ix+4]				;owner tower
