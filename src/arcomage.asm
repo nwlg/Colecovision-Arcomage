@@ -952,10 +952,6 @@ ai_medium_play_card_end:
 
 	ret
 
-
-	
-	
-	
 	
 	
 	
@@ -964,20 +960,21 @@ ai_medium_play_card_end:
 apply_card_effects_special_card_05:
 	ld		bc,QUARRY_VALUE_OFFSET
 	add		hl,bc
-	push	hl										;saved for later
 	ld		a,[hl]
-
-	inc		[hl]									;owner quarry +1 at least  ; TODO: check overflow!
 	
 	ex		de,hl
 	;ld		bc,QUARRY_VALUE_OFFSET
 	add		hl,bc
-	cp		[hl]									;a-[hl]
-	pop		hl										;flags not modified
-	jr		nc,apply_card_effects_special_card_05_eqgt	;quarry<equarry?
-	inc		[hl]									;quarry finally +2 			;TODO: check overflow!
-apply_card_effects_special_card_05_eqgt:
-	
+	cp		[hl]
+	jr		nc,apply_card_effects_special_card_05_eqgt
+	ld		a,2
+	jr		apply_card_effects_special_card_05_end
+apply_card_effects_special_card_05_eqgt:	
+	ld		a,1
+apply_card_effects_special_card_05_end:
+	ex		de,hl
+	ld		bc,0x0901
+	call	add_integer_value
 	ret
 
 ;"IF QUARRY<EQUARRY QUARRY=ENEMY QUARRY"	
@@ -1002,24 +999,27 @@ apply_card_effects_special_card_08_eqgt:
 
 	ret
 	
-	
-;"IF WALL=0 +4 WALL ELSE +3 WALL"
+
+
+;"IF WALL=0 +6 WALL ELSE +3 WALL"
 apply_card_effects_special_card_12:
 	ld		bc,WALL_HEIGHT_OFFSET
 	add		hl,bc
 	ld		a,[hl]
-	xor		a
+	and		a
 	;wall=0?
 	jr		z,apply_card_effects_special_card_12_cero
-	ld		c,3
+	ld		a,3
 	jr		apply_card_effects_special_card_12_cero_end
 apply_card_effects_special_card_12_cero:
-	ld		c,6
+	ld		a,6
 apply_card_effects_special_card_12_cero_end:	
-	ld		a,[hl]
-	add		a,c										;check overflow!!!  ;TODO: check overflow!
-	ld		[hl],a
+	ld		bc,0x6300
+	call	add_integer_value
 	ret
+	
+	
+	
 	
 	
 	
@@ -1029,23 +1029,22 @@ apply_card_effects_special_card_32:
 	push	hl
 	ld		bc,FOES_VALUE_OFFSET
 	add		hl,bc
-	ld		a,[hl]
-	add		a,6										;TODO: check overflow!							
-	ld		[hl],a
+	ld		bc,0x6300
+	ld		a,6
+	call	add_integer_value
 	pop		hl
 	
 	push	hl
 	ld		bc,WALL_HEIGHT_OFFSET
 	add		hl,bc
-	ld		a,[hl]
-	add		a,8										;TODO: check overflow!							
-	ld		[hl],a
+	ld		bc,0x6300
+	ld		a,8
+	call	add_integer_value
 	pop		hl
 	
 
 	ld		bc,DUNGEON_VALUE_OFFSET
 	add		hl,bc
-	push	hl										;owner quarry pointer
 	ld		a,[hl]
 	
 	ex		de,hl
@@ -1054,9 +1053,10 @@ apply_card_effects_special_card_32:
 	cp		[hl]
 	jr		nc,apply_card_effects_special_card_32_eqgt
 	ex		de,hl
-	inc		[hl]									;owner dungeon +1 ;TODO: check overflow!
+	ld		bc,0x0901
+	ld		a,1
+	call	add_integer_value
 apply_card_effects_special_card_32_eqgt:	
-
 
 	ret
 	
@@ -1087,16 +1087,17 @@ apply_card_effects_special_card_34:
 apply_card_effects_special_card:
 	ld		a,[ix]					;card number?
 	cp		05						;mother lode?
-	jr.		z,apply_card_effects_special_card_05
+	call	z,apply_card_effects_special_card_05
 	cp		08						;copping tech?
-	jr.		z,apply_card_effects_special_card_08
+	call	z,apply_card_effects_special_card_08
 	cp		12						;foundations?
-	jr.		z,apply_card_effects_special_card_12
+	call	z,apply_card_effects_special_card_12
 	cp		32						;barracks?
-	jr.		z,apply_card_effects_special_card_32
+	call	z,apply_card_effects_special_card_32
 	cp		34						;shift?
-	jr.		z,apply_card_effects_special_card_34
+	call	z,apply_card_effects_special_card_34
 
+	ld		a,1						;ret a=1 , card applied
 
 	ret
 
