@@ -1019,6 +1019,72 @@ apply_card_effects_special_card_12_cero_end:
 	ret
 	
 	
+
+
+
+
+;"PLAYER  LOWEST  WALL -1 DUNGEON -2 TOWER"
+apply_card_effects_special_card_31:
+	push	hl
+	push	de
+	
+	ld		bc,WALL_HEIGHT_OFFSET	
+	add		hl,bc
+	ld		a,[hl]
+	
+	ex		de,hl
+	add		hl,bc
+	cp		[hl]										;a<[hl]? a=wall owner height, [hl] same for enemy
+	;3 cases
+	; = ... reduce both dungeons & towers	
+	; < ... apply previous just for the mage's lower wall
+	; > ... apply previous just for the mage's lower wall
+
+	pop		de
+	pop		hl
+
+	jr		z,apply_card_effects_special_card_31_both	;both are losers
+	jr		c,apply_card_effects_special_card_31_owner	;owner loser
+	;enemy loser
+	ex		de,hl			;hl has the right value now
+	call	apply_card_effects_special_card_31_dungeon_and_tower
+	jr		apply_card_effects_special_card_31_end
+	
+apply_card_effects_special_card_31_owner:
+	;hl has the right value
+	call	apply_card_effects_special_card_31_dungeon_and_tower
+	jr		apply_card_effects_special_card_31_end
+
+apply_card_effects_special_card_31_both:
+	;hl has the right value
+	call	apply_card_effects_special_card_31_dungeon_and_tower
+	ex		de,hl			;hl has the right value now
+	call	apply_card_effects_special_card_31_dungeon_and_tower
+apply_card_effects_special_card_31_end:
+
+	ret
+
+
+
+;hl base var mem to modify (owner or enemy)
+apply_card_effects_special_card_31_dungeon_and_tower:
+	push	hl
+	ld		bc,DUNGEON_VALUE_OFFSET
+	add		hl,bc
+	ld		a,129 										;-1
+	ld		bc,0x0901
+	call	add_integer_value
+	
+	pop		hl
+	ld		bc,TOWER_HEIGHT_OFFSET
+	add		hl,bc
+	ld		a,130										;-2
+	ld		bc,0x6300
+	call	add_integer_value
+
+	ret
+	
+
 	
 	
 	
@@ -1092,6 +1158,8 @@ apply_card_effects_special_card:
 	call	z,apply_card_effects_special_card_08
 	cp		12						;foundations?
 	call	z,apply_card_effects_special_card_12
+	cp		31						;flood water?
+	call	z,apply_card_effects_special_card_31
 	cp		32						;barracks?
 	call	z,apply_card_effects_special_card_32
 	cp		34						;shift?
