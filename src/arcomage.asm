@@ -1146,6 +1146,90 @@ apply_card_effects_special_card_34:
 	ret
 	
 	
+;"ALL PLAYERS MAGIC = HIGHEST PLAYER MAGIC"
+apply_card_effects_special_card_48:
+	
+	ld		bc,MAGIC_VALUE_OFFSET
+	add		hl,bc
+	ld		a,[hl]
+	
+	ex		de,hl
+	add		hl,bc
+	
+	cp		[hl]								;what's the highest magic?	
+	jr		c,apply_card_effects_special_card_48_enemy_highest
+	;equal or owner has highest
+	ld		[hl],a								;hl had enemy's address, a owner value
+	jr		apply_card_effects_special_card_48_end	;TODO: fix this kind of code as ret if it is readable ...	
+apply_card_effects_special_card_48_enemy_highest:
+	ld		a,[hl]								;save highest value (from enemy)
+	ex		de,hl								;hl now has owner's address
+	ld		[hl],a								
+apply_card_effects_special_card_48_end:	
+
+	ret
+	
+	
+	
+;"IF TOWER<ETOWER +2TOWER ELSE +1TOWER"
+;TODO: this type of logic is repeated many times ... 
+apply_card_effects_special_card_64:
+	ld		bc,TOWER_HEIGHT_OFFSET
+	add		hl,bc
+	ld		a,[hl]
+	
+	ex		de,hl
+	;ld		bc,TOWER_HEIGHT_OFFSET
+	add		hl,bc
+	cp		[hl]
+	jr		nc,apply_card_effects_special_card_64_eqgt
+	ld		a,2
+	jr		apply_card_effects_special_card_64_end
+apply_card_effects_special_card_64_eqgt:	
+	ld		a,1
+apply_card_effects_special_card_64_end:
+	ex		de,hl
+	ld		bc,0x6300
+	call	add_integer_value
+
+	ret
+
+
+;"IFTOWER>EWALL 8DAMG ETOWER ELSE 8DAMAGE"
+apply_card_effects_special_card_67:
+	push	de
+	
+	ld		bc,TOWER_HEIGHT_OFFSET
+	add		hl,bc
+	ld		a,[hl]
+	
+	ex		de,hl
+	ld		bc,WALL_HEIGHT_OFFSET
+	add		hl,bc
+	cp		[hl]								
+	ld		a,128+8					;-8		;flags set, don't modify
+	pop		hl								;hl holds enemy base
+
+	jr		z,apply_card_effects_special_card_67_eqlt
+	jr		c,apply_card_effects_special_card_67_eqlt		;a=<[hl]
+	;a>[hl]
+	;8 damage ETower
+	ld		bc,TOWER_HEIGHT_OFFSET
+	add		hl,bc
+	ld		bc,0x6300				;a set (-8), bc set , hl set (enemy tower address )
+	call	add_integer_value
+	ret
+
+apply_card_effects_special_card_67_eqlt:	
+	ld		bc,WALL_HEIGHT_OFFSET
+	add		hl,bc
+	ld		bc,0x6300				;a (-8) set, bc set , hl set
+	call	hit_wall_and_tower
+
+	ret
+
+
+	
 ;ix pointer to card
 ;hl pointer to owner mem
 ;de pointer to enemy mem
@@ -1164,6 +1248,15 @@ apply_card_effects_special_card:
 	call	z,apply_card_effects_special_card_32
 	cp		34						;shift?
 	call	z,apply_card_effects_special_card_34
+	cp		48						;parity?
+	call	z,apply_card_effects_special_card_48
+	cp		64						;bag of bubbles?
+	call	z,apply_card_effects_special_card_64
+	cp		67						;lighting shard?
+	call	z,apply_card_effects_special_card_67
+
+
+
 
 	ld		a,1						;ret a=1 , card applied
 
