@@ -1229,6 +1229,145 @@ apply_card_effects_special_card_67_eqlt:
 	ret
 
 
+
+
+;"IF EWALL=0 10 DAMAGE ELSE 6 DAMAGE"
+apply_card_effects_special_card_87
+	ld		bc,WALL_HEIGHT_OFFSET
+	ex		de,hl
+	add		hl,bc
+	ld		a,[hl]
+	and		a
+	
+	jr		z,apply_card_effects_special_card_87_zero
+	ld		a,6+128
+	jr		apply_card_effects_special_card_87_end
+apply_card_effects_special_card_87_zero:
+	ld		a,10+128	
+apply_card_effects_special_card_87_end:
+	ld		bc,0x6300				;a set, bc set , hl set
+	call	hit_wall_and_tower
+
+	ret
+
+
+
+
+;"IF EWALL>0 10 DAMAGE ELSE 7 DAMAGE"
+apply_card_effects_special_card_89
+	ld		bc,WALL_HEIGHT_OFFSET
+	ex		de,hl
+	add		hl,bc
+	ld		a,[hl]
+	and		a
+	
+	jr		z,apply_card_effects_special_card_89_zero
+	ld		a,10+128
+	jr		apply_card_effects_special_card_89_end
+apply_card_effects_special_card_89_zero:
+	ld		a,7+128
+apply_card_effects_special_card_89_end:
+	ld		bc,0x6300				;a set, bc set , hl set
+	call	hit_wall_and_tower	
+
+	ret
+	
+	
+	
+	
+;"IF MAGIC>EMAGIC 12 DAMAGE ELSE 8 DAMAGE"
+apply_card_effects_special_card_90
+	push	de
+	ld		bc,MAGIC_VALUE_OFFSET
+	add		hl,bc
+	ld		a,[hl]
+
+	ex		de,hl
+	add		hl,bc
+	cp		[hl]								;a=magic>emagic=[hl]? a-[hl]
+	
+	jr		c,apply_card_effects_special_card_90_a
+	jr		z,apply_card_effects_special_card_90_a
+	ld		a,12+128
+	jr		apply_card_effects_special_card_90_end
+apply_card_effects_special_card_90_a:
+	ld		a,8+128	
+apply_card_effects_special_card_90_end:
+	ld		bc,WALL_HEIGHT_OFFSET
+	pop		hl			
+	add		hl,bc
+	ld		bc,0x6300				;a set, bc set , hl set
+	call	hit_wall_and_tower	
+
+	ret
+	
+	
+	
+
+;"IF WALL>EWALL 6 DAMG ETOWER ELSE 6 DAMG"
+apply_card_effects_special_card_91
+	push	de
+	ld		bc,WALL_HEIGHT_OFFSET
+	add		hl,bc
+	ld		a,[hl]
+
+	ex		de,hl
+	add		hl,bc
+	cp		[hl]								;a=wall>ewall=[hl]? a-[hl]
+
+	ld		a,6+128	
+	pop		hl
+	jr		c,apply_card_effects_special_card_91_a
+	jr		z,apply_card_effects_special_card_91_a
+	ld		bc,TOWER_HEIGHT_OFFSET
+	add		hl,bc
+	ld		bc,0x6300				;a set, bc set , hl set
+	call	hit_wall_and_tower	
+	
+	ret
+
+apply_card_effects_special_card_91_a:
+	add		hl,bc
+	ld		bc,0x6300				;a set, bc set , hl set
+	call	add_integer_value
+
+	ret
+
+
+
+;"IF WALL>EWALL 3 DAMAGE ELSE 2 DAMAGE"
+apply_card_effects_special_card_97
+	push	de
+	ld		bc,WALL_HEIGHT_OFFSET
+	add		hl,bc
+	ld		a,[hl]
+
+	ex		de,hl
+	add		hl,bc
+	cp		[hl]								;a=wall>ewall=[hl]? a-[hl]
+
+	pop		hl
+	jr		c,apply_card_effects_special_card_97_a
+	jr		z,apply_card_effects_special_card_97_a
+	add		hl,bc
+	ld		a,3+128	
+	ld		bc,0x6300				;a set, bc set , hl set
+	call	hit_wall_and_tower	
+	
+	ret
+
+apply_card_effects_special_card_97_a:
+	add		hl,bc
+	ld		a,2+128
+	ld		bc,0x6300				;a set, bc set , hl set
+	call	add_integer_value
+
+	ret
+
+
+
+
+
 	
 ;ix pointer to card
 ;hl pointer to owner mem
@@ -1254,8 +1393,16 @@ apply_card_effects_special_card:
 	call	z,apply_card_effects_special_card_64
 	cp		67						;lighting shard?
 	call	z,apply_card_effects_special_card_67
-
-
+	cp		87						;SPIZZER
+	call	z,apply_card_effects_special_card_87
+	cp		89						;CORROSIONCLOUD
+	call	z,apply_card_effects_special_card_89
+	cp		90						;UNICORN
+	call	z,apply_card_effects_special_card_90
+	cp		91						;ELVEN ARCHERS
+	call	z,apply_card_effects_special_card_91
+	cp		97						;SPEARMAN
+	call	z,apply_card_effects_special_card_97
 
 
 	ld		a,1						;ret a=1 , card applied
