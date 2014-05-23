@@ -759,6 +759,10 @@ cpu_turn_discard:
 	ld		de,DROP_TEXT_LOC
 	ld		bc,4
 	call	0x005c
+	
+	;just in case ... remove play again flag. (if we are in play again status, dropping card must clear such status)
+	xor		a
+	ld		[play_again],a
 	;
 	jr		cpu_turn_discard_end
 
@@ -2016,7 +2020,7 @@ init_vars:
 	ld		a,1
 	ld		[player_dungeon_value],a
 
-	ld		a,15
+	ld		a,1 ;15
 	ld		[cpu_foes_value],a
 
 	ld		a,1
@@ -2028,7 +2032,7 @@ init_vars:
 	ld		a,1
 	ld		[player_magic_value],a
 
-	ld		a,15
+	ld		a,1 ;15
 	ld		[cpu_gems_value],a
 
 	ld		a,1
@@ -2040,7 +2044,7 @@ init_vars:
 	ld		a,1
 	ld		[player_quarry_value],a
 
-	ld		a,15
+	ld		a,1 ;15
 	ld		[cpu_bricks_value],a
 		
 	ld		a,1
