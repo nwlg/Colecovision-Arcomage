@@ -556,7 +556,7 @@ shop_card_green_topborder:
 
 
 drop_text:
-	db	"DROP",0
+	db	"-OUT-"
 
 shop_filter_title:
 	db	"FILTER"

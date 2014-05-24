@@ -748,17 +748,22 @@ cpu_turn_discard:
 	and		a						;discard?
 	jr		nz,cpu_turn_discard_not_FX
 	;discard FX
-	ld		hl,drop_text
-	push	hl
-	pop		ix
-	ld		hl,tmp_buffer3
-	ld		a,1
-	call	print_string0_mem
+	;;;shop_card_deck_buffer
 	
-	ld		hl,tmp_buffer3
-	ld		de,DROP_TEXT_LOC
-	ld		bc,4
-	call	0x005c
+	;hl	dest
+;a		lines
+;ix	src
+;returns a=0 if zero was found, a=1 if zero wasn't found
+;all basic registers are modified
+
+	ld		hl,shop_card_deck_buffer				;right card (cpu card) buffer dest	
+	ld		bc,(13*8)+1
+	add		hl,bc
+	ld		de,drop_text
+	ex		de,hl
+	ld		bc,5
+	ldir
+
 	
 	;just in case ... remove play again flag. (if we are in play again status, dropping card must clear such status)
 	xor		a
@@ -769,10 +774,18 @@ cpu_turn_discard:
 
 cpu_turn_discard_not_FX:
 	;clean SFX
-	ld		a,0
-	ld		bc,6
-	ld		hl,DROP_TEXT_LOC
-	call	0x56		
+	
+	ld		hl,shop_card_deck_buffer				;right card (cpu card) buffer dest	
+	ld		bc,(13*8)+1
+	add		hl,bc
+	xor		a
+	ld		[hl],a
+	push	hl
+	pop		de
+	inc		de
+	ld		bc,4
+	ldir	
+	
 	;
 cpu_turn_discard_end:
 	pop		af						;a = card position in hand
