@@ -74,3 +74,6 @@ TABLA_SONG				ds	2
 TABLA_PAUTAS:			ds	4*2
 
 ;TABLA_SONIDOS:			ds	3*2
+IF DEBUG_MODE==1
+debug_buffer1			ds	3
+ENDIF

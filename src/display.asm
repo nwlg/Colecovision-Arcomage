@@ -85,6 +85,7 @@ print_shop_counters:
 	;ld		hl,shop_counters_buffer+6
 	;call	calc_three_digits_counter
 
+
 	ret
 
 

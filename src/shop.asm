@@ -69,6 +69,25 @@ shop_main_loop:
 	halt
 	
 	call	display_update_shop
+	
+	
+
+	IF DEBUG_MODE==1
+	ld		a,[shop_card_list+3]
+
+	ld		h,0
+	ld		l,a
+	ld		de,debug_buffer1
+
+	call	Num2Dec
+	
+	ld		hl,debug_buffer1
+	ld		de,NAMTBL+28
+	ld		bc,3
+	call	0x005c
+	
+	ENDIF	
+	
 
 	jr		shop_main_loop
 
@@ -298,7 +317,11 @@ shop_action_required_money_lowerbyte:
 
 
 shop_action_required_can_buy:
-	; a holds price
+	IF	DEBUG_MODE==1
+	ld		c,0							;price always 0
+	ENDIF
+	
+	; c holds price
 	;let's subtract
 	ld		d,0
 	ld		e,c							;c holds card value

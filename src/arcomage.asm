@@ -8,6 +8,8 @@
 
 	page	1
 
+DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
+
 ;-----------------------------------------------
 ;- vram address labels
 CHRTBL equ 0x0000
@@ -226,7 +228,6 @@ BEGIN:
 	ld 		sp,0xF380
 	call 	search_slotset
 
-
 	call 	screen2x16
 	call	load_patterns
 	call	cls_sprites
@@ -430,9 +431,6 @@ battle_main_loop:
 
 battle_main_loop_loop:					;TODO:tidy this labels, initalization , etc up
 
-	
-
-
 	ld		a,[prev_turn]							
 	and		a							;how was the previous player/cpu?
 	jr		z,battle_main_loop_previous_player
@@ -511,6 +509,88 @@ battle_main_loop_turn_check_end:
 													;I definitely need to refactor the battle main loop
 													;following Jon Cortazar advices 
 
+	IF DEBUG_MODE==1
+	;player selected card number
+	ld		a,[cursor_data+1]
+	ld		d,0
+	ld		e,a
+	ld		hl,player_hand
+	add		hl,de
+	ld		a,[hl]									;selected card
+
+	ld		de,NAMTBL+(12*32)
+	call	display_debug_counter
+
+	
+	;enemy deck
+	ld		hl,cpu_hand
+	ld		a,[hl]
+	
+	push	hl
+	ld		de,NAMTBL+(12*32)+28
+	call	display_debug_counter
+	pop		hl
+	inc		hl
+	ld		a,[hl]
+
+	push	hl
+	ld		de,NAMTBL+(13*32)+28
+	call	display_debug_counter
+	pop		hl
+	inc		hl
+	ld		a,[hl]	
+
+	push	hl
+	ld		de,NAMTBL+(14*32)+28
+	call	display_debug_counter
+	pop		hl
+	inc		hl
+	ld		a,[hl]	
+
+	push	hl
+	ld		de,NAMTBL+(15*32)+28
+	call	display_debug_counter
+	pop		hl
+	inc		hl
+	ld		a,[hl]	
+
+	push	hl
+	ld		de,NAMTBL+(16*32)+28
+	call	display_debug_counter
+	pop		hl
+	inc		hl
+	ld		a,[hl]	
+
+	push	hl
+	ld		de,NAMTBL+(17*32)+28
+	call	display_debug_counter
+	pop		hl
+	
+	jr		debug_counter_end
+		
+;de	screen dest position
+;a card number
+;destroys hl,de,af,bc contents,debug_buffer1
+;		
+display_debug_counter:
+	push	de
+	ld		h,0
+	ld		l,a
+	ld		de,debug_buffer1
+
+	call	Num2Dec
+	
+	ld		hl,debug_buffer1
+	pop		de
+	ld		bc,3
+	call	0x005c
+
+	ret
+		
+debug_counter_end:	
+	
+	ENDIF	
+
 /*
 	;delay
 
@@ -526,7 +606,7 @@ battle_main_loop_delay_2:
 */	
 	
 	
-	jr		battle_main_loop_loop	
+	jr.		battle_main_loop_loop	
 	
 	ret
 
@@ -2033,7 +2113,7 @@ init_vars:
 	ld		a,1
 	ld		[player_dungeon_value],a
 
-	ld		a,1 ;15
+	ld		a,15
 	ld		[cpu_foes_value],a
 
 	ld		a,1
@@ -2045,7 +2125,7 @@ init_vars:
 	ld		a,1
 	ld		[player_magic_value],a
 
-	ld		a,1 ;15
+	ld		a,15
 	ld		[cpu_gems_value],a
 
 	ld		a,1
@@ -2057,7 +2137,7 @@ init_vars:
 	ld		a,1
 	ld		[player_quarry_value],a
 
-	ld		a,1 ;15
+	ld		a,15
 	ld		[cpu_bricks_value],a
 		
 	ld		a,1
