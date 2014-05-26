@@ -236,6 +236,7 @@ BEGIN:
 	call	init_vars
 
 	call	init_player_deck_status
+	call	shop_init_counters
 	
 	;call	show_all_patterns
 	call	init_music

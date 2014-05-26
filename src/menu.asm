@@ -70,7 +70,6 @@ mmenu_perform_action_noactionyet:
 
 mmenu_init_shop:
 	call	cls_screen
-	call	shop_init_counters
 	call	shop_display_init_screen
 	
 	ld		a,TUNE_SHOP
