@@ -94,6 +94,8 @@ mmenu_init_battle:
 
 	call	clear_shop_card_deck_buffer
 	
+	call	init_player_and_cpu_hand
+	
 	ld		a,TUNE_BATTLE
 	call	start_music
 	

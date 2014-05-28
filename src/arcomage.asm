@@ -2087,8 +2087,54 @@ MulLoop:                         ; adding DE to HL exactly B times
 	
 	ret
 
+	
+	
+	
+init_player_and_cpu_hand:
+	;random cards for player
 
+	call	select_random_card_for_player	
+	ld		[player_hand],a
+	call	select_random_card_for_player
+	ld		[player_hand+1],a
+	call	select_random_card_for_player
+	ld		[player_hand+2],a
+	call	select_random_card_for_player
+	ld		[player_hand+3],a
+	call	select_random_card_for_player
+	ld		[player_hand+4],a
+	call	select_random_card_for_player
+	ld		[player_hand+5],a
+	
 
+	;random cards for enemy
+	ld		hl,[enemy_current_deck_pointer]
+	push	hl
+	call	select_random_card_for_ai
+	ld		[cpu_hand],a
+	pop		hl
+	push	hl
+	call	select_random_card_for_ai
+	ld		[cpu_hand+1],a
+	pop		hl
+	push	hl
+	call	select_random_card_for_ai
+	ld		[cpu_hand+2],a
+	pop		hl
+	push	hl
+	call	select_random_card_for_ai
+	ld		[cpu_hand+3],a
+	pop		hl
+	push	hl
+	call	select_random_card_for_ai
+	ld		[cpu_hand+4],a
+	pop		hl
+
+	call	select_random_card_for_ai
+	ld		[cpu_hand+5],a
+	
+	ret	
+	
 
 
 
@@ -2143,7 +2189,7 @@ init_vars:
 		
 	ld		a,1
 	ld		[cpu_quarry_value],a
-
+/*
 	ld		hl,player_hand
 	ld		[hl++],0	
 	ld		[hl++],81
@@ -2159,7 +2205,7 @@ init_vars:
 	ld		[hl++],16
 	ld		[hl++],2
 	ld		[hl++],8
-	
+*/	
 	ld		hl,cursor_data
 	ld		[hl++],0
 	ld		[hl],0
