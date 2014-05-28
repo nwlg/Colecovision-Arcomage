@@ -1,7 +1,7 @@
 BUGS
 - Limit to 99 when resource overflow updating resources														FIXED
-- Last text line is not shown in card description														FIXED
-- Remove status brought or in/out deck from card structure
+- Last text line is not shown in card description														      FIXED
+- Remove status brought or in/out deck from card structure                         FIXED
 FIXED
 - Review when a card is applied just to a wall . It should be applied to tower.
 
@@ -13,5 +13,9 @@ FIXED
 
 TODO
 - Grey out not playable cards																				DONE
-- Squares corners																							DONE
-
+- Squares corners																							      DONE
+- Quest mode
+- Make everything more random
+- Good graphics. The project's aim is to have a different pic per card.
+- Longer and more accurated music. (Nelson stuff)
+- Sound effects not implemented yet
