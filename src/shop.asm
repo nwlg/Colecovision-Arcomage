@@ -583,7 +583,7 @@ build_player_deck_for_battle:
 	xor		a
 	ld		[shop_cards_in_deck],a
 	
-	ld		b,MAX_CARDS_GAME
+	ld		b,MAX_CARDS_GAME+1
 	ld		c,0
 	ld		de,player_cards_deck
 	ld		hl,player_deck_status
