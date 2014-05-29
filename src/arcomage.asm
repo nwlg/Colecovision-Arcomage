@@ -301,7 +301,7 @@ search_slot:
 
 ;Story mode routines
 
-;simple quick routine to display quest status... TODO: let's do it with gtreat graphics/music/sfx
+;simple quick routine to display quest status... TODO: let's do it with great graphics/music/sfx
 display_story_mode:
 	call	cls_screen	
 	
