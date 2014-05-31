@@ -299,6 +299,83 @@ search_slot:
 
 
 
+
+;battle_check_victory_conditions
+;return		a=0 if not victory condition
+;			a=1 if there is victory condition, player wins
+;			a=2 if there is victory condition, cpu wins
+;modifies just af
+battle_check_victory_conditions:
+	;two conditions
+	;any of the towers is cero
+	;OR
+	;any of both players has 99 in all resources , wall and tower
+	
+	;1)
+	ld		a,[player_tower_height]
+	and		a
+	jr		z,battle_check_victory_conditions_player_loses
+	
+	ld		a,[cpu_tower_height]
+	and		a
+	jr		z,battle_check_victory_conditions_cpu_loses
+	
+	
+	;2)
+	ld		a,[player_tower_height]
+	cp		99
+	jr		nz,battle_check_victory_conditions_check_cpu
+	ld		a,[player_wall_height]
+	cp		99
+	jr		nz,battle_check_victory_conditions_check_cpu
+	ld		a,[player_foes_value]
+	cp		99
+	jr		nz,battle_check_victory_conditions_check_cpu
+	ld		a,[player_gems_value]
+	cp		99
+	jr		nz,battle_check_victory_conditions_check_cpu
+	ld		a,[player_bricks_value]
+	cp		99
+	jr		z,battle_check_victory_conditions_cpu_loses				;player wins, cpu loses
+
+
+battle_check_victory_conditions_check_cpu:
+
+	ld		a,[cpu_tower_height]
+	cp		99
+	jr		nz,battle_check_victory_conditions_not_victory
+	ld		a,[cpu_wall_height]
+	cp		99
+	jr		nz,battle_check_victory_conditions_not_victory
+	ld		a,[cpu_foes_value]
+	cp		99
+	jr		nz,battle_check_victory_conditions_not_victory
+	ld		a,[cpu_gems_value]
+	cp		99
+	jr		nz,battle_check_victory_conditions_not_victory
+	ld		a,[cpu_bricks_value]
+	cp		99
+	jr		z,battle_check_victory_conditions_player_loses			;player loses, cpu wins
+	
+		
+battle_check_victory_conditions_not_victory:
+	xor		a
+	ret
+
+battle_check_victory_conditions_player_loses:
+	ld		a,2
+	ret
+
+battle_check_victory_conditions_cpu_loses:
+	ld		a,1
+	ret
+
+
+
+
+
+
+
 ;Story mode routines
 
 ;simple quick routine to display quest status... TODO: let's do it with great graphics/music/sfx
