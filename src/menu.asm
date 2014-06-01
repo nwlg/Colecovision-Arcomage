@@ -81,6 +81,9 @@ mmenu_init_shop:
 	
 mmenu_init_battle:
 	call	load_main_screen
+	
+	call	init_vars_for_battle
+	
 	call	display_two_digits_counters
 	call	display_one_digits_counters
 	call	display_towers_walls

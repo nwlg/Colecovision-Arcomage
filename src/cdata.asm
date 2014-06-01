@@ -608,6 +608,13 @@ main_menu_option4_txt:
 	db	"LOAD"
 	
 	
+battle_player_wins_text:
+	db	"PLAYER WINS"
+
+battle_cpu_wins_text:
+	db  "PLAYER LOSES"
+	
+	
 	
 story_mode_title_txt:
 	db	"QUEST"

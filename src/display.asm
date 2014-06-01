@@ -1,3 +1,35 @@
+display_player_battle_wins:
+	call	cls_screen
+	call	hide_cursor_sprites
+
+	ld		hl,battle_player_wins_text
+	ld		de,BATTLE_PLAYER_WINS
+	ld		bc,11
+	call	0x005c
+	
+	halt
+
+
+	ret
+	
+
+
+display_player_battle_loses:
+	call	cls_screen
+	call	hide_cursor_sprites
+
+	ld		hl,battle_cpu_wins_text
+	ld		de,BATTLE_PLAYER_LOSES
+	ld		bc,12
+	call	0x005c
+
+	halt
+
+	ret
+
+	
+
+
 display_update_shop:
 
 	;filter

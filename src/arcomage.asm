@@ -144,6 +144,11 @@ MASK_MAX_CARDS_GAME equ 01111111b
 
 
 ;----------------------------------------------
+;battle
+BATTLE_PLAYER_WINS	equ	NAMTBL + (32*10)+10
+BATTLE_PLAYER_LOSES	equ	NAMTBL + (32*10)+10
+
+;----------------------------------------------
 ;shop
 SHOP_TITLE					equ	15
 SHOP_CARDSINDECK			equ	90
@@ -296,6 +301,61 @@ search_slot:
 
 ;original from Ramones END
 
+
+
+
+
+
+
+check_if_battle_ends:
+
+	call	battle_check_victory_conditions
+
+	cp		0
+	ret		z
+
+	;a must be 1 or 2
+	call	battle_ends_resolution	
+	;rewards punishments etc
+
+	pop		af 										;mmloop ret address is in the stack
+	pop		af										;TODO:do that updating the stack pointer
+	pop		af
+	pop		af
+	jr.		main_menu_entry_point
+
+
+
+
+
+
+
+
+;show message (TODO: & art/sfx/etc) & waits keystroke
+;a=1 player wins
+;a=2 cpu wins
+battle_ends_resolution:	
+	cp		1
+	jr		z,battle_ends_resolution_player_wins
+	call	display_player_battle_loses
+	
+	jr		battle_ends_resolution_wait_keystroke
+
+battle_ends_resolution_player_wins:
+	call	display_player_battle_wins	
+	
+battle_ends_resolution_wait_keystroke:
+	ld		b,100
+battle_ends_resolution_wait_keystroke_one_more:	
+	ld		hl,KEY_ESC
+	call	get_keyboard
+	and		a
+	jr		z,battle_ends_resolution_wait_keystroke
+	dec		b
+	ret		z
+	jr		battle_ends_resolution_wait_keystroke_one_more
+		
+	ret
 
 
 
@@ -507,7 +567,7 @@ battle_main_loop:
 	xor		a
 	ld		[prev_turn],a				;previous turn player , initially 0
 
-battle_main_loop_loop:					;TODO:tidy this labels, initalization , etc up
+battle_main_loop_loop:					;TODO:tidy up this labels, initalization , etc
 
 	ld		a,[prev_turn]							
 	and		a							;how was the previous player/cpu?
@@ -561,6 +621,9 @@ battle_main_loop_cpu_turn:						;cpu turn
 	ld		a,120							;reset delay
 	ld		[cpu_delay],a
 battle_main_loop_turn_check_end:
+
+
+	call	check_if_battle_ends
 
 
 	halt								;vdp int after painting screen (dump)
@@ -957,6 +1020,10 @@ cpu_turn_discard_end:
 
 cpu_turn_end:
 	ret
+
+
+
+
 
 
 ;a = card number
@@ -2214,6 +2281,70 @@ init_player_and_cpu_hand:
 	
 
 
+;For every single battle...
+;TODO: initialization will be different depending on type of enemy, bonuses collected by the player, etc
+init_vars_for_battle:
+	ld		a,25
+	ld		[player_tower_height],a
+
+	ld		a,10
+	ld		[player_wall_height],a
+
+	ld		a,25
+	ld		[cpu_tower_height],a
+
+	ld		a,10
+	ld		[cpu_wall_height],a
+
+	ld		a,15
+	ld		[player_foes_value],a
+
+	ld		a,1
+	ld		[player_dungeon_value],a
+
+	ld		a,15
+	ld		[cpu_foes_value],a
+
+	ld		a,1
+	ld		[cpu_dungeon_value],a
+
+	ld		a,15
+	ld		[player_gems_value],a
+
+	ld		a,1
+	ld		[player_magic_value],a
+
+	ld		a,15
+	ld		[cpu_gems_value],a
+
+	ld		a,1
+	ld		[cpu_magic_value],a
+
+	ld		a,15
+	ld		[player_bricks_value],a
+
+	ld		a,1
+	ld		[player_quarry_value],a
+
+	ld		a,15
+	ld		[cpu_bricks_value],a
+		
+	ld		a,1
+	ld		[cpu_quarry_value],a
+
+
+
+
+	ld		hl,cursor_data
+	ld		[hl++],0
+	ld		[hl],0
+
+
+	xor		a
+	ld		[turn],a
+	ld		[play_again],a
+
+	ret
 
 
 
