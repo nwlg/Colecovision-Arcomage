@@ -345,9 +345,10 @@ battle_ends_resolution_player_wins:
 	call	display_player_battle_wins	
 	
 battle_ends_resolution_wait_keystroke:
-	ld		b,100
+	ld		b,15
 battle_ends_resolution_wait_keystroke_one_more:	
-	ld		hl,KEY_ESC
+	halt
+	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
 	jr		z,battle_ends_resolution_wait_keystroke
