@@ -51,6 +51,7 @@ shop_action:			ds	5	;action message
 mmenu_option:			ds	1	;0-first,..
 
 quest_current_enemy		ds	1	;0-first evil mage, 1-second ....
+quest_battle			ds	1	;0-training , 1-quest battle
 
 pointer_to_buffer		ds	2	;will be tmpbuffer or shop_card_deck_buffer
 

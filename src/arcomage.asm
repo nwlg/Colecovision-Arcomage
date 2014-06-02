@@ -344,18 +344,9 @@ battle_ends_resolution:
 battle_ends_resolution_player_wins:
 	call	display_player_battle_wins	
 	
-battle_ends_resolution_wait_keystroke:
-	ld		b,15
-battle_ends_resolution_wait_keystroke_one_more:	
-	halt
-	ld		hl,KEY_SPACE
-	call	get_keyboard
-	and		a
-	jr		z,battle_ends_resolution_wait_keystroke
-	dec		b
-	ret		z
-	jr		battle_ends_resolution_wait_keystroke_one_more
-		
+battle_ends_resolution_wait_keystroke:	
+	call	wait_press_space
+	
 	ret
 
 
@@ -557,11 +548,89 @@ display_story_mode_9:
 	ret
 
 
+	
+	
+story_mode_setup:
+
+	call	display_story_mode
+	call	wait_press_space
+	ld		a,1
+	ld		[quest_battle],a
+
+	ld		a,[quest_current_enemy]
+	ld		hl,quest_enemy_list_ptr
+	
+	add		a,a
+	add		a,a								;a=a*4=quest_current_enemy*4
+	
+	ld		b,0
+	ld		c,a
+	add		hl,bc	
+	;hl(enemyX_deck address) = (quest_current_enemy*4)+quest_enemy_list_ptr
+	inc		hl
+	inc		hl								;first two bytes are ptr at enemy's name
+	
+	ex		de,hl
+	
+	ld		a,[de]
+	ld		l,a
+	inc		de
+	ld		a,[de]
+	ld		h,a								;hl=ptr
+	
+	ld		[enemy_current_deck_pointer],hl
+
+	call	battle_common_setup
+	call	battle_main_loop
+
+	ret		;TODO: not needed
 
 ;Story mode routines END
 
 
 
+
+battle_training_setup:
+	xor		a
+	ld		[quest_battle],a
+	
+	ld		hl,enemy1_deck
+	ld		[enemy_current_deck_pointer],hl
+	
+	
+	call	battle_common_setup
+	call	battle_main_loop
+	
+	ret		;TODO: not needed
+	
+	
+	
+	
+battle_common_setup:
+	call	load_main_screen
+
+	call	init_vars_for_battle
+	
+	call	display_two_digits_counters
+	call	display_one_digits_counters
+	call	display_towers_walls
+	call	display_player_hand
+
+	call	build_player_deck_for_battle
+	
+	call	setup_player_cpu_max_cards_masks
+
+	call	clear_shop_card_deck_buffer
+	
+	call	init_player_and_cpu_hand
+	
+	ld		a,TUNE_BATTLE
+	call	start_music
+
+	ret
+	
+	
+	
 
 ;battle main loop
 battle_main_loop:

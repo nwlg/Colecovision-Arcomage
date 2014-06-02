@@ -465,6 +465,24 @@ keyboard_not_previously_pressed:
 
 
 
+	
+	
+	
+	
+wait_press_space:
+	ld		b,15
+wait_press_space_one_more:	
+	halt
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	jr		z,wait_press_space
+	dec		b
+	ret		z
+	jr		wait_press_space_one_more
+	
+	
+	
 
 
 

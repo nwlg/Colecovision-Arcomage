@@ -48,13 +48,13 @@ mmenu_update_prev_option_reset:
 mmenu_perform_action:
 	ld		a,[mmenu_option]
 	cp		0
-	jr		z,mmenu_perform_action_noactionyet
+	jr.		z,story_mode_setup
 	
 	cp		1
 	jr		z,mmenu_init_shop
 	
 	cp		2
-	jr		z,mmenu_init_battle
+	jr.		z,battle_training_setup
 	
 	cp		3
 	jr		z,mmenu_perform_action_noactionyet
@@ -78,33 +78,6 @@ mmenu_init_shop:
 	call	shop_main_loop
 	ret
 
-	
-mmenu_init_battle:
-	call	load_main_screen
-	
-	call	init_vars_for_battle
-	
-	call	display_two_digits_counters
-	call	display_one_digits_counters
-	call	display_towers_walls
-	call	display_player_hand
-
-	call	build_player_deck_for_battle
-	
-	ld		hl,enemy1_deck
-	ld		[enemy_current_deck_pointer],hl
-	call	setup_player_cpu_max_cards_masks
-
-	call	clear_shop_card_deck_buffer
-	
-	call	init_player_and_cpu_hand
-	
-	ld		a,TUNE_BATTLE
-	call	start_music
-	
-	call	battle_main_loop
-
-	ret
 	
 clear_shop_card_deck_buffer:
 	ld		hl,shop_card_deck_buffer

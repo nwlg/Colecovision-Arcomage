@@ -620,6 +620,29 @@ story_mode_title_txt:
 	db	"QUEST"
 
 ;Enemies definitions
+quest_enemy_list_ptr:
+	dw	enemy1_name
+	dw	enemy1_deck
+	dw	enemy2_name
+	dw	enemy2_deck
+	dw	enemy3_name
+	dw	enemy3_deck
+	dw	enemy1_name
+	dw	enemy1_deck
+	dw	enemy2_name
+	dw	enemy2_deck
+	dw	enemy3_name
+	dw	enemy3_deck
+	dw	enemy1_name
+	dw	enemy1_deck
+	dw	enemy2_name
+	dw	enemy2_deck
+	dw	enemy3_name
+	dw	enemy3_deck
+	dw	enemy1_name
+	dw	enemy1_deck
+	
+	
 enemy1_name:
 	db	"RAGUN",0
 enemy1_deck:	
