@@ -337,11 +337,40 @@ check_if_battle_ends:
 battle_ends_resolution:	
 	cp		1
 	jr		z,battle_ends_resolution_player_wins
+	;TODO: punishment?
 	call	display_player_battle_loses
 	
 	jr		battle_ends_resolution_wait_keystroke
 
 battle_ends_resolution_player_wins:
+	ld		a,[quest_battle]
+	and		a
+	jr		z,battle_ends_resolution_player_wins_no_quest
+	ld		a,[quest_current_enemy]
+	inc		a
+	ld		[quest_current_enemy],a
+	sla		a
+	sla		a
+	sla		a
+	ld		b,0
+	ld		c,a
+	ld		hl,[shop_coins]
+	add		hl,bc
+	ld		a,h
+	cp		0x03
+	jr		nz,battle_ends_resolution_player_wins_add
+	ld		a,l
+	cp		0xE7
+	jr		nc,battle_ends_resolution_player_wins_check_top_coins
+battle_ends_resolution_player_wins_add:
+	ld		[shop_coins],hl
+	jr		battle_ends_resolution_player_wins_no_quest
+battle_ends_resolution_player_wins_check_top_coins
+	ld		hl,999
+	ld		[shop_coins],hl
+battle_ends_resolution_player_wins_no_quest:
+	
+
 	call	display_player_battle_wins	
 	
 battle_ends_resolution_wait_keystroke:	
@@ -2516,7 +2545,7 @@ init_vars:
 	
 	
 	ld		hl,shop_coins
-	ld		a,0x38					;824 dec = 0x0338 hex
+	ld		a,0xe6;0x38					;824 dec = 0x0338 hex
 	ld		[hl],a
 	inc		hl
 	ld		a,0x03
