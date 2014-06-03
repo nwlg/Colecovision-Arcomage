@@ -1,4 +1,4 @@
-		OUTPUT "arcomage.rom"
+	OUTPUT "arcomage.rom"
 
 	;defpage 0, $0000, $4000 
     defpage 1, $4000, $8000 
@@ -623,7 +623,46 @@ battle_training_setup:
 	xor		a
 	ld		[quest_battle],a
 	
-	ld		hl,enemy1_deck
+	ld		hl,0x0203								;between 0 to 2
+	call	rand_max
+	;a=a*2											;ptr are 2 bytes long
+	add		a	
+	ld		c,a
+	ld		b,0
+	
+	ld		a,[shop_cards_owned]
+	cp		41										;a-40 , a>41 -> nc
+	jr		nc,battle_training_setup_check_l2
+	;l1
+	ld		hl,training_enemy_l1_list_ptr
+	jr		battle_training_setup_set_enemy_deck
+
+battle_training_setup_check_l2:
+	cp		61
+	jr		nc,battle_training_setup_check_l3
+	;l2
+	ld		hl,training_enemy_l2_list_ptr
+	jr		battle_training_setup_set_enemy_deck
+
+battle_training_setup_check_l3:
+	cp		81
+	jr		nc,battle_training_setup_check_l4
+	;l3
+	ld		hl,training_enemy_l3_list_ptr
+	jr		battle_training_setup_set_enemy_deck
+	
+battle_training_setup_check_l4:
+	;l4
+	ld		hl,training_enemy_l4_list_ptr
+battle_training_setup_set_enemy_deck:
+	add		hl,bc									;hl ptr to deck address
+	ld		e,[hl]
+	inc		hl
+	ld		d,[hl]
+	ex		de,hl									;hl address to deck
+
+	;ld		hl,training_enemy_deck_1
+
 	ld		[enemy_current_deck_pointer],hl
 	
 	
@@ -647,6 +686,7 @@ battle_common_setup:
 
 	call	build_player_deck_for_battle
 	
+	ld		hl,[enemy_current_deck_pointer]
 	call	setup_player_cpu_max_cards_masks
 
 	call	clear_shop_card_deck_buffer
