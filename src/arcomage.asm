@@ -328,6 +328,29 @@ check_if_battle_ends:
 
 
 
+;a = amount to increase
+;modifies [shop_coins]
+;bc,hl,af
+add_and_check_coins:
+	ld		b,0
+	ld		c,a
+	ld		hl,[shop_coins]	
+	add		hl,bc
+	ld		a,h
+	cp		0x03
+	jr		nz,add_and_check_coins_add
+	ld		a,l
+	cp		0xE7
+	jr		nc,add_and_check_coins_check_top_coins
+add_and_check_coins_add:
+	ld		[shop_coins],hl
+	ret
+	
+add_and_check_coins_check_top_coins
+	ld		hl,999
+	ld		[shop_coins],hl
+	ret
+
 
 
 
@@ -351,26 +374,16 @@ battle_ends_resolution_player_wins:
 	ld		[quest_current_enemy],a
 	sla		a
 	sla		a
-	sla		a
-	ld		b,0
-	ld		c,a
-	ld		hl,[shop_coins]
-	add		hl,bc
-	ld		a,h
-	cp		0x03
-	jr		nz,battle_ends_resolution_player_wins_add
-	ld		a,l
-	cp		0xE7
-	jr		nc,battle_ends_resolution_player_wins_check_top_coins
-battle_ends_resolution_player_wins_add:
-	ld		[shop_coins],hl
-	jr		battle_ends_resolution_player_wins_no_quest
-battle_ends_resolution_player_wins_check_top_coins
-	ld		hl,999
-	ld		[shop_coins],hl
+	sla		a												;quest mode 8*(quest_current_enemy+1)
+	
+	call	add_and_check_coins
+	jr		battle_ends_resolution_display
 battle_ends_resolution_player_wins_no_quest:
 	
-
+	ld		a,5												;training mode ... add 5
+	call	add_and_check_coins
+	
+battle_ends_resolution_display:
 	call	display_player_battle_wins	
 	
 battle_ends_resolution_wait_keystroke:	
