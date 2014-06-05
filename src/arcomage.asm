@@ -30,7 +30,7 @@ CLIKSW equ 0xF3DB  ; bios click switch
 ;-----------------------------------------------
 
 NUMBER_OF_CARDS	equ	102
-PLAYER_MIN_CARDS equ 35
+PLAYER_MIN_CARDS equ 30
 
 ;screen locations for counters and widgets
 PLAYER_TOWER   equ NAMTBL + 736;23-0 	
@@ -2599,10 +2599,10 @@ init_vars:
 	
 	
 	ld		hl,shop_coins
-	ld		a,0xe6;0x38					;824 dec = 0x0338 hex
+	ld		a,10;0xe6;0x38					;824 dec = 0x0338 hex
 	ld		[hl],a
 	inc		hl
-	ld		a,0x03
+	ld		a,0;0x03
 	ld		[hl],a	
 	
 	ld		a,0

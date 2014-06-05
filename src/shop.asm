@@ -53,8 +53,8 @@ shop_init_counters_dont_add_indeck:
 	ld		a,[shop_cards_owned]
 	inc		a
 	ld		[shop_cards_owned],a
-	inc		hl
 shop_init_counters_dont_add_owned:	
+	inc		hl
 	djnz	shop_init_counters_loop
 
 	ret
