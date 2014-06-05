@@ -260,7 +260,24 @@ shop_action_required:
 	jr		z,shop_action_required_buy		;0 => not owned? => try to buy
 	bit		7,a
 	jr		z,shop_action_required_in		;not in deck -> include in deck
-	;in deck -> exclude from deck
+	;in deck -> exclude from deck if number of cards in deck is > PLAYER_MIN_CARDS
+	
+	IF DEBUG_MODE==0
+	push	af
+	ld		a,[shop_cards_in_deck]
+	cp		PLAYER_MIN_CARDS+1
+	jr		c,shop_action_required_in_not_allowed
+	jr		shop_action_required_in_allowed
+	
+shop_action_required_in_not_allowed:
+	pop		af
+	;TODO: special acction (sound , text, etc). Card cannot be removed from player's deck due to deck would be so small
+	jr.		shop_action_required_done
+	
+shop_action_required_in_allowed:
+	ENDIF
+	
+	pop		af	
 	res		7,a								;removed from deck
 	push	af								;update shop_cards_in_deck counter
 	ld		a,[shop_cards_in_deck]

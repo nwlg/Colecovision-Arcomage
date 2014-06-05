@@ -30,6 +30,7 @@ CLIKSW equ 0xF3DB  ; bios click switch
 ;-----------------------------------------------
 
 NUMBER_OF_CARDS	equ	102
+PLAYER_MIN_CARDS equ 35
 
 ;screen locations for counters and widgets
 PLAYER_TOWER   equ NAMTBL + 736;23-0 	
