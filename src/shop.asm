@@ -275,9 +275,10 @@ shop_action_required_in_not_allowed:
 	jr.		shop_action_required_done
 	
 shop_action_required_in_allowed:
-	ENDIF
-	
+
 	pop		af	
+	ENDIF
+
 	res		7,a								;removed from deck
 	push	af								;update shop_cards_in_deck counter
 	ld		a,[shop_cards_in_deck]

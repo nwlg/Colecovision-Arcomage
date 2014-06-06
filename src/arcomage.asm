@@ -2599,7 +2599,12 @@ init_vars:
 	
 	
 	ld		hl,shop_coins
+	IF DEBUG_MODE==0
 	ld		a,10;0xe6;0x38					;824 dec = 0x0338 hex
+	ENDIF
+	IF DEBUG_MODE==1
+	ld		a,200
+	ENDIF
 	ld		[hl],a
 	inc		hl
 	ld		a,0;0x03
