@@ -815,6 +815,21 @@ battle_main_loop_turn_check_end:
 	ld		de,NAMTBL+(12*32)
 	call	display_debug_counter
 
+
+;de	screen dest position
+;a card number
+;destroys hl,de,af,bc contents,debug_buffer1
+;			
+	
+	ld		a,[play_again]
+	ld		de,NAMTBL+(13*32)
+	call	display_debug_counter
+	
+
+	ld		a,[forced_to_drop]
+	ld		de,NAMTBL+(14*32)
+	call	display_debug_counter
+	
 	
 	;enemy deck
 	ld		hl,cpu_hand
@@ -1164,6 +1179,26 @@ cpu_turn_discard_not_FX:
 cpu_turn_discard_end:
 	pop		af						;a = card position in hand
 	call	discard_cpu_card
+	
+	
+	
+
+
+	ld		a,[forced_to_drop]							;it could be 0,1 or 2
+	cp		0
+														;if a > 0 forced_to_drop flag
+	jr		z,cpu_turn_discard_drop_end					;if forced_to_drop == 0 ==> exit
+	dec		a											;now forced_to_drop is 1 or 0 after dec
+	ld		[forced_to_drop],a							;save forced_to_drop flag
+	;and		a											;if forced_to_drop==0, it means used to be 1 few steps ago
+	;jr		nz,discard_player_selected_card_drop_end		;so, preserve forced_to_drop flag to 1
+	ld		a,1											;if forced_to_drop==1 it means used to be 2	
+	ld		[play_again],a								;and set play again for next turn
+	;xor		a
+	;ret	a==0 to check play again condition
+	
+cpu_turn_discard_drop_end:	
+	
 
 	ld		a,[play_again]
 	and		a						;play again?;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -1253,6 +1288,24 @@ is_card_playable_false:
 ;		tmp_buffer+1 ==0 => tmp_buffer=card position in hand to discard
 ;
 ai_medium_play_card:
+
+
+	ld		a,[forced_to_drop]
+	and		a
+	jr		z,ai_medium_play_card_not_forced_to_discard
+	;forced to discard
+	ld		hl,tmp_buffer3
+	;TODO: temp code ... so far cpu is ALWAYS discarding first card in hand
+	xor		a
+	ld		[hl],a
+	inc		hl
+	ld		[hl],a
+	;set as discard (0 for tmp_buffer+1) ,[tmp_buffer] has the position to discard
+	ret
+
+
+
+ai_medium_play_card_not_forced_to_discard:
 	ld		hl,tmp_buffer3
 	push	hl
 	pop		ix
@@ -1850,10 +1903,28 @@ apply_card_effects_player:
 
 apply_card_effects_player_already_set:
 
+
+
 							;ix pointer to card
 							;hl pointer to owner mem
 							;de pointer to enemy mem		
-	ld		a,[ix+1]		;flags
+;checks if forced to drop flag
+	ld		a,[ix]			; flags 1
+	bit		0,a				;forced to drop?
+	jr		z,apply_card_effects_not_force_to_drop
+	ld		a,2				;forced_to_drop has 2 steps
+	jr		apply_card_effects_any_force_to_drop_apply
+apply_card_effects_not_force_to_drop:
+	xor		a
+apply_card_effects_any_force_to_drop_apply:	
+	ld		[forced_to_drop],a
+
+
+
+							;ix pointer to card
+							;hl pointer to owner mem
+							;de pointer to enemy mem		
+	ld		a,[ix+1]		;flags 2
 ;updates play_again flag
 	bit		3,a
 	push	af
@@ -2301,12 +2372,28 @@ discard_player_selected_card_drop:
 	pop		hl
 	pop		af				;restore random next card
 
-	ld		[hl],a			
+	;ld		[hl],a			
 	
 	;call	discard sfx ;TODO
 	ld		[hl],a
-	call	display_player_hand
+	call	display_player_hand							;TODO: check if we can render this later
 	
+	
+	ld		a,[forced_to_drop]							;it could be 0,1 or 2
+	cp		0
+														;if a > 0 forced_to_drop flag
+	jr		z,discard_player_selected_card_drop_end		;if forced_to_drop == 0 ==> exit
+	dec		a											;now forced_to_drop is 1 or 0 after dec
+	ld		[forced_to_drop],a							;save forced_to_drop flag
+	;and		a											;if forced_to_drop==0, it means used to be 1 few steps ago
+	;jr		nz,discard_player_selected_card_drop_end		;so, preserve forced_to_drop flag to 1
+	ld		a,1											;if forced_to_drop==1 it means used to be 2	
+	ld		[play_again],a								;and set play again for next turn
+	xor		a
+	;ret	a==0 to check play again condition
+	ret
+	
+discard_player_selected_card_drop_end:	
 	ld		a,1				;ret 1
 
 	ret
@@ -2496,6 +2583,8 @@ init_vars_for_battle:
 	xor		a
 	ld		[turn],a
 	ld		[play_again],a
+	ld		[forced_to_drop],a
+
 
 	ret
 

@@ -332,7 +332,7 @@ keyboard_polling_KEY_LEFT:
 
 	call	keyboard_proccess_key
 	and		a
-	jr		z,keyboard_polling_end					;key still pressed , exit
+	jr.		z,keyboard_polling_end					;key still pressed , exit
 
 
 	ld		hl,cursor_data+1
@@ -399,6 +399,12 @@ keyboard_polling_KEY_SPACE:
 	ld		a,[hl]
 	and		a
 	jr		nz,keyboard_polling_call_discard
+	;check if play is selected when forced_to_drop is set ... it shouldn't be executed
+	ld		a,[forced_to_drop]
+	and		a
+	jr.		nz,keyboard_polling_end							;forced_to_drop!=0 ... let's get out of here! 
+															;TODO: SFX here!!!	
+	
 	call	play_player_selected_card
 	;a=0 if card couldn't be played
 	and		a
