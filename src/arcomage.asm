@@ -1294,15 +1294,20 @@ ai_medium_play_card:
 	and		a
 	jr		z,ai_medium_play_card_not_forced_to_discard
 	;forced to discard
-	ld		hl,tmp_buffer3
-	;TODO: temp code ... so far cpu is ALWAYS discarding first card in hand
-	xor		a
-	ld		[hl],a
+	;basically it's going to use same algorith to discard when there are not enough resources to play any card in hand
+	;but we need to initialise tmp_buffer and tmp_buffer with one of the cards costs and its position in hand
+	;init
+	ld		a,5
+	ld		[tmp_buffer3],a
+	ld		a,[cpu_hand+5]
+	call	get_card_address
 	inc		hl
-	ld		[hl],a
-	;set as discard (0 for tmp_buffer+1) ,[tmp_buffer] has the position to discard
-	ret
-
+	inc		hl
+	inc		hl					;pointing at cost
+	ld		a,[hl]
+	ld		[tmp_buffer3+1],a
+	;reading, jump!	
+	jr.		ai_medium_play_card_discard
 
 
 ai_medium_play_card_not_forced_to_discard:
@@ -1361,6 +1366,7 @@ ai_medium_play_card_next:
 
 ai_medium_play_card_discard:
 	;I presume all cards are suitable to be dropped 
+	;TODO: not all cards are suitable to be dropped ... I must take into account  cannot be discarded flag
 	;just looking for higher cost tmp_buffer,tmp_buffer+1 must be 0,0
 	ld		hl,cpu_hand+5	
 	ld		b,6						;loop 6 times
