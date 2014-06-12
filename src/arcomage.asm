@@ -2003,8 +2003,13 @@ apply_card_effects_color_done:
 	
 	
 	
-	;
 	
+	
+
+	
+	;
+	; Ok, now wall stuff
+	; We must take into account when 'damage just wall' flag is set
 	
 	push	hl
 	ld		a,[ix+5]				;owner wall
@@ -2013,9 +2018,24 @@ apply_card_effects_color_done:
 	push	bc
 	add		hl,bc
 	ld		bc,0x6300				;a set, bc set , hl set
+	
 	push	de						;save de, hit_wall_and_tower modifies that
+	;push	af
+	
+	ld		d,[ix]
+	bit		1,d
+	jr		nz,apply_card_effects_just_wall
+	
 	call	hit_wall_and_tower
+	jr		add_integer_value_just_wall_done
+apply_card_effects_just_wall:
+
+	call	add_integer_value
+add_integer_value_just_wall_done:
+
+	;pop		af
 	pop		de
+	
 	pop		bc
 	ld		h,d
 	ld		l,e
@@ -2023,7 +2043,20 @@ apply_card_effects_color_done:
 	ld		bc,0x6300
 	ld		a,[ix+7]				;enemy wall
 	push	de
-	call	hit_wall_and_tower	
+	
+
+	ld		d,[ix]
+	bit		1,d
+	jr		nz,apply_card_effects_just_wall_2
+	
+	call	hit_wall_and_tower
+	jr		add_integer_value_just_wall_done_2
+apply_card_effects_just_wall_2:
+
+	call	add_integer_value
+add_integer_value_just_wall_done_2:
+
+	
 	pop		de
 	pop		hl
 	
