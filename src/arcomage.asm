@@ -306,19 +306,124 @@ search_slot:
 
 
 
+;Deadlock number 1 - any player holds in his hand cards with forced_to_play cards and doesn't have resources to do it
+;					 end of the game for such player
+;return		a=0 if not deadlock was found
+;			a=3 if there is cpu deadlock , player wins
+;			a=4 if there is player deadlock, cpu wins
+;TODO: lot of duplicated code ... REFACTOR!!!!!! (checking on player & cpu are similar routines )
+look_for_deadlocks:
+	;deadlock 1
+	;player
+	ld		hl,player_hand
+	ld		b,6
+look_for_deadlocks_cannot_be_dropped_keep_searching_loop:
+	push	bc
+	ld		a,[hl]
+	push	hl
+	push	af
+
+	call	get_card_address
+	inc		hl
+	ld		a,[hl]
+	bit		4,a								;cannot be discarded flag?
+	jr		nz,look_for_deadlocks_cannot_be_dropped_keep_searching
+	pop		af
+	jr		look_for_deadlocks_cannot_be_dropped_check_cpu_hand						;warning 2 extra words in the stack
+look_for_deadlocks_cannot_be_dropped_keep_searching:
+	;second check... is playable ?
+	ld		hl,player_tower_height			;checking player
+	pop		af								;card number is here
+	call	is_card_playable	
+	and		a								;if playable , no more validations on player
+	jr		nz,look_for_deadlocks_cannot_be_dropped_check_cpu_hand					;warning 2 extra words in the stack
+	pop		hl
+	inc		hl
+	pop		bc
+	djnz	look_for_deadlocks_cannot_be_dropped_keep_searching_loop
+	;if we are here , bad thing ... player
+	;we've checked whole player hand and all of them are forced to play but doesn't have resources to play any of those ... deadlock!
+	;TODO: what happens when we've got deadlock
+	ld		a,4
+	ret
+	
+	;enemy
+look_for_deadlocks_cannot_be_dropped_check_cpu_hand:
+	pop		hl
+	pop		hl																		;set stack right height
+
+	
+
+	ld		hl,cpu_hand
+	ld		b,6
+look_for_deadlocks_cannot_be_dropped_keep_searching_loop_2:
+	push	bc
+	ld		a,[hl]
+	push	hl
+	push	af
+
+	call	get_card_address
+	inc		hl
+	ld		a,[hl]
+	bit		4,a								;cannot be discarded flag?
+	jr		nz,look_for_deadlocks_cannot_be_dropped_keep_searching_2
+	pop		af
+	jr		look_for_deadlocks_cannot_be_dropped_no_more_checks						;warning 2 extra words in the stack
+look_for_deadlocks_cannot_be_dropped_keep_searching_2:
+	;second check... is playable ?
+	ld		hl,cpu_tower_height				;checking cpu
+	pop		af								;card number is here
+	call	is_card_playable	
+	and		a								;if playable , no more validations on player
+	jr		nz,look_for_deadlocks_cannot_be_dropped_no_more_checks					;warning 2 extra words in the stack
+	pop		hl
+	inc		hl
+	pop		bc
+	djnz	look_for_deadlocks_cannot_be_dropped_keep_searching_loop_2
+	;if we are here , bad thing ... cpu
+	;we've checked whole cpu hand and all of them are forced to play but doesn't have resources to play any of those ... deadlock!
+	;TODO: what happens when we've got deadlock
+	ld		a,3
+	ret
+
+look_for_deadlocks_cannot_be_dropped_no_more_checks:
+	pop		hl
+	pop		hl
+
+	xor		a								;return 0 => no deadlocks at all
+	ret
+
+
+
+
+
+
 
 
 check_if_battle_ends:
 
 	call	battle_check_victory_conditions
-
+	;			a=1 if there is victory condition, player wins
+	;			a=2 if there is victory condition, cpu wins
 	cp		0
-	ret		z
-
+	jr		z,check_if_battle_ends_look_for_deadlocks					;if a==0 no victory conditions, let's look for deadlocks
+	
 	;a must be 1 or 2
 	call	battle_ends_resolution	
 	;rewards punishments etc
+	jr		check_if_battle_ends_finish
+	
+	
+check_if_battle_ends_look_for_deadlocks:	
+	call	look_for_deadlocks
+	cp		0
+	ret		z
 
+	;a must be 3 or 4
+	call	battle_ends_resolution
+	;rewards punishments etc
+
+check_if_battle_ends_finish:
 	pop		af 										;mmloop ret address is in the stack
 	pop		af										;TODO:do that updating the stack pointer
 	pop		af
@@ -356,11 +461,17 @@ add_and_check_coins_check_top_coins
 
 
 ;show message (TODO: & art/sfx/etc) & waits keystroke
+;TODO: something different for deadlocks????
 ;a=1 player wins
 ;a=2 cpu wins
+;a=3 player wins cos cpu deadlock
+;a=4 cpu wins cos player deadlock
 battle_ends_resolution:	
 	cp		1
 	jr		z,battle_ends_resolution_player_wins
+	cp		3									
+	jr		z,battle_ends_resolution_player_wins
+
 	;TODO: punishment?
 	call	display_player_battle_loses
 	
