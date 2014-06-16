@@ -1537,6 +1537,7 @@ ai_medium_play_card_discard_loop:
 	push	bc
 	call	get_card_address
 	pop		bc
+
 	push	hl
 	pop		ix
 	
@@ -1551,7 +1552,7 @@ ai_medium_play_card_discard_loop_not_forced_to_play:
 	ld		c,a						;c = card cost
 	ld		a,[tmp_buffer3+1]		;a = max cost
 	cp		c						;a<c ?
-	pop		hl						;restore  hand pointer
+;	pop		hl						;restore  hand pointer
 	jr		c,ai_medium_play_card_new_drop_candidate	
 	jr		ai_medium_play_card_discard_next
 
@@ -1563,6 +1564,7 @@ ai_medium_play_card_new_drop_candidate:
 	ld		[tmp_buffer3+1],a		;update new cost
 
 ai_medium_play_card_discard_next:
+	pop		hl
 	dec		hl						;new hand pointer
 	djnz	ai_medium_play_card_discard_loop
 	xor		a
