@@ -1391,23 +1391,33 @@ is_card_playable_false:
 
 
 
-
-
-;look for heaviest playable card (have enough resources to play that) from cpu hand
-;using tmp_buffer (card pos) and tmp_buffer+1 (weight) (initially 0,0 ) chosen card to play 
-;return tmp_buffer+1 !=0 => tmp_buffer=card position in hand to play (tmp_buffer+1 holds weight(useless?))
-;		tmp_buffer+1 ==0 => tmp_buffer=card position in hand to discard
-;
-ai_medium_play_card:
-
-
-	ld		a,[forced_to_drop]
-	and		a
-	jr		z,ai_medium_play_card_not_forced_to_discard
-	;forced to discard
-	;basically it's going to use same algorith to discard when there are not enough resources to play any card in hand
-	;but we need to initialise tmp_buffer and tmp_buffer with one of the cards costs and its position in hand
-	;init
+;updates [tmp_buffer3] and [tmp_buffer3+1] for ai_medium_play_card
+look_for_first_not_forced_to_play_card:
+	ld		hl,cpu_hand
+	ld		b,0
+look_for_first_not_forced_to_play_card_loop	
+	push	hl
+	push	bc
+	
+	ld		a,[hl]
+	call	get_card_address
+	inc		hl
+	ld		a,[hl]
+	bit		4,a
+	jr		z,look_for_first_not_forced_to_play_card_found
+	
+	pop		bc
+	pop		hl
+	inc		hl
+	inc		b
+	ld		a,b
+	cp		5
+	jr		z,look_for_first_not_forced_to_play_card_not_found
+	jr		look_for_first_not_forced_to_play_card_loop
+	
+look_for_first_not_forced_to_play_card_not_found:
+	;we should never be reaching here cos there is a deadlock validator
+	;TODO:eventually remove this code
 	ld		a,5
 	ld		[tmp_buffer3],a
 	ld		a,[cpu_hand+5]
@@ -1417,7 +1427,45 @@ ai_medium_play_card:
 	inc		hl					;pointing at cost
 	ld		a,[hl]
 	ld		[tmp_buffer3+1],a
-	;reading, jump!	
+	ret
+	
+look_for_first_not_forced_to_play_card_found:
+	pop		af						;a=b hand position
+	pop		hl						;hl hand address position
+		
+	ld		[tmp_buffer3],a
+	ld		a,[hl]					;a
+	call	get_card_address
+	inc		hl
+	inc		hl
+	inc		hl					;pointing at cost
+	ld		a,[hl]
+	ld		[tmp_buffer3+1],a
+	ret
+	
+	
+
+;look for heaviest playable card (have enough resources to play that) from cpu hand
+;using tmp_buffer (card pos) and tmp_buffer+1 (weight) (initially 0,0 ) chosen card to play 
+;return tmp_buffer+1 !=0 => tmp_buffer=card position in hand to play (tmp_buffer+1 holds weight(useless?))
+;		tmp_buffer+1 ==0 => tmp_buffer=card position in hand to discard
+;
+ai_medium_play_card:
+
+
+	ld		a,[forced_to_drop]									;if this flag is set (cos a draw one , drop one card), we will use same
+																;algorithm as if the ai doesn't find any card to be played
+																;we shouldn't find deadlocks cos there is a deadlock validater in the battle main 
+																;loop
+	and		a
+	jr		z,ai_medium_play_card_not_forced_to_discard
+	;forced to discard
+	;basically it's going to use same algorith to discard when there are not enough resources to play any card in hand
+	;but we need to initialise tmp_buffer and tmp_buffer with one of the cards costs and its position in hand
+	;init
+	
+	call	look_for_first_not_forced_to_play_card
+	
 	jr.		ai_medium_play_card_discard
 
 
@@ -1492,6 +1540,13 @@ ai_medium_play_card_discard_loop:
 	push	hl
 	pop		ix
 	
+	ld		a,[ix+1]
+	bit		4,a
+	jr		z,ai_medium_play_card_discard_loop_not_forced_to_play
+	;this carded has forced to play cannot be discarded flag, let's skip it
+	jr		ai_medium_play_card_discard_next
+	
+ai_medium_play_card_discard_loop_not_forced_to_play:	
 	ld		a,[ix+3]				;cost
 	ld		c,a						;c = card cost
 	ld		a,[tmp_buffer3+1]		;a = max cost
