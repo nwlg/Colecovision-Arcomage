@@ -1,6 +1,6 @@
 	OUTPUT "vscrtxt2.rom"
 	;Vertical text scroll based on Maze Of Galious idea
-	defpage 1, $4000, $8000 
+	defpage 1, $4000, $4000 
 	
 
 CHRTBL equ 0x0000
@@ -32,7 +32,9 @@ BEGIN:
 	call	load_font
 	call	init_colors
 
-	
+	xor		a
+	ld		[dump_step],a
+
 	ld		hl,TEXT
 	ld		[txt_ptr],hl
 	ld		a,1
@@ -41,23 +43,33 @@ BEGIN:
 	ld		b,8
 
 main_loop:
+/*
+	ld		hl,dump_step
+	inc		[hl]
+	ld		a,[dump_step]
+	and		00000011b
+	jr		nz,no_update
+*/
 	push	bc
-
+	
 	call	scroll_font_1_line
 
-	ld		b,6
-delay:
 	halt
-	djnz	delay
 	
 	call	load_font
+	call	dump_lines
+	
 	
 	pop		bc
 	djnz	main_loop
+	di
 	call	scroll_lines
-	call	dump_lines
+	ei
 
 	ld		b,8
+
+no_update:	
+	halt
 
 	jr		main_loop
 
@@ -96,22 +108,132 @@ init_colors:
 	
 
 load_font:
+
+	/*
+	;This is really slow
 	ld		hl,font_buffer
 	ld		de,CHRTBL+(128*8)						;font starts at 128=A 129=blank 130=B ...
-	ld		bc,52*8	
+	ld		bc,52*8									;416 bytes
 	call	0x005c
-
-
+	ld		a,2
+	
 	ld		hl,font_buffer
 	ld		de,CHRTBL+(128*8) + 256*8						;font starts at 128=A 129=blank 130=B ...
 	ld		bc,52*8	
 	call	0x005c
 
-
 	ld		hl,font_buffer
 	ld		de,CHRTBL+(128*8)+ (256*8)*2						;font starts at 128=A 129=blank 130=B ...
 	ld		bc,52*8	
 	call	0x005c
+
+*/
+	;fast version!
+	
+	xor	a
+	ld		hl,CHRTBL+(128*8)
+
+	rlc	h
+	rla
+	rlc	h
+	rla
+	srl	h
+	srl	h
+	di
+	out	(#99),a
+	ld	a,14+128
+	out	(#99),a
+	ld	a,l
+	nop
+	out	(#99),a
+	ld	a,h
+	or	64
+	ei
+	out	(#99),a
+
+	
+	ld		hl,font_buffer
+	ld		c,0x98
+	ld		b,0
+	otir	
+
+	ld		hl,font_buffer+0xFF+1
+	ld		c,0x98
+	ld		b,0xA1
+	otir	
+	
+	
+	
+	xor	a
+	ld		hl,CHRTBL+(128*8)+ 256*8
+
+	rlc	h
+	rla
+	rlc	h
+	rla
+	srl	h
+	srl	h
+	di
+	out	(#99),a
+	ld	a,14+128
+	out	(#99),a
+	ld	a,l
+	nop
+	out	(#99),a
+	ld	a,h
+	or	64
+	ei
+	out	(#99),a	
+	
+
+	ld		hl,font_buffer
+	ld		c,0x98
+	ld		b,0
+	otir	
+
+	ld		hl,font_buffer+0xFF+1
+	ld		c,0x98
+	ld		b,0xA1
+	otir	
+
+
+
+
+
+
+
+
+	xor	a
+	ld		hl,CHRTBL+(128*8) + (256*8)*2
+
+	rlc	h
+	rla
+	rlc	h
+	rla
+	srl	h
+	srl	h
+	di
+	out	(#99),a
+	ld	a,14+128
+	out	(#99),a
+	ld	a,l
+	nop
+	out	(#99),a
+	ld	a,h
+	or	64
+	ei
+	out	(#99),a	
+	ld		hl,font_buffer
+	ld		c,0x98
+	ld		b,0
+	otir	
+
+	ld		hl,font_buffer+0xFF+1
+	ld		c,0x98
+	ld		b,0xA1
+	otir	
+
+
 
 	ret
 	
@@ -119,11 +241,52 @@ load_font:
 	
 	
 dump_lines:
+/*
+	;slow as a turtle
 	ld		hl,text_buffer
 	ld		de,NAMTBL
-	ld		bc,32*22
+	ld		bc,32*22			;700 ish bytes
 	
 	call	0x005c
+*/
+
+	;fast version!
+	xor	a
+	ld		hl,NAMTBL
+
+	rlc	h
+	rla
+	rlc	h
+	rla
+	srl	h
+	srl	h
+	di
+	out	(#99),a
+	ld	a,14+128
+	out	(#99),a
+	ld	a,l
+	nop
+	out	(#99),a
+	ld	a,h
+	or	64
+	ei
+	out	(#99),a	
+	ld		hl,text_buffer
+	ld		c,0x98
+	ld		b,0
+	otir	
+
+	ld		hl,text_buffer+0xFF+1
+	ld		c,0x98
+	ld		b,0
+	otir	
+
+	ld		hl,text_buffer+(0xFF +1 ) * 2
+	ld		c,0x98
+	ld		b,0xc0
+	otir	
+
+
 
 	ret
 
@@ -145,7 +308,9 @@ scroll_lines:
 	jr		scroll_lines_loop
 	
 scroll_lines_odd:
+	push	bc
 	call	feed_next_two_lines
+	pop		bc
 
 	xor		a
 	ld		[odd],a
@@ -484,8 +649,8 @@ ASCII:
 		
 		
 		
-	org	0xc000		
-		
+	org	0xc000				
+dump_step:		ds	1
 txt_ptr:		ds	2			;text-endtext
 odd:			ds	1			;0=false, 1=true		
 font_buffer:	ds	52*8		
