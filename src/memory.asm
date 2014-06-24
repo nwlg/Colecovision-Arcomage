@@ -24,14 +24,16 @@ cpu_quarry_value:		ds	1
 player_hand:			ds	6
 cpu_hand:				ds 	6
 
-cursor_data				ds	2	;+0=0/1 +1=0-5
+cursor_data:				ds	2	;+0=0/1 +1=0-5
 turn:					ds	1	;0=player,1=cpu
-prev_turn				ds	1	;0=player,1=cpu
-play_again				ds	1
-forced_to_drop			ds	1	;0 not forced , 1 forced
+prev_turn:				ds	1	;0=player,1=cpu
+play_again:				ds	1
+forced_to_drop:			ds	1	;0 not forced , 1 forced
 
-keyboard_pressed		ds	1
-cpu_delay				ds	1
+keyboard_pressed:		ds	1
+cpu_delay:				ds	1
+
+card_number:			ds	1
 
 seed:					ds  2
 

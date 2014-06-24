@@ -1579,7 +1579,7 @@ ai_medium_play_card_end:
 	
 	
 ;"IF QUARRY<EQUARRY +2QUARRY ELSE +1QUARRY"	
-apply_card_effects_special_card_05:
+apply_card_effects_special_card_04:
 	ld		bc,QUARRY_VALUE_OFFSET
 	add		hl,bc
 	ld		a,[hl]
@@ -1588,19 +1588,19 @@ apply_card_effects_special_card_05:
 	;ld		bc,QUARRY_VALUE_OFFSET
 	add		hl,bc
 	cp		[hl]
-	jr		nc,apply_card_effects_special_card_05_eqgt
+	jr		nc,apply_card_effects_special_card_04_eqgt
 	ld		a,2
-	jr		apply_card_effects_special_card_05_end
-apply_card_effects_special_card_05_eqgt:	
+	jr		apply_card_effects_special_card_04_end
+apply_card_effects_special_card_04_eqgt:	
 	ld		a,1
-apply_card_effects_special_card_05_end:
+apply_card_effects_special_card_04_end:
 	ex		de,hl
 	ld		bc,0x0901
 	call	add_integer_value
 	ret
 
 ;"IF QUARRY<EQUARRY QUARRY=ENEMY QUARRY"	
-apply_card_effects_special_card_08:
+apply_card_effects_special_card_07:
 	ld		bc,QUARRY_VALUE_OFFSET
 	add		hl,bc
 	push	hl										;owner quarry pointer
@@ -1614,28 +1614,28 @@ apply_card_effects_special_card_08:
 	cp		[hl]									;a-[hl]
 	pop		de
 	pop		hl
-	jr		nc,apply_card_effects_special_card_08_eqgt	;quarry<equarry?
+	jr		nc,apply_card_effects_special_card_07_eqgt	;quarry<equarry?
 	ld		a,[de]
 	ld		[hl],a	
-apply_card_effects_special_card_08_eqgt:
+apply_card_effects_special_card_07_eqgt:
 
 	ret
 	
 
 
 ;"IF WALL=0 +6 WALL ELSE +3 WALL"
-apply_card_effects_special_card_12:
+apply_card_effects_special_card_11:
 	ld		bc,WALL_HEIGHT_OFFSET
 	add		hl,bc
 	ld		a,[hl]
 	and		a
 	;wall=0?
-	jr		z,apply_card_effects_special_card_12_cero
+	jr		z,apply_card_effects_special_card_11_cero
 	ld		a,3
-	jr		apply_card_effects_special_card_12_cero_end
-apply_card_effects_special_card_12_cero:
+	jr		apply_card_effects_special_card_11_cero_end
+apply_card_effects_special_card_11_cero:
 	ld		a,6
-apply_card_effects_special_card_12_cero_end:	
+apply_card_effects_special_card_11_cero_end:	
 	ld		bc,0x6300
 	call	add_integer_value
 	ret
@@ -1646,7 +1646,7 @@ apply_card_effects_special_card_12_cero_end:
 
 
 ;"PLAYER  LOWEST  WALL -1 DUNGEON -2 TOWER"
-apply_card_effects_special_card_31:
+apply_card_effects_special_card_30:
 	push	hl
 	push	de
 	
@@ -1665,31 +1665,31 @@ apply_card_effects_special_card_31:
 	pop		de
 	pop		hl
 
-	jr		z,apply_card_effects_special_card_31_both	;both are losers
-	jr		c,apply_card_effects_special_card_31_owner	;owner loser
+	jr		z,apply_card_effects_special_card_30_both	;both are losers
+	jr		c,apply_card_effects_special_card_30_owner	;owner loser
 	;enemy loser
 	ex		de,hl			;hl has the right value now
-	call	apply_card_effects_special_card_31_dungeon_and_tower
-	jr		apply_card_effects_special_card_31_end
+	call	apply_card_effects_special_card_30_dungeon_and_tower
+	jr		apply_card_effects_special_card_30_end
 	
-apply_card_effects_special_card_31_owner:
+apply_card_effects_special_card_30_owner:
 	;hl has the right value
-	call	apply_card_effects_special_card_31_dungeon_and_tower
-	jr		apply_card_effects_special_card_31_end
+	call	apply_card_effects_special_card_30_dungeon_and_tower
+	jr		apply_card_effects_special_card_30_end
 
-apply_card_effects_special_card_31_both:
+apply_card_effects_special_card_30_both:
 	;hl has the right value
-	call	apply_card_effects_special_card_31_dungeon_and_tower
+	call	apply_card_effects_special_card_30_dungeon_and_tower
 	ex		de,hl			;hl has the right value now
-	call	apply_card_effects_special_card_31_dungeon_and_tower
-apply_card_effects_special_card_31_end:
+	call	apply_card_effects_special_card_30_dungeon_and_tower
+apply_card_effects_special_card_30_end:
 
 	ret
 
 
 
 ;hl base var mem to modify (owner or enemy)
-apply_card_effects_special_card_31_dungeon_and_tower:
+apply_card_effects_special_card_30_dungeon_and_tower:
 	push	hl
 	ld		bc,DUNGEON_VALUE_OFFSET
 	add		hl,bc
@@ -1712,7 +1712,7 @@ apply_card_effects_special_card_31_dungeon_and_tower:
 	
 	
 ;"+6 FOES +8 WALL IF DUNG <EDUNG  +1DUNG"
-apply_card_effects_special_card_32:
+apply_card_effects_special_card_31:
 	
 	push	hl
 	ld		bc,FOES_VALUE_OFFSET
@@ -1739,18 +1739,18 @@ apply_card_effects_special_card_32:
 	;ld		bc,DUNGEON_VALUE_OFFSET
 	add		hl,bc
 	cp		[hl]
-	jr		nc,apply_card_effects_special_card_32_eqgt
+	jr		nc,apply_card_effects_special_card_31_eqgt
 	ex		de,hl
 	ld		bc,0x0901
 	ld		a,1
 	call	add_integer_value
-apply_card_effects_special_card_32_eqgt:	
+apply_card_effects_special_card_31_eqgt:	
 
 	ret
 	
 
 ;"SWITCH  YOU WALL WITH   ENEMY   WALL"
-apply_card_effects_special_card_34:
+apply_card_effects_special_card_33:
 	ld		bc,WALL_HEIGHT_OFFSET
 	add		hl,bc
 	
@@ -1769,7 +1769,7 @@ apply_card_effects_special_card_34:
 	
 	
 ;"ALL PLAYERS MAGIC = HIGHEST PLAYER MAGIC"
-apply_card_effects_special_card_48:
+apply_card_effects_special_card_47:
 	
 	ld		bc,MAGIC_VALUE_OFFSET
 	add		hl,bc
@@ -1779,15 +1779,15 @@ apply_card_effects_special_card_48:
 	add		hl,bc
 	
 	cp		[hl]								;what's the highest magic?	
-	jr		c,apply_card_effects_special_card_48_enemy_highest
+	jr		c,apply_card_effects_special_card_47_enemy_highest
 	;equal or owner has highest
 	ld		[hl],a								;hl had enemy's address, a owner value
-	jr		apply_card_effects_special_card_48_end	;TODO: fix this kind of code as ret if it is readable ...	
-apply_card_effects_special_card_48_enemy_highest:
+	jr		apply_card_effects_special_card_47_end	;TODO: fix this kind of code as ret if it is readable ...	
+apply_card_effects_special_card_47_enemy_highest:
 	ld		a,[hl]								;save highest value (from enemy)
 	ex		de,hl								;hl now has owner's address
 	ld		[hl],a								
-apply_card_effects_special_card_48_end:	
+apply_card_effects_special_card_47_end:	
 
 	ret
 	
@@ -1795,7 +1795,7 @@ apply_card_effects_special_card_48_end:
 	
 ;"IF TOWER<ETOWER +2TOWER ELSE +1TOWER"
 ;TODO: this type of logic is repeated many times ... 
-apply_card_effects_special_card_64:
+apply_card_effects_special_card_63:
 	ld		bc,TOWER_HEIGHT_OFFSET
 	add		hl,bc
 	ld		a,[hl]
@@ -1804,12 +1804,12 @@ apply_card_effects_special_card_64:
 	;ld		bc,TOWER_HEIGHT_OFFSET
 	add		hl,bc
 	cp		[hl]
-	jr		nc,apply_card_effects_special_card_64_eqgt
+	jr		nc,apply_card_effects_special_card_63_eqgt
 	ld		a,2
-	jr		apply_card_effects_special_card_64_end
-apply_card_effects_special_card_64_eqgt:	
+	jr		apply_card_effects_special_card_63_end
+apply_card_effects_special_card_63_eqgt:	
 	ld		a,1
-apply_card_effects_special_card_64_end:
+apply_card_effects_special_card_63_end:
 	ex		de,hl
 	ld		bc,0x6300
 	call	add_integer_value
@@ -1818,7 +1818,7 @@ apply_card_effects_special_card_64_end:
 
 
 ;"IFTOWER>EWALL 8DAMG ETOWER ELSE 8DAMAGE"
-apply_card_effects_special_card_67:
+apply_card_effects_special_card_66:
 	push	de
 	
 	ld		bc,TOWER_HEIGHT_OFFSET
@@ -1832,8 +1832,8 @@ apply_card_effects_special_card_67:
 	ld		a,128+8					;-8		;flags set, don't modify
 	pop		hl								;hl holds enemy base
 
-	jr		z,apply_card_effects_special_card_67_eqlt
-	jr		c,apply_card_effects_special_card_67_eqlt		;a=<[hl]
+	jr		z,apply_card_effects_special_card_66_eqlt
+	jr		c,apply_card_effects_special_card_66_eqlt		;a=<[hl]
 	;a>[hl]
 	;8 damage ETower
 	ld		bc,TOWER_HEIGHT_OFFSET
@@ -1842,7 +1842,7 @@ apply_card_effects_special_card_67:
 	call	add_integer_value
 	ret
 
-apply_card_effects_special_card_67_eqlt:	
+apply_card_effects_special_card_66_eqlt:	
 	ld		bc,WALL_HEIGHT_OFFSET
 	add		hl,bc
 	ld		bc,0x6300				;a (-8) set, bc set , hl set
@@ -1854,19 +1854,19 @@ apply_card_effects_special_card_67_eqlt:
 
 
 ;"IF EWALL=0 10 DAMAGE ELSE 6 DAMAGE"
-apply_card_effects_special_card_87
+apply_card_effects_special_card_86
 	ld		bc,WALL_HEIGHT_OFFSET
 	ex		de,hl
 	add		hl,bc
 	ld		a,[hl]
 	and		a
 	
-	jr		z,apply_card_effects_special_card_87_zero
+	jr		z,apply_card_effects_special_card_86_zero
 	ld		a,6+128
-	jr		apply_card_effects_special_card_87_end
-apply_card_effects_special_card_87_zero:
+	jr		apply_card_effects_special_card_86_end
+apply_card_effects_special_card_86_zero:
 	ld		a,10+128	
-apply_card_effects_special_card_87_end:
+apply_card_effects_special_card_86_end:
 	ld		bc,0x6300				;a set, bc set , hl set
 	call	hit_wall_and_tower
 
@@ -1876,19 +1876,19 @@ apply_card_effects_special_card_87_end:
 
 
 ;"IF EWALL>0 10 DAMAGE ELSE 7 DAMAGE"
-apply_card_effects_special_card_89
+apply_card_effects_special_card_88
 	ld		bc,WALL_HEIGHT_OFFSET
 	ex		de,hl
 	add		hl,bc
 	ld		a,[hl]
 	and		a
 	
-	jr		z,apply_card_effects_special_card_89_zero
+	jr		z,apply_card_effects_special_card_88_zero
 	ld		a,10+128
-	jr		apply_card_effects_special_card_89_end
-apply_card_effects_special_card_89_zero:
+	jr		apply_card_effects_special_card_88_end
+apply_card_effects_special_card_88_zero:
 	ld		a,7+128
-apply_card_effects_special_card_89_end:
+apply_card_effects_special_card_88_end:
 	ld		bc,0x6300				;a set, bc set , hl set
 	call	hit_wall_and_tower	
 
@@ -1898,7 +1898,7 @@ apply_card_effects_special_card_89_end:
 	
 	
 ;"IF MAGIC>EMAGIC 12 DAMAGE ELSE 8 DAMAGE"
-apply_card_effects_special_card_90
+apply_card_effects_special_card_89
 	push	de
 	ld		bc,MAGIC_VALUE_OFFSET
 	add		hl,bc
@@ -1908,13 +1908,13 @@ apply_card_effects_special_card_90
 	add		hl,bc
 	cp		[hl]								;a=magic>emagic=[hl]? a-[hl]
 	
-	jr		c,apply_card_effects_special_card_90_a
-	jr		z,apply_card_effects_special_card_90_a
+	jr		c,apply_card_effects_special_card_89_a
+	jr		z,apply_card_effects_special_card_89_a
 	ld		a,12+128
-	jr		apply_card_effects_special_card_90_end
-apply_card_effects_special_card_90_a:
+	jr		apply_card_effects_special_card_89_end
+apply_card_effects_special_card_89_a:
 	ld		a,8+128	
-apply_card_effects_special_card_90_end:
+apply_card_effects_special_card_89_end:
 	ld		bc,WALL_HEIGHT_OFFSET
 	pop		hl			
 	add		hl,bc
@@ -1927,7 +1927,7 @@ apply_card_effects_special_card_90_end:
 	
 
 ;"IF WALL>EWALL 6 DAMG ETOWER ELSE 6 DAMG"
-apply_card_effects_special_card_91
+apply_card_effects_special_card_90
 	push	de
 	ld		bc,WALL_HEIGHT_OFFSET
 	add		hl,bc
@@ -1939,8 +1939,8 @@ apply_card_effects_special_card_91
 
 	ld		a,6+128	
 	pop		hl
-	jr		c,apply_card_effects_special_card_91_a
-	jr		z,apply_card_effects_special_card_91_a
+	jr		c,apply_card_effects_special_card_90_a
+	jr		z,apply_card_effects_special_card_90_a
 	ld		bc,TOWER_HEIGHT_OFFSET
 	add		hl,bc
 	ld		bc,0x6300				;a set, bc set , hl set
@@ -1948,7 +1948,7 @@ apply_card_effects_special_card_91
 	
 	ret
 
-apply_card_effects_special_card_91_a:
+apply_card_effects_special_card_90_a:
 	add		hl,bc
 	ld		bc,0x6300				;a set, bc set , hl set
 	call	add_integer_value
@@ -1958,7 +1958,7 @@ apply_card_effects_special_card_91_a:
 
 
 ;"IF WALL>EWALL 3 DAMAGE ELSE 2 DAMAGE"
-apply_card_effects_special_card_97
+apply_card_effects_special_card_96
 	push	de
 	ld		bc,WALL_HEIGHT_OFFSET
 	add		hl,bc
@@ -1969,8 +1969,8 @@ apply_card_effects_special_card_97
 	cp		[hl]								;a=wall>ewall=[hl]? a-[hl]
 
 	pop		hl
-	jr		c,apply_card_effects_special_card_97_a
-	jr		z,apply_card_effects_special_card_97_a
+	jr		c,apply_card_effects_special_card_96_a
+	jr		z,apply_card_effects_special_card_96_a
 	add		hl,bc
 	ld		a,3+128	
 	ld		bc,0x6300				;a set, bc set , hl set
@@ -1978,7 +1978,7 @@ apply_card_effects_special_card_97
 	
 	ret
 
-apply_card_effects_special_card_97_a:
+apply_card_effects_special_card_96_a:
 	add		hl,bc
 	ld		a,2+128
 	ld		bc,0x6300				;a set, bc set , hl set
@@ -1996,36 +1996,35 @@ apply_card_effects_special_card_97_a:
 ;de pointer to enemy mem
 ;card cost must be already applied
 apply_card_effects_special_card:
-	ld		a,[ix]					;card number?
-	cp		05						;mother lode?
-	call	z,apply_card_effects_special_card_05
-	cp		08						;copping tech?
-	call	z,apply_card_effects_special_card_08
-	cp		12						;foundations?
-	call	z,apply_card_effects_special_card_12
-	cp		31						;flood water?
+	ld		a,[card_number]			;card number?
+	cp		04						;mother lode?
+	call	z,apply_card_effects_special_card_04
+	cp		07						;copping tech?
+	call	z,apply_card_effects_special_card_07
+	cp		11						;foundations?
+	call	z,apply_card_effects_special_card_11
+	cp		30						;flood water?
+	call	z,apply_card_effects_special_card_30
+	cp		31						;barracks?
 	call	z,apply_card_effects_special_card_31
-	cp		32						;barracks?
-	call	z,apply_card_effects_special_card_32
-	cp		34						;shift?
-	call	z,apply_card_effects_special_card_34
-	cp		48						;parity?
-	call	z,apply_card_effects_special_card_48
-	cp		64						;bag of bubbles?
-	call	z,apply_card_effects_special_card_64
-	cp		67						;lighting shard?
-	call	z,apply_card_effects_special_card_67
-	cp		87						;SPIZZER
-	call	z,apply_card_effects_special_card_87
-	cp		89						;CORROSIONCLOUD
+	cp		33						;shift?
+	call	z,apply_card_effects_special_card_33
+	cp		47						;parity?
+	call	z,apply_card_effects_special_card_47
+	cp		63						;bag of bubbles?
+	call	z,apply_card_effects_special_card_63
+	cp		66						;lighting shard?
+	call	z,apply_card_effects_special_card_66
+	cp		86						;SPIZZER
+	call	z,apply_card_effects_special_card_86
+	cp		88						;CORROSIONCLOUD
+	call	z,apply_card_effects_special_card_88
+	cp		89						;UNICORN
 	call	z,apply_card_effects_special_card_89
-	cp		90						;UNICORN
+	cp		90						;ELVEN ARCHERS
 	call	z,apply_card_effects_special_card_90
-	cp		91						;ELVEN ARCHERS
-	call	z,apply_card_effects_special_card_91
-	cp		97						;SPEARMAN
-	call	z,apply_card_effects_special_card_97
-
+	cp		96						;SPEARMAN
+	call	z,apply_card_effects_special_card_96
 
 	ld		a,1						;ret a=1 , card applied
 
@@ -2042,6 +2041,7 @@ apply_card_effects_special_card:
 ;a =0 if card effects couldn't be applied , a=1 if it could 
 ;updates play_again var always
 apply_card_effects:
+	ld		[card_number],a								;saved to know which card when it's a special one
 
 	push	af	
 	call	check_can_play_card
