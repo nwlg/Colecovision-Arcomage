@@ -2148,9 +2148,14 @@ Num2:
 
 
 load_main_screen:
-	ld 		hl,main_screen
+
+	ld		hl,main_screen
+	ld		de,graphics_buffer
+	call	unpack
+	
+	ld 		hl,graphics_buffer
 	ld 		de,NAMTBL
-	ld 		bc,24*32
+	ld 		bc,20*32
 	call 	0x005c		;copy to video memory
 
 	ret
@@ -2198,36 +2203,46 @@ load_sprites:
 
 
 load_patterns:
-	ld 		hl,patterns
+
+	ld		hl,patterns
+	ld		de,graphics_buffer
+	call	unpack
+
+
+	ld 		hl,graphics_buffer
 	ld 		de,CHRTBL
-	ld 		bc,256*8 
+	ld 		bc,1640 
 	call 	0x005c		;copy to video memory
 
-	ld 		hl,patterns
+	ld 		hl,graphics_buffer
 	ld 		de,CHRTBL+256*8
-	ld 		bc,256*8
+	ld 		bc,1640
 	call 	0x005c		;copy to video memory
 
-	ld 		hl,patterns
+	ld 		hl,graphics_buffer
 	ld 		de,CHRTBL+2*256*8
-	ld 		bc,256*8
+	ld 		bc,1640
 	call 	0x005c		;copy to video memory
 
 
 ;colors
-	ld 		hl,patterns_colors
+	ld		hl,patterns_colors
+	ld		de,graphics_buffer
+	call	unpack
+
+	ld 		hl,graphics_buffer
 	ld 		de,CLRTBL
-	ld 		bc,256*8 
+	ld 		bc,1640 
 	call 	0x005c		;copy to video memory
 
-	ld 		hl,patterns_colors
+	ld 		hl,graphics_buffer
 	ld 		de,CLRTBL+256*8
-	ld 		bc,256*8
+	ld 		bc,1640
 	call 	0x005c		;copy to video memory
 
-	ld 		hl,patterns_colors
+	ld 		hl,graphics_buffer
 	ld 		de,CLRTBL+2*256*8
-	ld 		bc,256*8
+	ld 		bc,1640
 	call 	0x005c		;copy to video memory
 
 

@@ -236,6 +236,10 @@ BEGIN:
 
 	call 	screen2x16
 	call	load_patterns
+	
+	;call	show_all_patterns
+	;jr		$
+	
 	call	cls_sprites
 	call	load_sprites
 
@@ -244,7 +248,7 @@ BEGIN:
 	call	init_player_deck_status
 	call	shop_init_counters
 	
-	;call	show_all_patterns
+
 	call	init_music
 	
 main_menu_entry_point:	
@@ -791,7 +795,8 @@ battle_training_setup_set_enemy_deck:
 	ld		[enemy_current_deck_pointer],hl
 	
 	
-	call	battle_common_setup
+	call	battle_common_setup	
+
 	call	battle_main_loop
 	
 	ret		;TODO: not needed
@@ -800,27 +805,27 @@ battle_training_setup_set_enemy_deck:
 	
 	
 battle_common_setup:
-	call	load_main_screen
-
+	
 	call	init_vars_for_battle
 	
-	call	display_two_digits_counters
-	call	display_one_digits_counters
-	call	display_towers_walls
-	call	display_player_hand
+;	call	display_player_hand						;already displayed
 
 	call	build_player_deck_for_battle
 	
 	ld		hl,[enemy_current_deck_pointer]
 	call	setup_player_cpu_max_cards_masks
 
-	call	clear_shop_card_deck_buffer
-	
-	call	init_player_and_cpu_hand
+	call	clear_shop_card_deck_buffer	
 	
 	ld		a,TUNE_BATTLE
 	call	start_music
 
+		
+	call	display_two_digits_counters
+	call	display_one_digits_counters
+	call	display_towers_walls	
+	call	init_player_and_cpu_hand
+	call	load_main_screen
 	ret
 	
 	
@@ -2921,6 +2926,7 @@ init_vars:
 	include "display.asm"
 	include "shop.asm"
 
+	include	"unpack.asm"
 	include	"WYZPROPLAY47aMSX.asm"
 	include	"music.asm"
 ;TABLA_SONG:     
