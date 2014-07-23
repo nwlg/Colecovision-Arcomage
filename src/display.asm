@@ -1165,9 +1165,19 @@ display_card_updatevrampatternscolors_LCARDART_F_TILE:
 	push	hl
 display_card_updatevrampatternscolors_end:	
 
-	pop		de				;vram dest ch bank1
+	;unpack
 	ld		h,[ix+25]		;			
-	ld		l,[ix+24]		;hl=address where the card graphic begins
+	ld		l,[ix+24]		;
+	inc		hl
+	inc		hl				;hl=address where the card graphic begins
+	
+	ld		de,graphics_buffer
+	push	ix
+	call	unpack
+	pop		ix
+	
+	pop		de				;vram dest ch bank1
+	ld		hl,graphics_buffer
 	ld		bc,24*8
 	push	hl				;saving src addr for later
 	call	0x005c
@@ -1180,10 +1190,21 @@ display_card_updatevrampatternscolors_end:
 	call	0x005c
 	ENDREPEAT
 ;color table	
-	pop		hl
-	ld		de,24*8
-	add		hl,de			;color mem table address start
 
+	;unpack
+	ld		h,[ix+25]		;			
+	ld		l,[ix+24]		;hl pointer to color table pointer
+	push	hl
+	pop		ix
+	ld		h,[ix+1]		;			
+	ld		l,[ix]		;hl where color table begins	
+
+	ld		de,graphics_buffer
+	call	unpack
+
+	pop		de				;TODO: remove this ... is old crap
+	
+	ld		hl,graphics_buffer
 	pop		de				;vram color dest ch bank1
 	ld		bc,24*8
 	push	hl				;saving src addr for later
