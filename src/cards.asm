@@ -82,7 +82,7 @@ cards_regs:
 	db  0x01,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_4
 	dw  card_var_length_4t
-	dw  card_graph1
+	dw  card_graph4
 
 	;card 5
 	db  0x00,0x01+32,0x80,0x04
@@ -118,7 +118,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_8
 	dw  card_var_length_8t
-	dw  card_graph1
+	dw  card_graph8
 
 	;card 9
 	db  0x00,0x01+64+128,0x86,0x02
@@ -1186,9 +1186,9 @@ card_var_length_102t:    db "8 DAMAGE-1 ENEMYQUARRY",0
 card_graph1:
 	dw	card_color1
 card_tiles1:
-	incbin "binary_data/greatwall.bin.pletter.til"
+	incbin "binary_data/brickshortage.bin.pletter.til"
 card_color1:
-	incbin "binary_data/greatwall.bin.pletter.col"
+	incbin "binary_data/brickshortage.bin.pletter.col"
 	
 card_graph2:
 	dw	card_color2
@@ -1209,12 +1209,29 @@ card_color3:
 	incbin "binary_data/friendlyterrain.bin.pletter.col"
 
 
+
+card_graph4:
+	dw	card_color4
+card_tiles4:
+	incbin "binary_data/miners.bin.pletter.til"
+card_color4:
+	incbin "binary_data/miners.bin.pletter.col"
+
+
 card_graph7:
 	dw	card_color7
 card_tiles7:
 	incbin "binary_data/workovertime.bin.pletter.til"
 card_color7:
 	incbin "binary_data/workovertime.bin.pletter.col"
+
+
+card_graph8:
+	dw	card_color8
+card_tiles8:
+	incbin "binary_data/coppingthetech.bin.pletter.til"
+card_color8:
+	incbin "binary_data/coppingthetech.bin.pletter.col"
 
 
 card_graph9:
