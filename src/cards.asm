@@ -55,7 +55,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_1
 	dw  card_var_length_1t
-	dw  card_graph2
+	dw  card_graph1
 
 	;card 2
 	db  0x00,0x09+64+128,0x55,0x00
@@ -64,7 +64,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_2
 	dw  card_var_length_2t
-	dw  card_graph1
+	dw  card_graph2
 
 	;card 3
 	db  0x00,0x09+64+128,0x4C,0x01
@@ -73,7 +73,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_3
 	dw  card_var_length_3t
-	dw  card_graph2
+	dw  card_graph3
 
 	;card 4
 	db  0x00,0x01,0xBC,0x03
@@ -109,7 +109,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_7
 	dw  card_var_length_7t
-	dw  card_graph2
+	dw  card_graph7
 
 	;card 8
 	db  0x00,0x01+32,0x80,0x05
@@ -262,7 +262,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_24
 	dw  card_var_length_24t
-	dw  card_graph1
+	dw  card_graph24
 
 	;card 25
 	db  0x00,0x01,0x96,0x0F
@@ -1191,12 +1191,30 @@ card_color1:
 	incbin "binary_data/greatwall.bin.pletter.col"
 	
 card_graph2:
-	dw	card_color1
+	dw	card_color2
 card_tiles2:
-	incbin "binary_data/greatwall.bin.pletter.til"
+	incbin "binary_data/luckycache.bin.pletter.til"
 card_color2:
-	incbin "binary_data/greatwall.bin.pletter.col"	
+	incbin "binary_data/luckycache.bin.pletter.col"	
 
+
+
+
+
+card_graph3:
+	dw	card_color3
+card_tiles3:
+	incbin "binary_data/friendlyterrain.bin.pletter.til"
+card_color3:
+	incbin "binary_data/friendlyterrain.bin.pletter.col"
+
+
+card_graph7:
+	dw	card_color7
+card_tiles7:
+	incbin "binary_data/workovertime.bin.pletter.til"
+card_color7:
+	incbin "binary_data/workovertime.bin.pletter.col"
 
 
 card_graph9:
@@ -1229,6 +1247,15 @@ card_tiles20:
 	incbin "binary_data/reinforcedwall.bin.pletter.til"
 card_color20:
 	incbin "binary_data/reinforcedwall.bin.pletter.col"
+
+
+card_graph24:
+	dw	card_color24
+card_tiles24:
+	incbin "binary_data/mongowall.bin.pletter.til"
+card_color24:
+	incbin "binary_data/mongowall.bin.pletter.col"
+
 
 
 card_graph26:
