@@ -271,7 +271,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_25
 	dw  card_var_length_25t
-	dw  card_graph2
+	dw  card_graph25
 
 	;card 26
 	db  0x00,0x01,0xAF,0x10
@@ -1272,6 +1272,15 @@ card_tiles24:
 	incbin "binary_data/mongowall.bin.pletter.til"
 card_color24:
 	incbin "binary_data/mongowall.bin.pletter.col"
+
+
+
+card_graph25:
+	dw	card_color25
+card_tiles25:
+	incbin "binary_data/focusseddesigns.bin.pletter.til"
+card_color25:
+	incbin "binary_data/focusseddesigns.bin.pletter.col"
 
 
 
