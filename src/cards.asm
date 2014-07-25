@@ -244,7 +244,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_22
 	dw  card_var_length_22t
-	dw  card_graph1
+	dw  card_graph22
 
 	;card 23
 	db  0x00,0x01,0x95,0x0B
@@ -298,7 +298,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_28
 	dw  card_var_length_28t
-	dw  card_graph1
+	dw  card_graph28
 
 	;card 29
 	db  0x00,0x01,0x5E,0x07
@@ -316,7 +316,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_30
 	dw  card_var_length_30t
-	dw  card_graph1
+	dw  card_graph30
 
 	;card 31
 	db  0x00,0x01+32,0x80,0x06
@@ -1266,6 +1266,14 @@ card_color20:
 	incbin "binary_data/reinforcedwall.bin.pletter.col"
 
 
+card_graph22:
+	dw	card_color22
+card_tiles22:
+	incbin "binary_data/crystalrocks.bin.pletter.til"
+card_color22:
+	incbin "binary_data/crystalrocks.bin.pletter.col"
+
+
 card_graph24:
 	dw	card_color24
 card_tiles24:
@@ -1291,6 +1299,22 @@ card_tiles26:
 card_color26:
 	incbin "binary_data/greatwall.bin.pletter.col"
 
+
+
+card_graph28:
+	dw	card_color28
+card_tiles28:
+	incbin "binary_data/dragonsheart.bin.pletter.til"
+card_color28:
+	incbin "binary_data/dragonsheart.bin.pletter.col"
+
+
+card_graph30:
+	dw	card_color30
+card_tiles30:
+	incbin "binary_data/rockgarden.bin.pletter.til"
+card_color30:
+	incbin "binary_data/rockgarden.bin.pletter.col"
 
 
 
