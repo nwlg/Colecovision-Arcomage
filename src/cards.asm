@@ -100,7 +100,7 @@ cards_regs:
 	db  0x01,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_6
 	dw  card_var_length_6t
-	dw  card_graph1
+	dw  card_graph6
 
 	;card 7
 	db  0x00,0x01+64+128,0x56,0x02
@@ -235,7 +235,7 @@ cards_regs:
 	db  0x00,0x00,0x01,0x00,0x00,0x00
 	dw  card_var_length_21
 	dw  card_var_length_21t
-	dw  card_graph2
+	dw  card_graph21
 
 	;card 22
 	db  0x00,0x01,0xA4,0x09
@@ -1218,6 +1218,17 @@ card_color4:
 	incbin "binary_data/miners.bin.pletter.col"
 
 
+
+card_graph6:
+	dw	card_color6
+card_tiles6:
+	incbin "binary_data/dwarvenminer.bin.pletter.til"
+card_color6:
+	incbin "binary_data/dwarvenminer.bin.pletter.col"
+
+
+
+
 card_graph7:
 	dw	card_color7
 card_tiles7:
@@ -1264,6 +1275,15 @@ card_tiles20:
 	incbin "binary_data/reinforcedwall.bin.pletter.til"
 card_color20:
 	incbin "binary_data/reinforcedwall.bin.pletter.col"
+
+
+
+card_graph21:
+	dw	card_color21
+card_tiles21:
+	incbin "binary_data/porticulus.bin.pletter.til"
+card_color21:
+	incbin "binary_data/porticulus.bin.pletter.col"
 
 
 card_graph22:
