@@ -34,6 +34,13 @@ card_color4:
 	incbin "binary_data/miners.bin.pletter.col"
 
 
+card_graph5:
+	dw	card_color5
+card_tiles5:
+	incbin "binary_data/motherlode.bin.pletter.til"
+card_color5:
+	incbin "binary_data/motherlode.bin.pletter.col"
+
 
 card_graph6:
 	dw	card_color6
@@ -77,12 +84,32 @@ card_color10:
 	incbin "binary_data/sturdywall.bin.pletter.col"
 
 
+
+card_graph12:
+	dw	card_color12
+card_tiles12:
+	incbin "binary_data/foundations.bin.pletter.til"
+card_color12:
+	incbin "binary_data/foundations.bin.pletter.col"
+
+
+
 card_graph16:
 	dw	card_color16
 card_tiles16:
 	incbin "binary_data/bigwall.bin.pletter.til"
 card_color16:
 	incbin "binary_data/bigwall.bin.pletter.col"
+
+
+
+card_graph18:
+	dw	card_color18
+card_tiles18:
+	incbin "binary_data/newequipment.bin.pletter.til"
+card_color18:
+	incbin "binary_data/newequipment.bin.pletter.col"
+
 
 
 card_graph20:
