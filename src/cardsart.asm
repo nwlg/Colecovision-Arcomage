@@ -1,0 +1,156 @@
+;cards graphics & color
+card_graph1:
+	dw	card_color1
+card_tiles1:
+	incbin "binary_data/brickshortage.bin.pletter.til"
+card_color1:
+	incbin "binary_data/brickshortage.bin.pletter.col"
+	
+card_graph2:
+	dw	card_color2
+card_tiles2:
+	incbin "binary_data/luckycache.bin.pletter.til"
+card_color2:
+	incbin "binary_data/luckycache.bin.pletter.col"	
+
+
+
+
+
+card_graph3:
+	dw	card_color3
+card_tiles3:
+	incbin "binary_data/friendlyterrain.bin.pletter.til"
+card_color3:
+	incbin "binary_data/friendlyterrain.bin.pletter.col"
+
+
+
+card_graph4:
+	dw	card_color4
+card_tiles4:
+	incbin "binary_data/miners.bin.pletter.til"
+card_color4:
+	incbin "binary_data/miners.bin.pletter.col"
+
+
+
+card_graph6:
+	dw	card_color6
+card_tiles6:
+	incbin "binary_data/dwarvenminer.bin.pletter.til"
+card_color6:
+	incbin "binary_data/dwarvenminer.bin.pletter.col"
+
+
+
+
+card_graph7:
+	dw	card_color7
+card_tiles7:
+	incbin "binary_data/workovertime.bin.pletter.til"
+card_color7:
+	incbin "binary_data/workovertime.bin.pletter.col"
+
+
+card_graph8:
+	dw	card_color8
+card_tiles8:
+	incbin "binary_data/coppingthetech.bin.pletter.til"
+card_color8:
+	incbin "binary_data/coppingthetech.bin.pletter.col"
+
+
+card_graph9:
+	dw	card_color9
+card_tiles9:
+	incbin "binary_data/basicwall.bin.pletter.til"
+card_color9:
+	incbin "binary_data/basicwall.bin.pletter.col"
+	
+
+card_graph10:
+	dw	card_color10
+card_tiles10:
+	incbin "binary_data/sturdywall.bin.pletter.til"
+card_color10:
+	incbin "binary_data/sturdywall.bin.pletter.col"
+
+
+card_graph16:
+	dw	card_color16
+card_tiles16:
+	incbin "binary_data/bigwall.bin.pletter.til"
+card_color16:
+	incbin "binary_data/bigwall.bin.pletter.col"
+
+
+card_graph20:
+	dw	card_color20
+card_tiles20:
+	incbin "binary_data/reinforcedwall.bin.pletter.til"
+card_color20:
+	incbin "binary_data/reinforcedwall.bin.pletter.col"
+
+
+
+card_graph21:
+	dw	card_color21
+card_tiles21:
+	incbin "binary_data/porticulus.bin.pletter.til"
+card_color21:
+	incbin "binary_data/porticulus.bin.pletter.col"
+
+
+card_graph22:
+	dw	card_color22
+card_tiles22:
+	incbin "binary_data/crystalrocks.bin.pletter.til"
+card_color22:
+	incbin "binary_data/crystalrocks.bin.pletter.col"
+
+
+card_graph24:
+	dw	card_color24
+card_tiles24:
+	incbin "binary_data/mongowall.bin.pletter.til"
+card_color24:
+	incbin "binary_data/mongowall.bin.pletter.col"
+
+
+
+card_graph25:
+	dw	card_color25
+card_tiles25:
+	incbin "binary_data/focusseddesigns.bin.pletter.til"
+card_color25:
+	incbin "binary_data/focusseddesigns.bin.pletter.col"
+
+
+
+card_graph26:
+	dw	card_color26
+card_tiles26:
+	incbin "binary_data/greatwall.bin.pletter.til"
+card_color26:
+	incbin "binary_data/greatwall.bin.pletter.col"
+
+
+
+card_graph28:
+	dw	card_color28
+card_tiles28:
+	incbin "binary_data/dragonsheart.bin.pletter.til"
+card_color28:
+	incbin "binary_data/dragonsheart.bin.pletter.col"
+
+
+card_graph30:
+	dw	card_color30
+card_tiles30:
+	incbin "binary_data/rockgarden.bin.pletter.til"
+card_color30:
+	incbin "binary_data/rockgarden.bin.pletter.col"
+
+
+

@@ -1,12 +1,10 @@
 	OUTPUT "arcomage.rom"
 
-	;defpage 0, $0000, $4000 
+	defpage 0, $0000, $4000 
     defpage 1, $4000, $8000 
     ;defpage 2, $8000, $4000 
     ;defpage 3, $C000, $4000 
 
-
-	page	1
 
 DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
 
@@ -208,6 +206,7 @@ ENASLT:   		equ  024h
 slotvar: 		equ 0E000h ; My Rom slot
 RSLREG: 		equ 0138h
 EXPTBL: 		equ 0FCC1h ; Bios Slot / Expansion Slot
+SLTTBL 			equ 0FCC5h
 ;original from Ramones END
 ;-----------------------
 
@@ -217,7 +216,12 @@ EXPTBL: 		equ 0FCC1h ; Bios Slot / Expansion Slot
 
 
 
+	page	0
+	include "cardsart.asm"
+	ds      04000h-$,0FFh       ; Filled up 16KB
 
+
+	page	1
 
 
 romheader:
@@ -2926,6 +2930,7 @@ init_vars:
 	include "display.asm"
 	include "shop.asm"
 
+	include	"arcomagerom48k.asm"
 	include	"unpack.asm"
 	include	"WYZPROPLAY47aMSX.asm"
 	include	"music.asm"

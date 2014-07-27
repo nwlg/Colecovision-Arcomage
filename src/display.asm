@@ -1171,9 +1171,17 @@ display_card_updatevrampatternscolors_end:
 	inc		hl
 	inc		hl				;hl=address where the card graphic begins
 	
-	ld		de,graphics_buffer
+	
 	push	ix
+	
+	di
+	call	setrompage0
+	
+	ld		de,graphics_buffer
 	call	unpack
+	
+	call	recbios
+	ei
 	pop		ix
 	
 	pop		de				;vram dest ch bank1
@@ -1196,11 +1204,19 @@ display_card_updatevrampatternscolors_end:
 	ld		l,[ix+24]		;hl pointer to color table pointer
 	push	hl
 	pop		ix
+
+	di
+	call	setrompage0
+
 	ld		h,[ix+1]		;			
 	ld		l,[ix]		;hl where color table begins	
 
 	ld		de,graphics_buffer
+	
 	call	unpack
+	
+	call	recbios
+	ei
 
 	pop		de				;TODO: remove this ... is old crap
 	
