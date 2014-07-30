@@ -84,3 +84,14 @@ graphics_buffer			ds	1640
 IF DEBUG_MODE==1
 debug_buffer1			ds	3
 ENDIF
+
+
+
+;scroll text
+dump_step:		ds	1
+txt_ptr:		ds	2			;text-endtext
+odd:			ds	1			;0=false, 1=true		
+font_buffer:	ds	52*8		
+text_buffer:	ds	32*24	
+txtscrolllin:	ds	1			
+;scroll text end

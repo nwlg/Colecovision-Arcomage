@@ -239,7 +239,10 @@ BEGIN:
 	call 	search_slotset
 
 	call 	screen2x16
-	call	load_patterns
+	
+	call	scroll_text
+	
+	call	load_patterns	
 	
 	;call	show_all_patterns
 	;jr		$
@@ -2880,6 +2883,7 @@ init_vars:
 	include "keyboard.asm"
 	include "display.asm"
 	include "shop.asm"
+	include "scrolltext.asm"
 
 	include	"arcomagerom48k.asm"
 	include	"unpack.asm"
