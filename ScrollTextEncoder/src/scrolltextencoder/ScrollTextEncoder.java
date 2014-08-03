@@ -31,11 +31,12 @@ public class ScrollTextEncoder {
         }
         
         String text = readFile(args[0]);
+        //FileOutputStream outputFile = new FileOutputStream(new File(args[2]));        
         PrintWriter out = new PrintWriter(args[1]);
         
         //System.out.println(">>>>>>>>>>>>>" + text +"<<<<<<<<<<<<<<");
         char[] characters = text.toCharArray();
-        
+
         String lineEven = "db   ";
         String lineOdd =  "db   ";
         
@@ -43,14 +44,18 @@ public class ScrollTextEncoder {
        
         for (int i = 0 ; i< characters.length ; i++){
                         
-            if ((characters[i]>='A' && characters[i]<='Z')|| characters[i]==' ') {
+            if ((characters[i]>='A' && characters[i]<='Z')|| characters[i]==' ' || characters[i]=='.' || characters[i]==',') {
                //System.out.println("*"+characters[i] + "    "+ Integer.toHexString(characters[i]));
 
                 int cbase = 128 + (characters[i]-'A' )*2;
+                if (characters[i]==',')
+                    cbase = 180;
+                if (characters[i]=='.')
+                    cbase = 182;
                 
                 lineEven = lineEven + "0x"+String.format("%02X",cbase & 0xFF);//"0x"+ Integer.toHexString(cbase);
                 lineOdd = lineOdd + "0x"+String.format("%02X",(cbase+1) & 0xFF);
-
+                
                 cn++;
                 
                 if (cn % 32 == 0) {
@@ -62,6 +67,7 @@ public class ScrollTextEncoder {
                     lineEven = lineEven + ",";
                     lineOdd = lineOdd + ",";
                 }
+                
            }
             
         }
@@ -72,7 +78,6 @@ public class ScrollTextEncoder {
         }
         
         out.close();
-        
         
     }
  
