@@ -7,6 +7,13 @@ patterns_colors:
 main_screen:
 	incbin	"binary_data/battle_screen.bin.pletter.scr"
 
+title_screen_tiles:
+	incbin	"binary_data/title_screen.bin.pletter.til"
+
+title_screen_colors:
+	incbin	"binary_data/title_screen.bin.pletter.col"
+
+
 
 minicard_brown:
 	db	10,17,11, 14,16,15, 14,16,15,12,18,13

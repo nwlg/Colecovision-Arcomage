@@ -1,7 +1,7 @@
 	OUTPUT "arcomage.rom"
 
-	defpage 0, $0000, $4000 
-    defpage 1, $4000, $8000 
+	;defpage 0, $0000, $4000 
+    ;defpage 1, $4000 , $8000 
     ;defpage 2, $8000, $4000 
     ;defpage 3, $C000, $4000 
 
@@ -203,7 +203,6 @@ KEY_SPACE		equ 0x0108
 ;------------------------
 ;original from Ramones (http://karoshi.auic.es/index.php?topic=628.0)
 ENASLT:   		equ  024h
-slotvar: 		equ 0E000h ; My Rom slot
 RSLREG: 		equ 0138h
 EXPTBL: 		equ 0FCC1h ; Bios Slot / Expansion Slot
 SLTTBL 			equ 0FCC5h
@@ -216,14 +215,14 @@ SLTTBL 			equ 0FCC5h
 
 
 
-	page	0
+	;page	0
+	org		0
 	include "cardsart.asm"
 	ds      04000h-$,0FFh       ; Filled up 16KB
 
 
-	page	1
-
-
+	;page	1
+	org		0x4000
 romheader:
 	byte "AB"
 	word BEGIN
@@ -238,6 +237,10 @@ BEGIN:
 	ld 		sp,0xF380
 	call 	search_slotset
 
+	call 	screen2x16
+	
+	call	display_title_screen
+	
 	call 	screen2x16
 	
 	call	scroll_text
@@ -2899,7 +2902,7 @@ SONG_1:
 	include "cards.asm"
 
 
-	
+	ds      0C000h-$,0FFh       ; Filled up 16KB	
 
 
 	;page 3

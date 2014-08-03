@@ -1,3 +1,37 @@
+display_title_screen:
+
+	ld		hl,title_screen_tiles
+	ld		de,graphics_buffer
+	call	unpack
+	
+	ld		hl,graphics_buffer
+	ld		de,CHRTBL
+	ld		bc,6144
+	call	0x005c
+	
+	ld		hl,title_screen_colors
+	ld		de,graphics_buffer
+	call	unpack
+	
+	ld		hl,graphics_buffer
+	ld		de,CLRTBL
+	ld		bc,6144
+	call	0x005c
+	
+display_title_screen_loop:	
+	halt	
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	ret		nz
+	jr		display_title_screen_loop
+
+
+
+
+
+
+
 display_player_battle_wins:
 	call	cls_screen
 	call	hide_cursor_sprites

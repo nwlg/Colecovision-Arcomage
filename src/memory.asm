@@ -1,97 +1,97 @@
+mem_label_start:		equ	0xc000
+
+player_tower_height:	equ	mem_label_start
+player_wall_height:		equ	player_tower_height		+ 1
+player_foes_value:		equ	player_wall_height 		+ 1
+player_dungeon_value:	equ	player_foes_value		+ 1
+player_gems_value:		equ	player_dungeon_value	+ 1
+player_magic_value:		equ	player_gems_value		+ 1
+player_bricks_value:	equ	player_magic_value		+ 1
+player_quarry_value:	equ	player_bricks_value 	+ 1
 
 
+cpu_tower_height:		equ	player_quarry_value		+ 1
+cpu_wall_height:		equ	cpu_tower_height		+ 1
+cpu_foes_value:			equ	cpu_wall_height 		+ 1
+cpu_dungeon_value:		equ	cpu_foes_value 			+ 1
+cpu_gems_value:			equ	cpu_dungeon_value		+ 1
+cpu_magic_value:		equ	cpu_gems_value			+ 1
+cpu_bricks_value:		equ	cpu_magic_value			+ 1
+cpu_quarry_value:		equ	cpu_bricks_value		+ 1	
 
-	
-player_tower_height:	ds	1
-player_wall_height:		ds	1
-player_foes_value:		ds	1
-player_dungeon_value:	ds	1
-player_gems_value:		ds	1
-player_magic_value:		ds	1
-player_bricks_value:	ds	1
-player_quarry_value:	ds	1
+player_hand:			equ	cpu_quarry_value		+ 1
+cpu_hand:				equ	player_hand 			+ 6
 
+cursor_data:			equ	cpu_hand 				+ 6	;2	;+0=0/1 +1=0-5
+turn:					equ	cursor_data				+ 2	;1	;0=player,1=cpu
+prev_turn:				equ	turn					+ 1	;1	;0=player,1=cpu
+play_again:				equ	prev_turn				+ 1
+forced_to_drop:			equ	play_again				+ 1	;0 not forced , 1 forced
 
-cpu_tower_height:		ds	1
-cpu_wall_height:		ds	1
-cpu_foes_value:			ds	1
-cpu_dungeon_value:		ds	1
-cpu_gems_value:			ds	1
-cpu_magic_value:		ds	1
-cpu_bricks_value:		ds	1
-cpu_quarry_value:		ds	1	
+keyboard_pressed:		equ	forced_to_drop			+ 1
+cpu_delay:				equ	keyboard_pressed		+ 1
 
-player_hand:			ds	6
-cpu_hand:				ds 	6
+card_number:			equ	cpu_delay				+ 1
 
-cursor_data:				ds	2	;+0=0/1 +1=0-5
-turn:					ds	1	;0=player,1=cpu
-prev_turn:				ds	1	;0=player,1=cpu
-play_again:				ds	1
-forced_to_drop:			ds	1	;0 not forced , 1 forced
+seed:					equ	card_number				+ 1  ;2
 
-keyboard_pressed:		ds	1
-cpu_delay:				ds	1
-
-card_number:			ds	1
-
-seed:					ds  2
-
-shop_card_list:			ds	7	;initialy 6 , future versions 7 (better scroll)
+shop_card_list:			equ	seed					+ 2	;7	;initialy 6 , future versions 7 (better scroll)
 
 
-player_max_cards_mask:	ds	1
-cpu_max_cards_mask:		ds	1
-player_cards_deck:		ds	NUMBER_OF_CARDS	;max cards
+player_max_cards_mask:	equ	shop_card_list			+ 7	;1
+cpu_max_cards_mask:		equ	player_max_cards_mask	+ 1	;1
+player_cards_deck:		equ	cpu_max_cards_mask		+ 1 ;NUMBER_OF_CARDS	;max cards
 
-enemy_current_deck_pointer	ds	2
-shop_cards_in_deck:		ds	1
-shop_cards_owned:		ds	1
-shop_coins:				ds	2
-shop_filter:			ds	1	;0 all, 1 brown 2 blue 3 green 
-shop_action:			ds	5	;action message
+enemy_current_deck_pointer	equ	player_cards_deck	+ NUMBER_OF_CARDS ;2
+shop_cards_in_deck:		equ	enemy_current_deck_pointer	+ 2	;1
+shop_cards_owned:		equ	shop_cards_in_deck		+ 1 ;1
+shop_coins:				equ	shop_cards_owned		+ 1 ;2
+shop_filter:			equ	shop_coins				+ 2	;1	;0 all, 1 brown 2 blue 3 green 
+shop_action:			equ	shop_filter				+ 1	;5	;action message
 
-mmenu_option:			ds	1	;0-first,..
+mmenu_option:			equ	shop_action				+ 5	;1	;0-first,..
 
-quest_current_enemy		ds	1	;0-first evil mage, 1-second ....
-quest_battle			ds	1	;0-training , 1-quest battle
+quest_current_enemy:	equ	mmenu_option			+ 1	;1	;0-first evil mage, 1-second ....
+quest_battle:			equ	quest_current_enemy		+ 1	;1	;0-training , 1-quest battle
 
-pointer_to_buffer		ds	2	;will be tmpbuffer or shop_card_deck_buffer
+pointer_to_buffer:		equ	quest_battle			+ 1	;2	;will be tmpbuffer or shop_card_deck_buffer
 
-card_detail_buffer:
-tmp_buffer:				ds	300	;max 288 (shop cards)
+card_detail_buffer:		equ	pointer_to_buffer		+ 2
+tmp_buffer:				equ	pointer_to_buffer		+ 2	;300	;max 288 (shop cards)
 
-shop_card_deck_buffer:	ds	300
+shop_card_deck_buffer:	equ	tmp_buffer				+ 300	;300
 
-filter_buffer:
-tmp_buffer2:			ds	80	
+filter_buffer:			equ shop_card_deck_buffer	+ 300
+tmp_buffer2:			equ	shop_card_deck_buffer	+ 300	;80	
 
-tmp_buffer3:			ds	10
+tmp_buffer3:			equ	tmp_buffer2				+ 80 ;10
 
-shop_counters_buffer:	ds	9 
+shop_counters_buffer:	equ	tmp_buffer3				+ 10	;9 
 
-player_deck_status:		ds	MAX_CARDS_GAME+1		;describes whether card is owned and in deck (&b01000000 and &b10000000 )
+player_deck_status:		equ	shop_counters_buffer	+ 9	;MAX_CARDS_GAME+1		;describes whether card is owned and in deck (&b01000000 and &b10000000 )
 
-buffer_player:			ds	0x40		; buffer del player de WYZ
+buffer_player:			equ	player_deck_status		+ MAX_CARDS_GAME+1	;0x40		; buffer del player de WYZ
 
-TABLA_SONG				ds	2
-TABLA_PAUTAS:			ds	4*2
+TABLA_SONG				equ	buffer_player			+ 0x40	;2
+TABLA_PAUTAS:			equ	TABLA_SONG				+ 2	;4*2
 
 ;TABLA_SONIDOS:			ds	3*2
 
-graphics_buffer			ds	0xdff;1640
-
-IF DEBUG_MODE==1
-debug_buffer1			ds	3
-ENDIF
-
+graphics_buffer			equ	TABLA_PAUTAS			+ 4*2	;6144;0xdff;1640
 
 
 ;scroll text
-dump_step:		ds	1
-txt_ptr:		ds	2			;text-endtext
-odd:			ds	1			;0=false, 1=true		
-font_buffer:	ds	56*8		
-text_buffer:	ds	32*24	
-txtscrolllin:	ds	1			
+dump_step:				equ	graphics_buffer			+ 6144	;1
+txt_ptr:				equ	dump_step				+ 1	;2			;text-endtext
+odd:					equ	txt_ptr					+ 2	;1			;0=false, 1=true		
+font_buffer:			equ	odd						+ 1	;56*8		
+text_buffer:			equ	font_buffer				+ 56*8	;32*24	
+txtscrolllin:			equ	text_buffer				+ 32*24	;1			
 ;scroll text end
+
+;slot vars
+slotvar: 				equ txtscrolllin			+ 1 ; My Rom slot
+
+IF DEBUG_MODE==1
+debug_buffer1			equ	slotvar					+ 1	;3
+ENDIF
