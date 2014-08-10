@@ -2218,15 +2218,15 @@ Num2:
 
 
 
-load_main_screen:
+load_battle_screen:
 
-	ld		hl,main_screen
+	ld		hl,battle_screen
 	ld		de,graphics_buffer
 	call	unpack
 	
 	ld 		hl,graphics_buffer
 	ld 		de,NAMTBL
-	ld 		bc,20*32
+	ld 		bc,24*32
 	call 	0x005c		;copy to video memory
 
 	ret
@@ -2273,9 +2273,9 @@ load_sprites:
 	
 
 
-load_patterns:
+load_battle_patterns:
 
-	ld		hl,patterns
+	ld		hl,battle_patterns
 	ld		de,graphics_buffer
 	call	unpack
 
@@ -2285,19 +2285,19 @@ load_patterns:
 	ld 		bc,1640 
 	call 	0x005c		;copy to video memory
 
-	ld 		hl,graphics_buffer
+	ld 		hl,graphics_buffer+256*8
 	ld 		de,CHRTBL+256*8
 	ld 		bc,1640
 	call 	0x005c		;copy to video memory
 
-	ld 		hl,graphics_buffer
+	ld 		hl,graphics_buffer+2*256*8
 	ld 		de,CHRTBL+2*256*8
 	ld 		bc,1640
 	call 	0x005c		;copy to video memory
 
 
 ;colors
-	ld		hl,patterns_colors
+	ld		hl,battle_patterns_colors
 	ld		de,graphics_buffer
 	call	unpack
 
@@ -2306,12 +2306,12 @@ load_patterns:
 	ld 		bc,1640 
 	call 	0x005c		;copy to video memory
 
-	ld 		hl,graphics_buffer
+	ld 		hl,graphics_buffer+256*8
 	ld 		de,CLRTBL+256*8
 	ld 		bc,1640
 	call 	0x005c		;copy to video memory
 
-	ld 		hl,graphics_buffer
+	ld 		hl,graphics_buffer+2*256*8
 	ld 		de,CLRTBL+2*256*8
 	ld 		bc,1640
 	call 	0x005c		;copy to video memory

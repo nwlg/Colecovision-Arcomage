@@ -31,25 +31,25 @@ NUMBER_OF_CARDS	equ	102
 PLAYER_MIN_CARDS equ 30
 
 ;screen locations for counters and widgets
-PLAYER_TOWER   equ NAMTBL + 736;23-0 	
-PLAYER_WALL    equ NAMTBL + 739;23-3	
-CPU_TOWER 	   equ NAMTBL + 766;23-30	
-CPU_WALL  	   equ NAMTBL + 763;23-27	
+PLAYER_TOWER   equ NAMTBL + 384;12-0 	
+PLAYER_WALL    equ NAMTBL + 387;12-3	
+CPU_TOWER 	   equ NAMTBL + 414;12-30	
+CPU_WALL  	   equ NAMTBL + 411;12-27	
 
-PLAYER_FOES    equ NAMTBL + 65;2-1		
-PLAYER_DUNGEON equ NAMTBL + 97;3-1		
-CPU_FOES       equ NAMTBL + 93;2-29		
-CPU_DUNGEON    equ NAMTBL + 125;3-29	
+PLAYER_FOES    equ NAMTBL + 482;15-2		
+PLAYER_DUNGEON equ NAMTBL + 515;16-3		
+CPU_FOES       equ NAMTBL + 508;15-28		
+CPU_DUNGEON    equ NAMTBL + 539;16-27	
 
-PLAYER_GEMS    equ NAMTBL + 195;6-3		
-PLAYER_MAGIC   equ NAMTBL + 225;7-1		
-CPU_GEMS       equ NAMTBL + 219;6-27	
-CPU_MAGIC      equ NAMTBL + 253;7-29	
+PLAYER_GEMS    equ NAMTBL + 642;20-2		
+PLAYER_MAGIC   equ NAMTBL + 675;21-3		
+CPU_GEMS       equ NAMTBL + 668;20-28	
+CPU_MAGIC      equ NAMTBL + 699;21-27	
 
-PLAYER_BRICKS  equ NAMTBL + 74;2-10		
-PLAYER_QUARRY  equ NAMTBL + 38;1-6		
-CPU_BRICKS     equ NAMTBL + 84;2-20		
-CPU_QUARRY     equ NAMTBL + 56;1-24		
+PLAYER_BRICKS  equ NAMTBL + 678;21-6		
+PLAYER_QUARRY  equ NAMTBL + 682;21-10		
+CPU_BRICKS     equ NAMTBL + 696;21-24		
+CPU_QUARRY     equ NAMTBL + 692;21-20		
 
 PLAYER_MINICARDS   equ NAMTBL + 647;20-7 
 PLAYER_CARD_DETAIL equ NAMTBL + 167;5-7	 
@@ -76,7 +76,7 @@ CPU_CARD_DETAIL_COL_BLK2    	equ CLRTBL + (RCARDART_F_TILE * 8) + (256*8)
 PLAYER_CARD_DETAIL_COL_BLK3 	equ CLRTBL + (LCARDART_F_TILE * 8) + (256*8)*2
 CPU_CARD_DETAIL_COL_BLK3    	equ CLRTBL + (RCARDART_F_TILE * 8) + (256*8)*2
 
-MINICARD_VRAM_0		equ	NAMTBL + (20*32) + 7
+MINICARD_VRAM_0		equ	NAMTBL + (16*32) + 7
 MINICARD_VRAM_1		equ	MINICARD_VRAM_0 + 3
 MINICARD_VRAM_2		equ	MINICARD_VRAM_1 + 3
 MINICARD_VRAM_3		equ	MINICARD_VRAM_2 + 3
@@ -86,7 +86,7 @@ MINICARD_VRAM_5		equ	MINICARD_VRAM_4 + 3
 MINICARD_GRAYOUT_OFFSET	equ	153
 
 
-CURSOR_Y	equ 164
+CURSOR_Y	equ 132;164
 CURSOR_X_F	equ 60		;First
 
 
@@ -245,7 +245,7 @@ BEGIN:
 	
 	call	scroll_text
 	
-	call	load_patterns	
+	call	load_battle_patterns	
 	
 	;call	show_all_patterns
 	;jr		$
@@ -786,7 +786,7 @@ battle_common_setup:
 	call	display_one_digits_counters
 	call	display_towers_walls	
 	call	init_player_and_cpu_hand
-	call	load_main_screen
+	call	load_battle_screen
 	ret
 	
 	
@@ -878,7 +878,7 @@ battle_main_loop_turn_check_end:
 	call	display_cursor
 	call	display_player_hand						;TODO: without this sometimes is now properly rendered
 													;I definitely need to refactor the battle main loop
-													;following Jon Cortazar advices 
+													;following Jon Cortazar advice 
 
 	IF DEBUG_MODE==1
 	;player selected card number

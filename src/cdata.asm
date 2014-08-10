@@ -1,10 +1,10 @@
-patterns:
+battle_patterns:
 	incbin	"binary_data/battle_tiles.bin.pletter.til"
 
-patterns_colors:
+battle_patterns_colors:
 	incbin	"binary_data/battle_tiles.bin.pletter.col"
 
-main_screen:
+battle_screen:
 	incbin	"binary_data/battle_screen.bin.pletter.scr"
 
 title_screen_tiles:
