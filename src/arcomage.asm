@@ -52,8 +52,8 @@ CPU_BRICKS     equ NAMTBL + 696;21-24
 CPU_QUARRY     equ NAMTBL + 692;21-20		
 
 PLAYER_MINICARDS   equ NAMTBL + 647;20-7 
-PLAYER_CARD_DETAIL equ NAMTBL + 167;5-7	 
-CPU_CARD_DETAIL    equ NAMTBL + 177;5-17 
+PLAYER_CARD_DETAIL equ NAMTBL + 6;0-6	 
+CPU_CARD_DETAIL    equ NAMTBL + 16;0-16 
 
 DROP_TEXT_LOC	equ	NAMTBL + 593 ; 18-17
 
@@ -123,17 +123,17 @@ GREEN_TILE			equ	25
 
 
 
-BLUE_SQUARE_CORNER_NW	equ	181
-BROWN_SQUARE_CORNER_NW	equ	189
-GREEN_SQUARE_CORNER_NW	equ	197
+BLUE_SQUARE_CORNER_NW	equ	96
+BROWN_SQUARE_CORNER_NW	equ	91
+GREEN_SQUARE_CORNER_NW	equ	101
 
-SQUARE_OFFSET_CORNER_NE	equ	1
-SQUARE_OFFSET_CORNER_SW	equ	2
-SQUARE_OFFSET_CORNER_SE	equ	3
-SQUARE_OFFSET_LEFT		equ 4
-SQUARE_OFFSET_RIGHT		equ 5
-SQUARE_OFFSET_UP		equ 6
-SQUARE_OFFSET_DOWN		equ 7
+SQUARE_OFFSET_CORNER_NE	equ	2
+SQUARE_OFFSET_CORNER_SW	equ	0
+SQUARE_OFFSET_CORNER_SE	equ	2
+SQUARE_OFFSET_LEFT		equ 3
+SQUARE_OFFSET_RIGHT		equ 4
+SQUARE_OFFSET_UP		equ 1
+SQUARE_OFFSET_DOWN		equ 1
 
 
 CARD_REG_SIZE		equ	26 ;every single card reg size 
@@ -237,6 +237,15 @@ BEGIN:
 	ld 		sp,0xF380
 	call 	search_slotset
 
+
+;/////////////////////////////////////////////////////////////////////////////////////////
+;TEST AREA
+;/////////////////////////////////////////////////////////////////////////////////////////
+;/////////////////////////////////////////////////////////////////////////////////////////
+;TEST AREA END
+;/////////////////////////////////////////////////////////////////////////////////////////
+
+
 	call 	screen2x16
 	
 	call	display_title_screen
@@ -268,6 +277,103 @@ main_menu_entry_point:
 	
 	ret
 
+
+
+;/////////////////////////////////////////////////////////////////////////////////////////
+;TEST AREA
+;/////////////////////////////////////////////////////////////////////////////////////////
+
+;hl	dest
+;a		lines
+;b		bytes to skip when line ends
+;ix	src
+;returns a=0 if zero was found, a=1 if zero wasn't found
+;all basic registers are modified
+print_string0_mem_with_skip:
+	push	bc
+print_string0_mem_with_skip_line_loop:	
+	ld		b,CARD_TEXT_WIDTH
+	push	af					;save number of lines to go
+
+print_string0_mem_with_skip_char_loop:
+	xor		a
+	cp		[ix]
+	jr		z,print_string0_mem_with_skip_fill_0
+	ld		a,[ix]
+	ld		[hl],a
+	inc		ix
+	inc		hl
+	djnz	print_string0_mem_with_skip_char_loop
+
+	pop		af					;remaining line on a
+	dec		a					;one line less to go
+	pop		bc					;b bytes to skip
+	push	bc					;save byte to skip for next loop
+	push	af					;save flags & number of lines to go
+print_string0_mem_with_skip_bytes1_loop:	
+	inc		hl					
+	djnz	print_string0_mem_with_skip_bytes1_loop	;skipping b bytes
+	
+	pop		af					;get flags back
+	jr		nz,print_string0_mem_with_skip_line_loop		;do we finish with all lines?
+	jr		print_string0_mem_with_skip_end_zero_not_found
+
+print_string0_mem_with_skip_fill_0:	
+	;xor		a	;already 0
+	;b		is not 0 yet
+	ld		[hl],a
+	inc		hl
+	djnz	print_string0_mem_with_skip_fill_0
+	;end remaining line chars to 0
+	;here stack has  (top) af lines remaining, bc bytes to skip
+	
+
+	;now several 8 chars long lines with skiping
+print_string0_mem_with_skip_with_0_line_loop:
+	pop		af
+	dec		a						;one line less to go
+	jr		z,print_string0_mem_end_zero_was_found			;exit condition
+
+	;skip
+	pop		bc						;bytes to skip
+	push	bc
+print_string0_mem_with_skip_bytes2_loop:	
+	inc		hl
+	djnz	print_string0_mem_with_skip_bytes2_loop	;skip b bytes
+
+	push	af				;saving lines to go
+	xor		a	
+	ld		[hl],a			;first 0
+	push	hl
+	pop		de
+	inc		de				;hl and de=hl+1
+	ld		bc,7
+	ldir
+
+	inc		hl
+
+	jr		print_string0_mem_with_skip_with_0_line_loop
+
+
+print_string0_mem_with_skip_end_zero_not_found:	
+	pop		bc		;leaving stack ok
+	ld		a,1		;returns a=1 if 0 wasn't found
+	ret
+
+print_string0_mem_end_zero_was_found:
+	pop		bc		;leaving stack ok
+	xor		a		;returns a=0 if 0 was found
+	ret
+
+
+
+;/////////////////////////////////////////////////////////////////////////////////////////
+;TEST AREA END
+;/////////////////////////////////////////////////////////////////////////////////////////
+
+;
+; HOARA
+;
 
 
 
@@ -1242,7 +1348,7 @@ cpu_turn_discard_not_FX:
 	;clean SFX
 	
 	ld		hl,shop_card_deck_buffer				;right card (cpu card) buffer dest	
-	ld		bc,(13*8)+1
+	ld		bc,(14*10)+1+1
 	add		hl,bc
 	xor		a
 	ld		[hl],a

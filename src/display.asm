@@ -1291,11 +1291,11 @@ display_card_vram_dump:
 	ld		hl,[pointer_to_buffer]							;TODO: hl,tmpbuffer+1
 	inc		hl	
 	;hl = buffer addr +1
-	ld		a,14				;14 lines
+	ld		a,16				;16 lines
 display_card_vram_dump_loop:
 	push	af
 	ld		b,0
-	ld		c,8
+	ld		c,10
 	push	hl					
 	push	de					;save memsrc vramdest  
 
@@ -1308,9 +1308,9 @@ display_card_vram_dump_loop:
 	push	hl
 	pop		de		;de=de+32
 
-	ld		bc,0x8
+	ld		bc,10
 	pop		hl
-	add		hl,bc	;hl=hl+8
+	add		hl,bc	;hl=hl+10
 
 	pop		af
 	dec		a
@@ -1368,14 +1368,14 @@ print_card_set_buffer_pointer_end:
 	ld		ix,[pointer_to_buffer]
 	;ld		ix,tmp_buffer
 	ld		[ix],l
-	ld		[ix+1],h		;tmp_buffer,tmp_buffer+1 has right reg card address
-
+	ld		[ix+1],h		;tmp_buffer|shop_card_deck_buffer,tmp_buffer+1|shop_card_deck_buffer+1 has right reg card address
+ 
 	pop		ix				;ix pointing at the right card mem address
 
 ;update graphic on vram
 
 	pop		hl				;(*1);l=LCARDART_F_TILE or RCARDART_F_TILE
-	push	hl				;save for later (**1)
+	push	hl				;saved for later (**1)
 	ld		a,l
 
 
@@ -1403,13 +1403,17 @@ print_card_set_buffer_pointer_end:
 	ret
 
 
+
+
+
+
 ;hl	card_record_start
 ;e	First art tile (LCARDART_F_TILE or RCARDART_F_TILE)
 ;[pointer_to_buffer] must be already set!!!
 print_card_mem:
 
 	push	hl						;for card text (*1)
-	push	de
+	push	de						;(**1)
 
 	push	hl						;for card title
 	pop		iy
@@ -1426,13 +1430,10 @@ print_card_mem:
 
 	;ld		hl,tmp_buffer
 	ld		hl,[pointer_to_buffer]
-	and		0x1						;TODO: use bit comparison!!!
-	cp		0x1
-	jr		z,print_card_mem_brown
-	ld		a,b
-	and		0x2
-	cp		0x2
-	jr		z,print_card_mem_blue
+	bit		0,a
+	jr		nz,print_card_mem_brown
+	bit		1,a
+	jr		nz,print_card_mem_blue
 	;so it's green
 	ld		[hl],GREEN_SQUARE_CORNER_NW
 	jr		print_card_mem_color_end
@@ -1441,110 +1442,161 @@ print_card_mem_brown:
 	jr		print_card_mem_color_end
 print_card_mem_blue:
 	ld		[hl],BLUE_SQUARE_CORNER_NW
-
+	;square_corner_new set on first byte at [pointer_to_buffer]*
 print_card_mem_color_end:	
-	;ld		hl,tmp_buffer+1
-	ld		hl,[pointer_to_buffer]
+	ld		a,[hl]					;square_corner_new set on a 
+	
+	ld		hl,[pointer_to_buffer]	;square corner 
 	inc		hl
-	ld		a,2					;number of lines
-	call	print_string0_mem	;title
-
-
-
-
-	;ld		hl,tmp_buffer
-	ld		hl,[pointer_to_buffer]
-	push	hl	
-	pop		iy					;iy has the address for first corner value
 	
-	
-	;ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*2)
-	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; OJO1!!!!
-	;ld		hl,[pointer_to_buffer]
-	ld		d,0
-	ld		e,1+(CARD_TEXT_WIDTH*2)
-	add		hl,de
-	
-	ld		a,[iy]				;get first border character (corner nw)
-	ld		[hl],a				;square nw corner
-	inc		hl
-	ld		a,[iy]
-	add		a,SQUARE_OFFSET_UP	;first top border
+	;card top edge
 	ld		[hl],a
-
-	push	hl					;hl=src
-	pop		de
-	inc		de					;de=hl+1=dest
-	ld		b,0
-	ld		c,CARD_TEXT_WIDTH-1-1-1;bc=CARD_TEXT_WIDTH-1-1
-	ldir
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; OJO2!!!
-	;ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*3)-1
-	ld		hl,[pointer_to_buffer]
-	ld		d,0
-	ld		e,1+(CARD_TEXT_WIDTH*3)-1
-	add		hl,de
-
-	
-	
-	ld		a,[iy]
-	add		a,SQUARE_OFFSET_CORNER_NE	;ne corner
+	push	af
+	add		a,SQUARE_OFFSET_UP
+	ld		b,8
+print_card_mem_painting_top_edge_loop:
+	inc		hl
+	ld		[hl],a					;8 times
+	djnz	print_card_mem_painting_top_edge_loop
+	pop		af
+	push	af						
+	add		a,SQUARE_OFFSET_CORNER_NE
+	inc		hl
 	ld		[hl],a
 	
-
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;   OJO3!!!			
-	;ld		hl,tmp_buffer+0+(CARD_TEXT_WIDTH*3) ;next inc hl = same + 1
-	ld		hl,[pointer_to_buffer]
-	ld		d,0
-	ld		e,0+(CARD_TEXT_WIDTH*3) ;next inc hl = same + 1
-	add		hl,de	
-
-	pop		de					;e=LCARDART_F_TILE or RCARDART_F_TILE
-	
-	;card color and drawing
-	REPEAT	4
-	inc		hl			
-	ld		a,[iy]
+	;first 	left & right edge
+	inc		hl
+	pop		af
+	push	af
 	add		a,SQUARE_OFFSET_LEFT
 	ld		[hl],a
+	ld		de,9
+	add		hl,de
+	pop		af 
+	add		a,SQUARE_OFFSET_RIGHT
+	ld		[hl],a
+	
+
+	;left edge
+	;set up
+	ld		hl,[pointer_to_buffer]
+	ld		de,11					;first left is +11 from buffer start
+	add		hl,de
+	ld		a,[hl]
+
+	ld		b,13
+	ld		de,10
+print_card_mem_painting_left_edge_loop:
+	add		hl,de
+	ld		[hl],a
+	djnz	print_card_mem_painting_left_edge_loop
+	
+	
+	;right edge
+	ld		hl,[pointer_to_buffer]
+	ld		de,20					;first right edge is +20 from buffer start
+	add		hl,de
+	ld		a,[hl]
+	
+	ld		b,13
+	ld		de,10
+print_card_mem_painting_right_edge_loop:
+	add		hl,de
+	ld		[hl],a
+	djnz	print_card_mem_painting_right_edge_loop
+	
+
+	;card bottom edge
+	ld		hl,[pointer_to_buffer]
+	ld		a,[hl]					;first nw edge tile
+	push	af
+	add		a,SQUARE_OFFSET_CORNER_SW
+	ld		de,151					;11
+	add		hl,de
+	ld		[hl],a
+	
+	pop		af						;first nw edge tile
+	push	af
+	
+	add		a,SQUARE_OFFSET_DOWN
+	ld		b,8
+print_card_mem_painting_bottom_edge_loop:
+	inc		hl
+	ld		[hl],a					;8 times
+	djnz	print_card_mem_painting_bottom_edge_loop			;TODO:ldir?
+	pop		af
+						
+	add		a,SQUARE_OFFSET_CORNER_SE
+	inc		hl
+	ld		[hl],a
+	;card square edge must be already set
+	
+	
+	
+	
+	;title
+	;ix title text address, src
+	ld		hl,[pointer_to_buffer]
+	ld		de,12
+	add		hl,de				;dest set
+	
+	ld		a,2							;number of lines
+	ld		b,2							;bytes to skip after every line
+	call	print_string0_mem_with_skip	;title
+
+	;blank line above card art
+	ld		hl,[pointer_to_buffer]
+	ld		de,32
+	add		hl,de				
+	xor		a
+	ld		[hl],a
+	push	hl					;src set
+	pop		de
+	inc		de					;dest set
+	ld		bc,7				
+	ldir
+	
+	
+	
+	
+	
+	;ld		hl,tmp_buffer+0+(CARD_TEXT_WIDTH*3) ;next inc hl = same + 1
+	ld		hl,[pointer_to_buffer]
+	ld		de,41				;art starts here (left corner)-2
+	add		hl,de	
+
+	pop		de			;(**1)	;e=LCARDART_F_TILE or RCARDART_F_TILE
+	
+	;card color and drawing
+	xor		a
+	REPEAT	4
+	inc		hl	
+	ld		[hl],a		
 	REPEAT	6
 	inc		hl
 	ld		[hl],e
 	inc		e
 	ENDREPEAT
 	inc		hl
-	ld		a,[iy]
-	add		a,SQUARE_OFFSET_RIGHT	
-	ld		[hl],a
+	ld		[hl],a		
+	inc		hl
+	inc		hl
 	ENDREPEAT					;TODO:reduce code here
 								;bottom line
-	ld		a,[iy]
-	add		a,SQUARE_OFFSET_CORNER_SW
-	inc		hl
-	ld		[hl],a
-	inc		hl
-	ld		a,[iy]
-	add		a,SQUARE_OFFSET_DOWN
-	ld		[hl],a
-	push	hl
-	pop		de
-	inc		de
-	ld		b,0
-	ld		c,CARD_TEXT_WIDTH-3	;bc=CARD_TEXT_WIDTH-1
-	ldir
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;   OJO4!!!
-	;ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*8)-1
-	ld		hl,[pointer_to_buffer]
-	ld		d,0
-	ld		e,1+(CARD_TEXT_WIDTH*8)-1
-	add		hl,de		
 	
-	ld		a,[iy]
-	add		a,SQUARE_OFFSET_CORNER_SE
-	ld		[hl],a	
 
-
+	;blank line below card art
+	;a already 0
+	ld		hl,[pointer_to_buffer]
+	ld		de,82
+	add		hl,de				
+	ld		[hl],a
+	push	hl					;src set
+	pop		de
+	inc		de					;dest set
+	ld		bc,7				
+	ldir
+	
 	;card text
 	pop		iy					;card data start (*1)
 	ld		h,[iy+23]
@@ -1553,28 +1605,26 @@ print_card_mem_color_end:
 	push	hl
 	pop		ix					;ix src
 	
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;   OJO5!!!	
-	;ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*8)	;hl buffer position to print in
 	ld		hl,[pointer_to_buffer]
-	ld		d,0
-	ld		e,1+(CARD_TEXT_WIDTH*8)	;hl buffer position to print in
-	add		hl,de		
-	
+	ld		de,92
+	add		hl,de				;hl set
+
+								;ix already set
 	ld		a,5					;number of lines
-	call	print_string0_mem	;print txt in buffer
-		
+	ld		b,2					;bytes to skip at the end of every single line
+	call	print_string0_mem_with_skip	;print txt in buffer
+	
+	
 	;print cost
 	ld		a,[iy+3]		;a=card cost
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;   OJO6!!!	
-	;ld		hl,tmp_buffer+1+(CARD_TEXT_WIDTH*13)+6	
 	ld		hl,[pointer_to_buffer]
-	ld		d,0
-	ld		e,1+(CARD_TEXT_WIDTH*13)+6
+	ld		de,148
 	add		hl,de		
 		
 	call	calc_two_digits_counter_dest_hl				
-
+	
 	ret
+	
 
 
 
