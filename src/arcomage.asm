@@ -71,10 +71,10 @@ CPU_CARD_DETAIL_CH_BLK3    	equ CHRTBL + (RCARDART_F_TILE * 8) + (256*8)*2
 
 PLAYER_CARD_DETAIL_COL_BLK1 	equ CLRTBL + (LCARDART_F_TILE * 8)
 CPU_CARD_DETAIL_COL_BLK1    	equ CLRTBL + (RCARDART_F_TILE * 8)
-PLAYER_CARD_DETAIL_COL_BLK2 	equ CLRTBL + (LCARDART_F_TILE * 8) + (256*8)
-CPU_CARD_DETAIL_COL_BLK2    	equ CLRTBL + (RCARDART_F_TILE * 8) + (256*8)
-PLAYER_CARD_DETAIL_COL_BLK3 	equ CLRTBL + (LCARDART_F_TILE * 8) + (256*8)*2
-CPU_CARD_DETAIL_COL_BLK3    	equ CLRTBL + (RCARDART_F_TILE * 8) + (256*8)*2
+;PLAYER_CARD_DETAIL_COL_BLK2 	equ CLRTBL + (LCARDART_F_TILE * 8) + (256*8)
+;CPU_CARD_DETAIL_COL_BLK2    	equ CLRTBL + (RCARDART_F_TILE * 8) + (256*8)
+;PLAYER_CARD_DETAIL_COL_BLK3 	equ CLRTBL + (LCARDART_F_TILE * 8) + (256*8)*2
+;CPU_CARD_DETAIL_COL_BLK3    	equ CLRTBL + (RCARDART_F_TILE * 8) + (256*8)*2
 
 MINICARD_VRAM_0		equ	NAMTBL + (16*32) + 7
 MINICARD_VRAM_1		equ	MINICARD_VRAM_0 + 3
@@ -106,14 +106,14 @@ ASC_0			equ	48
 ASC_A			equ	65
 BIG_NUMBER_0	equ 114
 
-TOWER_FRONT_TILE	equ	33
-TOWER_BACK_TILE		equ	34
+TOWER_FRONT_TILE	equ	113
+TOWER_BACK_TILE		equ	114
 ;player
-P_WALL_FRONT_TILE	equ	39
-P_WALL_BACK_TILE	equ	40
+P_WALL_FRONT_TILE	equ	122
+P_WALL_BACK_TILE	equ	123
 ;cpu	
-C_WALL_FRONT_TILE	equ	41
-C_WALL_BACK_TILE	equ	42
+C_WALL_FRONT_TILE	equ	122
+C_WALL_BACK_TILE	equ	123
 
 CARD_TEXT_WIDTH		equ	8
 
@@ -890,7 +890,7 @@ battle_common_setup:
 		
 	call	display_two_digits_counters
 	call	display_one_digits_counters
-	call	display_towers_walls	
+	;call	display_towers_walls	
 	call	init_player_and_cpu_hand
 	call	load_battle_screen
 	ret
@@ -961,8 +961,25 @@ battle_main_loop_turn_check_end:
 
 	call	check_if_battle_ends
 
+;TODO: tower/wall/background must be changed ... just calculated when it's needed, rewriten all the time
+	ld		hl,battle_background1
+	ld		[pointer_battle_backgrnd],hl
+	ld		a,0
+	call	print_battle_background
+	ld		a,1
+	call	print_battle_background
 
+	call	print_towers_walls_on_background
+	
 	halt								;vdp int after painting screen (dump)
+
+	ld		a,0
+	call	display_battle_background
+	ld		a,1
+	call	display_battle_background
+	
+	;call	display_towers_walls
+
 
 
 	ld		hl,tmp_buffer
@@ -978,7 +995,7 @@ battle_main_loop_turn_check_end:
 	
 	call	display_two_digits_counters
 	call	display_one_digits_counters
-	call	display_towers_walls
+	
 
 
 	call	display_cursor
@@ -2806,7 +2823,7 @@ init_vars_for_battle:
 	ld		a,25
 	ld		[player_tower_height],a
 
-	ld		a,10
+	ld		a,15
 	ld		[player_wall_height],a
 
 	ld		a,25

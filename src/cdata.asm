@@ -16,25 +16,25 @@ title_screen_colors:
 
 
 minicard_brown:
-	db	10,17,11, 14,16,15, 14,16,15,12,18,13
+	db	10,17,11, 14,16,15, 14,29,15,12,18,13
 
 minicard_green:
-	db	19,26,20, 23,25,24, 23,25,24, 21,27,22
+	db	19,26,20, 23,25,24, 23,30,24, 21,27,22
 
 minicard_blue:
-	db	1,8,2, 5,7,6, 5,7,6, 3,9,4
+	db	1,8,2, 5,7,6, 5,28,6, 3,9,4
 	
 
 MGO	equ	MINICARD_GRAYOUT_OFFSET
 
 minicard_brown_greyedout:
-	db	10+MGO,17+MGO,11+MGO, 14+MGO,16+MGO,15+MGO, 14+MGO,16+MGO,15+MGO,12+MGO,18+MGO,13+MGO
+	db	10+MGO,17+MGO,11+MGO, 14+MGO,16+MGO,15+MGO, 14+MGO,195,15+MGO,12+MGO,18+MGO,13+MGO
 
 minicard_green_greyedout:
-	db	19+MGO,26+MGO,20+MGO, 23+MGO,25+MGO,24+MGO, 23+MGO,25+MGO,24+MGO, 21+MGO,27+MGO,22+MGO
+	db	19+MGO,26+MGO,20+MGO, 23+MGO,25+MGO,24+MGO, 23+MGO,196,24+MGO, 21+MGO,27+MGO,22+MGO
 
 minicard_blue_greyedout:
-	db	1+MGO,8+MGO,2+MGO, 5+MGO,7+MGO,6+MGO, 5+MGO,7+MGO,6+MGO, 3+MGO,9+MGO,4+MGO
+	db	1+MGO,8+MGO,2+MGO, 5+MGO,7+MGO,6+MGO, 5+MGO,194,6+MGO, 3+MGO,9+MGO,4+MGO
 
 shop_filter_all:
 	db	1,8,2,20,11,  5,7,6,24,15,  5,7,6,24,15,  3,9,4,22,13
@@ -260,5 +260,15 @@ sprt_drop:
 	db $AC,$CA,$00,$00,$00,$00,$00,$00
 	db $00,$00,$00,$00,$00,$00,$EE,$AA
 	db $AE,$E8,$00,$00,$00,$00,$00,$00
+		
+		
+battle_background1:
+	db	108,112,110,111,107
+	;left lower line
+	db	156,157,156,158,158,157
+	;right lower line
+	db	158,157,156,158,158,157
+
+
 		
 

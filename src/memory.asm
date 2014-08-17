@@ -54,7 +54,12 @@ mmenu_option:			equ	shop_action				+ 5	;1	;0-first,..
 quest_current_enemy:	equ	mmenu_option			+ 1	;1	;0-first evil mage, 1-second ....
 quest_battle:			equ	quest_current_enemy		+ 1	;1	;0-training , 1-quest battle
 
-pointer_to_buffer:		equ	quest_battle			+ 1	;2	;will be tmpbuffer or shop_card_deck_buffer
+pointer_battle_backgrnd:equ	quest_battle			+ 1; 2
+
+left_backgrnd_buffer:	equ pointer_battle_backgrnd	+ 2	;66 (11*6)
+right_backgrnd_buffer: 	equ left_backgrnd_buffer 	+ 66; 66
+
+pointer_to_buffer:		equ	right_backgrnd_buffer 	+ 66;2	;will be tmpbuffer or shop_card_deck_buffer
 
 card_detail_buffer:		equ	pointer_to_buffer		+ 2
 tmp_buffer:				equ	pointer_to_buffer		+ 2	;300	;max 288 (shop cards)

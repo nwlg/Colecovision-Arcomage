@@ -1167,34 +1167,34 @@ load_car_art_vram:
 	cp		LCARDART_F_TILE
 	jr		z,display_card_updatevrampatternscolors_LCARDART_F_TILE
 ;colors
-	ld		hl,CPU_CARD_DETAIL_COL_BLK3	
-	push	hl
-	ld		hl,CPU_CARD_DETAIL_COL_BLK2
-	push	hl
+	;ld		hl,CPU_CARD_DETAIL_COL_BLK3	
+	;push	hl
+	;ld		hl,CPU_CARD_DETAIL_COL_BLK2
+	;push	hl
 	ld		hl,CPU_CARD_DETAIL_COL_BLK1	
 	push	hl
 ;patterns 
-	ld		hl,CPU_CARD_DETAIL_CH_BLK3	
-	push	hl
-	ld		hl,CPU_CARD_DETAIL_CH_BLK2
-	push	hl
+	;ld		hl,CPU_CARD_DETAIL_CH_BLK3	
+	;push	hl
+	;ld		hl,CPU_CARD_DETAIL_CH_BLK2
+	;push	hl
 	ld		hl,CPU_CARD_DETAIL_CH_BLK1	
 	push	hl
 	jr		display_card_updatevrampatternscolors_end
 
 display_card_updatevrampatternscolors_LCARDART_F_TILE:	
 ;colors
-	ld		hl,PLAYER_CARD_DETAIL_COL_BLK3	
-	push	hl
-	ld		hl,PLAYER_CARD_DETAIL_COL_BLK2
-	push	hl
+	;ld		hl,PLAYER_CARD_DETAIL_COL_BLK3	
+	;push	hl
+	;ld		hl,PLAYER_CARD_DETAIL_COL_BLK2
+	;push	hl
 	ld		hl,PLAYER_CARD_DETAIL_COL_BLK1	
 	push	hl
 ;patterns
-	ld		hl,PLAYER_CARD_DETAIL_CH_BLK3	
-	push	hl
-	ld		hl,PLAYER_CARD_DETAIL_CH_BLK2
-	push	hl
+	;ld		hl,PLAYER_CARD_DETAIL_CH_BLK3	
+	;push	hl
+	;ld		hl,PLAYER_CARD_DETAIL_CH_BLK2
+	;push	hl
 	ld		hl,PLAYER_CARD_DETAIL_CH_BLK1	
 	push	hl
 display_card_updatevrampatternscolors_end:	
@@ -1221,16 +1221,16 @@ display_card_updatevrampatternscolors_end:
 	pop		de				;vram dest ch bank1
 	ld		hl,graphics_buffer
 	ld		bc,24*8
-	push	hl				;saving src addr for later
+	;push	hl				;saving src addr for later
 	call	0x005c
 
-	REPEAT	2
-	pop		hl				;same src
-	pop		de				;vram dest ch bank2/3
-	ld		bc,24*8
-	push	hl				;saving src addr for later
-	call	0x005c
-	ENDREPEAT
+	;REPEAT	2
+	;pop		hl				;same src
+	;pop		de				;vram dest ch bank2
+	;ld		bc,24*8
+	;push	hl				;saving src addr for later
+	;call	0x005c
+	;ENDREPEAT
 ;color table	
 
 	;unpack
@@ -1252,24 +1252,24 @@ display_card_updatevrampatternscolors_end:
 	call	recbios
 	ei
 
-	pop		de				;TODO: remove this ... is old crap
+	;pop		de				;TODO: remove this ... is old crap
 	
 	ld		hl,graphics_buffer
 	pop		de				;vram color dest ch bank1
 	ld		bc,24*8
-	push	hl				;saving src addr for later
+	;push	hl				;saving src addr for later
 	call	0x005c
 
-	pop		hl
-	pop		de				;vram color dest ch bank2
-	ld		bc,24*8
-	push	hl				;saving src addr for later
-	call	0x005c
+	;pop		hl
+	;pop		de				;vram color dest ch bank2
+	;ld		bc,24*8
+;	push	hl				;saving src addr for later
+	;call	0x005c
 
-	pop		hl
-	pop		de				;vram color dest ch bank3
-	ld		bc,24*8
-	call	0x005c
+;	pop		hl
+;	pop		de				;vram color dest ch bank3
+;	ld		bc,24*8
+;	call	0x005c
 
 	ret
 
@@ -1689,8 +1689,145 @@ print_string0_mem_end:
 
 
 
+;a==0 left, a==1 right
+;pointer_battle_backgrnd must be already set!
 
-display_towers_walls:
+print_battle_background:
+
+	push	af
+	;buffer cleaning
+	and		a
+	jr		z,print_battle_background_clean_left_buffer
+	ld		hl,right_backgrnd_buffer
+	jr		print_battle_background_clean_end
+print_battle_background_clean_left_buffer:
+	ld		hl,left_backgrnd_buffer
+print_battle_background_clean_end:	
+
+	xor		a
+	ld		[hl],a
+	ld		d,h
+	ld		e,l
+	inc		de
+	ld		bc,65
+	ldir
+	pop	af
+
+
+
+	ld		hl,[pointer_battle_backgrnd]
+	push	hl
+	
+	push	af
+	and		a
+	jr		z,print_battle_background_left
+	;right
+	ld		de,right_backgrnd_buffer+36-6
+	ld		hl,battle_background1+5
+	
+	jr		print_battle_background_lower_line
+	
+print_battle_background_left:
+	ld		de,left_backgrnd_buffer+36-6
+	ld		hl,battle_background1+5+6
+	
+
+print_battle_background_lower_line:	
+	ld		bc,6
+	ldir
+	
+	pop		af
+	and		a
+	jr		z,print_battle_background_left_2
+	;right
+	ld		hl,right_backgrnd_buffer
+	jr		print_battle_background_main
+	
+print_battle_background_left_2:
+	ld		hl,left_backgrnd_buffer
+
+print_battle_background_main:
+	
+	pop		de						;pointer to src
+	ld		b,5
+
+print_battle_background_main_loop:
+	push	bc
+	
+	ex		de,hl
+	
+	ld		a,[hl]					;getting from src
+	
+	ex		de,hl					;hl now dest, de src
+		
+	push	de						;saving src
+	
+	ld		[hl],a
+	ld		d,h
+	ld		e,l
+	inc		de
+	ld		bc,5
+	ldir
+
+	inc		hl						;set dst pointer for next loop
+
+	pop		de
+	inc		de						;src=src +1
+	
+	pop		bc
+	djnz	print_battle_background_main_loop
+
+
+	ret
+
+
+;a==0 left, a==1 right
+;right_backgrnd_buffer or left_backgrnd_buffer must be ready
+display_battle_background:
+	
+	and		a
+	jr		z,display_battle_background_left
+	ld		hl,right_backgrnd_buffer
+	ld		de,NAMTBL+58								;right
+	jr		display_battle_background_main
+
+display_battle_background_left:
+	ld		hl,left_backgrnd_buffer
+	ld		de,NAMTBL+32								;left
+
+display_battle_background_main:
+	ld		b,11
+display_battle_background_loop:	
+	;hl set
+	;de set
+	push	bc
+	ld		bc,6
+	push	hl
+	push	de
+	call	0x005c
+	pop		de
+	pop		hl
+	ld		bc,6
+
+	add		hl,bc						;next vram line
+	ex		de,hl
+	ld		bc,32
+	add		hl,bc
+	ex		de,hl
+	
+	pop		bc
+	djnz	display_battle_background_loop
+
+	ret
+
+
+
+
+
+
+
+print_towers_walls_on_background:
+
 	ld		a,[player_tower_height]
 	call	calc_tower_wall
 	call	set_player_tower	
@@ -1714,7 +1851,7 @@ display_towers_walls:
 	ret
 
 
-
+/*
 ;a = how much high
 ;de = lowest position in pattern table
 ;tmp_buffer = 2 bytes with the drawing per floor
@@ -1764,6 +1901,56 @@ print_tower_or_wall_buffer_to_delete:
 print_tower_or_wall_end:
 	ret
 
+*/
+
+
+
+
+
+;a = how much high
+;de = lowest position in pattern table
+;tmp_buffer = 2 bytes with the drawing per floor
+print_tower_or_wall:
+	ld		hl,tmp_buffer3+2
+	ld		[hl],a
+
+	ld		a,0
+print_tower_or_wall_loop:	
+	push	af
+	ld		hl,tmp_buffer3+2
+	cp		[hl]
+	jr		z,print_tower_or_wall_end
+print_tower_or_wall_buffer_to_delete_end:	
+	push	de
+	ld		hl,tmp_buffer3
+	ld		bc,2
+	ldir						;de dest to calulated buffer position, hl source (tmp_buffer3 first and second byte), bc count 2
+
+	ld		hl,6				;dest buffer 11*6 ... 6 bytes backwards shall begin previous line
+	push	hl
+	pop		de
+
+	pop		hl			;hl=pattern table pos, de=6
+
+	scf
+	ccf					;carry flag = 0
+	sbc		hl,de
+	push	hl
+	pop		de			;de=de-6
+
+	pop		af			;get counter
+	inc		a	
+	cp		10		
+	jr		nz,print_tower_or_wall_loop
+
+print_tower_or_wall_end:
+	pop		af
+	ret
+
+
+
+
+
 
 
 ;a=height
@@ -1780,11 +1967,11 @@ calc_tower_wall:
 
 set_player_tower:
 	ld		hl,tmp_buffer3
-	ld		[hl],TOWER_BACK_TILE
+	ld		[hl],TOWER_FRONT_TILE
 	inc		hl
-	ld		[hl],TOWER_FRONT_TILE	;tmp buffer has the right two patterns
+	ld		[hl],TOWER_BACK_TILE	;tmp buffer has the right two patterns
 
-	ld		de,PLAYER_TOWER-32			;hl holds the position in the pattern table
+	ld		de,left_backgrnd_buffer+(10*6) 	;dest pointer to buffer (tower/wall base)
 
 	ret
 
@@ -1795,18 +1982,18 @@ set_cpu_tower:
 	inc		hl
 	ld		[hl],TOWER_BACK_TILE	;tmp buffer has the right two patterns
 
-	ld		de,CPU_TOWER-32			;hl holds the position in the pattern table
+	ld		de,right_backgrnd_buffer+64 	;dest pointer to buffer (tower/wall base)
 
 	ret
 
 
 set_player_wall:
 	ld		hl,tmp_buffer3
-	ld		[hl],P_WALL_BACK_TILE
+	ld		[hl],P_WALL_FRONT_TILE
 	inc		hl
-	ld		[hl],P_WALL_FRONT_TILE	;tmp buffer has the right two patterns
+	ld		[hl],P_WALL_BACK_TILE	;tmp buffer has the right two patterns
 
-	ld		de,PLAYER_WALL-32			;hl holds the position in the pattern table
+	ld		de,left_backgrnd_buffer+(10*6)+3 	;dest pointer to buffer (tower/wall base)
 
 	ret
 
@@ -1816,8 +2003,8 @@ set_cpu_wall:
 	ld		[hl],C_WALL_FRONT_TILE
 	inc		hl
 	ld		[hl],C_WALL_BACK_TILE	;tmp buffer has the right two patterns
-
-	ld		de,CPU_WALL-32			;hl holds the position in the pattern table
+	
+	ld		de,right_backgrnd_buffer+64-3 	;dest pointer to buffer (tower/wall base)
 
 	ret
 
@@ -2332,17 +2519,17 @@ load_battle_patterns:
 
 	ld 		hl,graphics_buffer
 	ld 		de,CHRTBL
-	ld 		bc,1640 
+	ld 		bc,2048 
 	call 	0x005c		;copy to video memory
 
 	ld 		hl,graphics_buffer+256*8
 	ld 		de,CHRTBL+256*8
-	ld 		bc,1640
+	ld 		bc,2048
 	call 	0x005c		;copy to video memory
 
 	ld 		hl,graphics_buffer+2*256*8
 	ld 		de,CHRTBL+2*256*8
-	ld 		bc,1640
+	ld 		bc,2048;1640
 	call 	0x005c		;copy to video memory
 
 
@@ -2353,17 +2540,17 @@ load_battle_patterns:
 
 	ld 		hl,graphics_buffer
 	ld 		de,CLRTBL
-	ld 		bc,1640 
+	ld 		bc,2048 
 	call 	0x005c		;copy to video memory
 
 	ld 		hl,graphics_buffer+256*8
 	ld 		de,CLRTBL+256*8
-	ld 		bc,1640
+	ld 		bc,2048
 	call 	0x005c		;copy to video memory
 
 	ld 		hl,graphics_buffer+2*256*8
 	ld 		de,CLRTBL+2*256*8
-	ld 		bc,1640
+	ld 		bc,2048
 	call 	0x005c		;copy to video memory
 
 
