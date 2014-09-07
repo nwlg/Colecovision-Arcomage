@@ -1,0 +1,470 @@
+scroll_text:
+
+	call	scroll_text_load_ASCII
+
+	call	init_font_buffer
+	call	init_text_buffer
+	call	scrolltext_load_font
+	call	scrolltext_init_colors
+
+	
+
+	xor		a
+	ld		[txtscrolllin],a
+	ld		[dump_step],a
+
+	ld		hl,TEXT
+	ld		de,graphics_buffer
+	call	unpack
+
+	ld		hl,graphics_buffer
+	ld		[txt_ptr],hl
+	ld		a,1
+	ld		[odd],a
+
+	
+
+	ld		b,8
+
+scrolltext_main_loop:
+
+	ld		hl,dump_step
+	inc		[hl]
+	ld		a,[dump_step]
+	and		00000011b
+	jr		nz,no_update
+
+	push	bc
+	
+	call	scroll_font_1_line
+
+	halt
+
+	call	scrolltext_load_font
+	call	scrolltext_dump_lines
+		
+	pop		bc
+	djnz	scrolltext_main_loop
+	//di
+	call	scrolltext_scroll_lines
+	//ei
+	
+	ld		hl,txtscrolllin
+	ld		a,112
+	cp		[hl]
+	jr		z,scroll_text_no_more_scroll
+	inc		[hl]
+
+	ld		b,8
+	
+no_update:	
+	halt
+	
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	jr		z,scroll_text_another_loop
+scroll_text_wait_until_space_is_released:
+	halt	
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	ret		z
+	jr		scroll_text_wait_until_space_is_released
+
+
+scroll_text_another_loop:
+
+	jr		scrolltext_main_loop
+
+;end scroll_text
+
+
+scroll_text_no_more_scroll:
+
+	halt
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	jr		z,scroll_text_no_more_scroll
+scroll_text_wait_until_space_is_released_2:
+	halt	
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	ret		z
+	jr		scroll_text_wait_until_space_is_released_2
+
+
+
+init_text_buffer:
+	xor		a
+	ld		hl,text_buffer
+	ld		[hl],a
+	push	hl
+	pop		de
+	inc		de
+	ld		bc,(32*24)-1
+	ldir	
+
+	ret
+
+init_font_buffer:
+
+	ld		hl,text_buffer ;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	ld		de,font_buffer
+	ld		bc,56*8
+	ldir	
+	
+	ret
+	
+scrolltext_init_colors:
+
+	ld		a,0xF1
+	ld		bc,3*256*8
+	ld		hl,CLRTBL
+	call	0x56
+
+	ret
+	
+
+scrolltext_load_font:
+
+	/*
+	;This is really slow
+	ld		hl,font_buffer
+	ld		de,CHRTBL+(128*8)						;font starts at 128=A 129=blank 130=B ...
+	ld		bc,52*8									;416 bytes
+	call	0x005c
+	ld		a,2
+	
+	ld		hl,font_buffer
+	ld		de,CHRTBL+(128*8) + 256*8						;font starts at 128=A 129=blank 130=B ...
+	ld		bc,52*8	
+	call	0x005c
+
+	ld		hl,font_buffer
+	ld		de,CHRTBL+(128*8)+ (256*8)*2						;font starts at 128=A 129=blank 130=B ...
+	ld		bc,52*8	
+	call	0x005c
+
+*/
+	;fast version!
+	
+	xor	a
+	ld		hl,CHRTBL+(128*8)
+
+	rlc	h
+	rla
+	rlc	h
+	rla
+	srl	h
+	srl	h
+	di
+	out	(#99),a
+	ld	a,14+128
+	out	(#99),a
+	ld	a,l
+	nop
+	out	(#99),a
+	ld	a,h
+	or	64
+	ei
+	out	(#99),a
+
+	
+	ld		hl,font_buffer
+	ld		c,0x98
+	ld		b,0
+	otir	
+
+	ld		hl,font_buffer+0xFF+1
+	ld		c,0x98
+	ld		b,0xC0
+	otir	
+	
+	
+	
+	xor	a
+	ld		hl,CHRTBL+(128*8)+ 256*8
+
+	rlc	h
+	rla
+	rlc	h
+	rla
+	srl	h
+	srl	h
+	di
+	out	(#99),a
+	ld	a,14+128
+	out	(#99),a
+	ld	a,l
+	nop
+	out	(#99),a
+	ld	a,h
+	or	64
+	ei
+	out	(#99),a	
+	
+
+	ld		hl,font_buffer
+	ld		c,0x98
+	ld		b,0
+	otir	
+
+	ld		hl,font_buffer+0xFF+1
+	ld		c,0x98
+	ld		b,0xC0
+	otir	
+
+
+
+
+
+	xor	a
+	ld		hl,CHRTBL+(128*8) + (256*8)*2
+
+	rlc	h
+	rla
+	rlc	h
+	rla
+	srl	h
+	srl	h
+	di
+	out	(#99),a
+	ld	a,14+128
+	out	(#99),a
+	ld	a,l
+	nop
+	out	(#99),a
+	ld	a,h
+	or	64
+	ei
+	out	(#99),a	
+	ld		hl,font_buffer
+	ld		c,0x98
+	ld		b,0
+	otir	
+
+	ld		hl,font_buffer+0xFF+1
+	ld		c,0x98
+	ld		b,0xC0
+	otir	
+
+
+
+	ret
+	
+	
+	
+	
+scrolltext_dump_lines:
+/*
+	;slow as a turtle
+	ld		hl,text_buffer
+	ld		de,NAMTBL
+	ld		bc,32*22			;700 ish bytes
+	
+	call	0x005c
+*/
+
+	;fast version!
+	xor	a
+	ld		hl,NAMTBL
+
+	rlc	h
+	rla
+	rlc	h
+	rla
+	srl	h
+	srl	h
+	di
+	out	(#99),a
+	ld	a,14+128
+	out	(#99),a
+	ld	a,l
+	nop
+	out	(#99),a
+	ld	a,h
+	or	64
+	ei
+	out	(#99),a	
+	ld		hl,text_buffer
+	ld		c,0x98
+	ld		b,0
+	otir	
+
+	ld		hl,text_buffer+0xFF+1
+	ld		c,0x98
+	ld		b,0
+	otir	
+
+	ld		hl,text_buffer+(0xFF +1 ) * 2
+	ld		c,0x98
+	ld		b,0xc0
+	otir	
+
+
+
+	ret
+
+
+
+scrolltext_scroll_lines:
+	ld		b,11
+	ld		a,[odd]
+	and		a				;a==0 (is even?)
+	jr		nz,scroll_lines_odd
+	;even
+	;2->0, 4->2 ,...
+	ld		a,1
+	ld		[odd],a
+	
+	ld		de,text_buffer
+	ld		hl,text_buffer+(32*2)
+	
+	jr		scroll_lines_loop
+	
+scroll_lines_odd:
+	push	bc
+	call	feed_next_two_lines
+	pop		bc
+
+	xor		a
+	ld		[odd],a
+
+	ld		de,text_buffer+32
+	ld		hl,text_buffer+(32*3)
+
+	
+scroll_lines_loop:	
+	push	bc	
+	ld		bc,32
+	ldir
+	ld		bc,32
+	add		hl,bc
+	ex		de,hl
+	add		hl,bc
+	ex		de,hl
+	pop		bc
+	djnz	scroll_lines_loop
+	ret
+
+
+
+feed_next_two_lines:
+	ld		hl,[txt_ptr]
+	ld		de,text_buffer+768-(32*2)
+	ld		bc,32*2
+	ldir
+	
+	;ld		hl,[txt_ptr]
+	;ld		bc,32*2
+	;add		hl,bc
+	ld		[txt_ptr],hl							;save pointer for later use
+
+	ret
+
+
+
+
+scroll_font_1_line:
+	ld		hl,font_buffer+1
+	ld		de,font_buffer
+	ld		b,28
+scroll_font_1_line_loop:	
+	push	bc
+	ld		bc,15
+	ld		a,[de]
+	ldir	
+	ld		[de],a
+	inc		hl
+	inc		de
+	pop		bc
+	djnz	scroll_font_1_line_loop
+	
+	ret
+
+
+
+scroll_text_load_ASCII:
+	;first load game graphics to retrieve font
+	ld		hl,battle_patterns
+	ld		de,graphics_buffer
+	call	unpack
+
+	;graphics buffer holds unpacked game tiles. From graphics_buffer + (43*8)  to 22+26 (48) * 8
+		
+	;leave the copy (with blank lines) at text_buffer (set warning ... it's being used)
+
+	ld		a,26
+	ld		hl,txtscrolllin					;holds counter (up to 48)
+	ld		[hl],a
+	
+	ld		hl,graphics_buffer+(65*8)
+	push	hl
+	ld		hl,text_buffer
+	push	hl
+
+scroll_text_load_ASCII_loop:	
+	
+	pop		hl								;txtbuffer (dest) next position
+	ld		d,h
+	ld		e,l
+	inc		de								
+
+	xor		a
+	ld		[hl],a							;[hl=next dest pos]==0 , hl src, de(=hl+1) dest
+	ld		bc,7
+	ldir									;while line
+
+	pop		hl								;hl current font character
+	;de already set
+	ld		bc,8
+	ldir									;copy font caracter
+
+	push	hl								;save next font caracter
+	push	de								;save next dest post (text_fuffer)
+
+
+	ld		hl,txtscrolllin
+	dec		[hl]
+	jr		nz,scroll_text_load_ASCII_loop
+
+	pop		hl
+	pop		de								;TODO: fix stack using sp reg
+	
+	;push	hl								;next dest pos
+	
+	xor		a
+	ld		hl,text_buffer+(26*8*2)
+	ld		[hl],a
+	ld		de,text_buffer+(26*8*2)+1
+	ld		bc,7
+	ldir
+	
+	ld		hl,graphics_buffer+(44*8)		;ascii comma
+	ld		de,text_buffer+(26*8*2)+8
+	ld		bc,8
+	ldir
+	
+	xor		a
+	ld		hl,text_buffer+(26*8*2)+16
+	ld		[hl],a
+	ld		de,text_buffer+(26*8*2)+17
+	ld		bc,7
+	ldir
+	
+	ld		hl,graphics_buffer+(46*8)		;ascii dot
+	ld		de,text_buffer+(26*8*2)+16+8
+	ld		bc,8
+	ldir
+	
+	
+
+	ret
+
+
+
+TEXT:
+	incbin	"binary_data/story_txt.bin.pletter"
