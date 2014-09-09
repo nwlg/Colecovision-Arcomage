@@ -83,10 +83,10 @@ MINICARD_VRAM_3		equ	MINICARD_VRAM_2 + 3
 MINICARD_VRAM_4		equ	MINICARD_VRAM_3 + 3
 MINICARD_VRAM_5		equ	MINICARD_VRAM_4 + 3
 
-MINICARD_GRAYOUT_OFFSET	equ	153
+MINICARD_GRAYOUT_OFFSET	equ	30;153
 
 
-CURSOR_Y	equ 132;164
+CURSOR_Y	equ 132		;164
 CURSOR_X_F	equ 60		;First
 
 
@@ -104,16 +104,16 @@ QUARRY_VALUE_OFFSET		equ	7
 ;-----------------------------------------------
 ASC_0			equ	48
 ASC_A			equ	65
-BIG_NUMBER_0	equ 114
+BIG_NUMBER_0	equ 91
 
-TOWER_FRONT_TILE	equ	113
-TOWER_BACK_TILE		equ	114
+TOWER_FRONT_TILE	equ	21
+TOWER_BACK_TILE		equ	22
 ;player
-P_WALL_FRONT_TILE	equ	122
-P_WALL_BACK_TILE	equ	123
+P_WALL_FRONT_TILE	equ	25
+P_WALL_BACK_TILE	equ	26
 ;cpu	
-C_WALL_FRONT_TILE	equ	122
-C_WALL_BACK_TILE	equ	123
+C_WALL_FRONT_TILE	equ	25
+C_WALL_BACK_TILE	equ	26
 
 CARD_TEXT_WIDTH		equ	8
 
@@ -971,15 +971,28 @@ battle_main_loop_turn_check_end:
 
 	call	print_towers_walls_on_background
 	
+	
+	
 	halt								;vdp int after painting screen (dump)
 
-	ld		a,0
-	call	display_battle_background
-	ld		a,1
-	call	display_battle_background
-	
-	;call	display_towers_walls
 
+	;render battle background + towers + walls
+	ld		a,[dump_flags]
+	cp		0x04
+	jr		nz,battle_main_after_render_battle_background	;don't render battle background
+
+	ld		a,0
+	call	display_battle_background_tower_and_wall
+	ld		a,1
+	call	display_battle_background_tower_and_wall
+	
+battle_main_after_render_battle_background:
+
+
+	;render left card
+	ld		a,[dump_flags]
+	cp		0x01
+	jr		nz,battle_main_after_render_left_card	;don't render left card
 
 
 	ld		hl,tmp_buffer
@@ -987,11 +1000,21 @@ battle_main_loop_turn_check_end:
 	ld		a,LCARDART_F_TILE
 	call	display_card
 
+battle_main_after_render_left_card:
 
+
+
+	;render right card
+	ld		a,[dump_flags]
+	cp		0x02
+	jr		nz,battle_main_after_render_right_card	;don't render right card
+		
 	ld		hl,shop_card_deck_buffer
 	ld		[pointer_to_buffer],hl
 	ld		a,RCARDART_F_TILE
 	call	display_card
+	
+battle_main_after_render_right_card:	
 	
 	call	display_two_digits_counters
 	call	display_one_digits_counters
@@ -1004,100 +1027,7 @@ battle_main_loop_turn_check_end:
 													;following Jon Cortazar advice 
 
 	IF DEBUG_MODE==1
-	;player selected card number
-	ld		a,[cursor_data+1]
-	ld		d,0
-	ld		e,a
-	ld		hl,player_hand
-	add		hl,de
-	ld		a,[hl]									;selected card
-
-	ld		de,NAMTBL+(12*32)
-	call	display_debug_counter
-
-
-;de	screen dest position
-;a card number
-;destroys hl,de,af,bc contents,debug_buffer1
-;			
-	
-	ld		a,[play_again]
-	ld		de,NAMTBL+(13*32)
-	call	display_debug_counter
-	
-
-	ld		a,[forced_to_drop]
-	ld		de,NAMTBL+(14*32)
-	call	display_debug_counter
-	
-	
-	;enemy deck
-	ld		hl,cpu_hand
-	ld		a,[hl]
-	
-	push	hl
-	ld		de,NAMTBL+(12*32)+28
-	call	display_debug_counter
-	pop		hl
-	inc		hl
-	ld		a,[hl]
-
-	push	hl
-	ld		de,NAMTBL+(13*32)+28
-	call	display_debug_counter
-	pop		hl
-	inc		hl
-	ld		a,[hl]	
-
-	push	hl
-	ld		de,NAMTBL+(14*32)+28
-	call	display_debug_counter
-	pop		hl
-	inc		hl
-	ld		a,[hl]	
-
-	push	hl
-	ld		de,NAMTBL+(15*32)+28
-	call	display_debug_counter
-	pop		hl
-	inc		hl
-	ld		a,[hl]	
-
-	push	hl
-	ld		de,NAMTBL+(16*32)+28
-	call	display_debug_counter
-	pop		hl
-	inc		hl
-	ld		a,[hl]	
-
-	push	hl
-	ld		de,NAMTBL+(17*32)+28
-	call	display_debug_counter
-	pop		hl
-	
-	jr		debug_counter_end
-		
-;de	screen dest position
-;a card number
-;destroys hl,de,af,bc contents,debug_buffer1
-;		
-display_debug_counter:
-	push	de
-	ld		h,0
-	ld		l,a
-	ld		de,debug_buffer1
-
-	call	Num2Dec
-	
-	ld		hl,debug_buffer1
-	pop		de
-	ld		bc,3
-	call	0x005c
-
-	ret
-		
-debug_counter_end:	
-	
+	call	debug_display_counters
 	ENDIF	
 
 /*
@@ -2139,7 +2069,10 @@ apply_card_effects:
 	pop		af
 	;TODO: sfx bad card selection!
 	xor		a				;ret a=0 , it couldn't be applied
+	
+	;it's not needed to redraw towers/wall status	
 	ret
+	
 	
 apply_card_effects_enough_resources:
 	pop		af
@@ -2424,6 +2357,13 @@ add_integer_value_just_wall_done_2:
 	call	add_integer_value	
 	pop		hl	
 
+
+	;update tower/wall status on screen setting redrawing flag
+	ld		a,[dump_flags]
+	or		0x04
+	ld		[dump_flags],a
+
+
 	ld		a,1						;ret a=1 , card applied
 						
 	ret
@@ -2610,8 +2550,10 @@ play_player_selected_card:
 	;call	display_two_digits_counters
 	;call	display_one_digits_counters
 	;call	display_towers_walls
-	
+
 	pop		af
+	
+
 	
 	ret
 
@@ -2959,6 +2901,7 @@ init_vars:
 	xor		a
 	ld		[turn],a
 	ld		[play_again],a
+	ld		[dump_flags],a
 
 	call	init_rand
 	

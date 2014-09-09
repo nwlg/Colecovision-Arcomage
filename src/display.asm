@@ -1783,21 +1783,21 @@ print_battle_background_main_loop:
 
 ;a==0 left, a==1 right
 ;right_backgrnd_buffer or left_backgrnd_buffer must be ready
-display_battle_background:
+display_battle_background_tower_and_wall:
 	
 	and		a
-	jr		z,display_battle_background_left
+	jr		z,display_battle_background_tower_and_wall_left
 	ld		hl,right_backgrnd_buffer
 	ld		de,NAMTBL+58								;right
-	jr		display_battle_background_main
+	jr		display_battle_background_tower_and_wall_main
 
-display_battle_background_left:
+display_battle_background_tower_and_wall_left:
 	ld		hl,left_backgrnd_buffer
 	ld		de,NAMTBL+32								;left
 
-display_battle_background_main:
+display_battle_background_tower_and_wall_main:
 	ld		b,11
-display_battle_background_loop:	
+display_battle_background_tower_and_wall_loop:	
 	;hl set
 	;de set
 	push	bc
@@ -1809,14 +1809,14 @@ display_battle_background_loop:
 	pop		hl
 	ld		bc,6
 
-	add		hl,bc						;next vram line
+	add		hl,bc										;next vram line
 	ex		de,hl
 	ld		bc,32
 	add		hl,bc
 	ex		de,hl
 	
 	pop		bc
-	djnz	display_battle_background_loop
+	djnz	display_battle_background_tower_and_wall_loop
 
 	ret
 

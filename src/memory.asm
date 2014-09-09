@@ -95,7 +95,15 @@ txtscrolllin:			equ	text_buffer				+ 32*24	;1
 ;scroll text end
 
 ;slot vars
-slotvar: 				equ txtscrolllin			+ 1 ; My Rom slot
+slotvar: 				equ txtscrolllin			+ 1 ;1 My Rom slot
+
+;redrawing flags
+dump_flags				equ	slotvar					+ 1
+;0x1->left card
+;0x2->right card
+;0x4->towers and walls
+;0x8->
+
 
 IF DEBUG_MODE==1
 debug_buffer1			equ	slotvar					+ 1	;3

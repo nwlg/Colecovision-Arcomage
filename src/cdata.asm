@@ -16,25 +16,26 @@ title_screen_colors:
 
 
 minicard_brown:
-	db	10,17,11, 14,16,15, 14,29,15,12,18,13
-
-minicard_green:
-	db	19,26,20, 23,25,24, 23,30,24, 21,27,22
+	db	180,181,182, 183,184,185, 183,186,185, 187,188,189
 
 minicard_blue:
-	db	1,8,2, 5,7,6, 5,28,6, 3,9,4
+	db	190,191,192, 193,194,195,  193,196,195, 197,198,199
+
+minicard_green:
+	db	200,201,202, 203,204,205, 203,206,205, 207,208,209
 	
 
 MGO	equ	MINICARD_GRAYOUT_OFFSET
 
 minicard_brown_greyedout:
-	db	10+MGO,17+MGO,11+MGO, 14+MGO,16+MGO,15+MGO, 14+MGO,195,15+MGO,12+MGO,18+MGO,13+MGO
-
-minicard_green_greyedout:
-	db	19+MGO,26+MGO,20+MGO, 23+MGO,25+MGO,24+MGO, 23+MGO,196,24+MGO, 21+MGO,27+MGO,22+MGO
+	db	180+MGO,181+MGO,182+MGO, 183+MGO,184+MGO,185+MGO, 183+MGO,186+MGO,185+MGO, 187+MGO,188+MGO,189+MGO
 
 minicard_blue_greyedout:
-	db	1+MGO,8+MGO,2+MGO, 5+MGO,7+MGO,6+MGO, 5+MGO,194,6+MGO, 3+MGO,9+MGO,4+MGO
+	db	190+MGO,191+MGO,192+MGO, 193+MGO,194+MGO,195+MGO,  193+MGO,196+MGO,195+MGO, 197+MGO,198+MGO,199+MGO
+
+minicard_green_greyedout:
+	db	200+MGO,201+MGO,202+MGO, 203+MGO,204+MGO,205+MGO, 203+MGO,206+MGO,205+MGO, 207+MGO,208+MGO,209+MGO
+
 
 shop_filter_all:
 	db	1,8,2,20,11,  5,7,6,24,15,  5,7,6,24,15,  3,9,4,22,13
@@ -263,11 +264,11 @@ sprt_drop:
 		
 		
 battle_background1:
-	db	108,112,110,111,107
-	;left lower line
-	db	156,157,156,158,158,157
+	db	29,30,32,33,34
 	;right lower line
-	db	158,157,156,158,158,157
+	db	36,35,36,37,37,37
+	;left lower line
+	db	36,37,37,35,36,35
 
 
 		
