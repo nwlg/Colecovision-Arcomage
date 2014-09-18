@@ -13,6 +13,11 @@ title_screen_tiles:
 title_screen_colors:
 	incbin	"binary_data/title_screen.bin.pletter.col"
 
+left_blank_card:
+	incbin	"binary_data/blank_left_card.bin.pletter.scr"
+
+right_blank_card:
+	incbin	"binary_data/blank_right_card.bin.pletter.scr"
 
 
 minicard_brown:

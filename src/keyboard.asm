@@ -310,7 +310,7 @@ keyboard_polling:
 	xor		a
 	ld		[hl],a
 	
-	jr.		keyboard_polling_end
+	jr.		keyboard_polling_end_dont_update_player_card
 keyboard_polling_KEY_RIGHT:
 
 	call	keyboard_proccess_key
@@ -448,6 +448,18 @@ keyboard_polling_KEY_ESC:
 	jr.		main_menu_entry_point
 	
 keyboard_polling_end:
+	;update player card call
+	ld		hl,cursor_data+1			;draw card TODO: make sub
+	ld		a,[hl]
+	ld		b,0
+	ld		c,a
+	ld		hl,player_hand
+	add		hl,bc
+	ld		a,[hl]
+	ld		l,LCARDART_F_TILE
+	call	print_card	
+	
+keyboard_polling_end_dont_update_player_card:
 
 	ret
 

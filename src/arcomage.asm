@@ -58,9 +58,26 @@ CPU_CARD_DETAIL    equ NAMTBL + 16;0-16
 DROP_TEXT_LOC	equ	NAMTBL + 593 ; 18-17
 
 
-LCARDART_F_TILE		equ 208
-RCARDART_F_TILE		equ 232
+LCARDART_F_TILE		equ 187
+RCARDART_F_TILE		equ 211
 
+LCARDART_VRAM_FONT_B1_COLOR	equ	CLRTBL + (91*8)
+RCARDART_VRAM_FONT_B1_COLOR	equ	CLRTBL + (139*8)
+LCARDART_VRAM_FONT_B2_COLOR	equ	CLRTBL + (91*8) + (256*8)
+RCARDART_VRAM_FONT_B2_COLOR	equ	CLRTBL + (139*8) + (256*8)
+
+
+LCARDART_VRAM_EDGE_B1_COLOR	equ	CLRTBL + (1*8)		
+RCARDART_VRAM_EDGE_B1_COLOR	equ	CLRTBL + (11*8)		
+LCARDART_VRAM_EDGE_B2_COLOR	equ	CLRTBL + (1*8) + (256*8)	
+RCARDART_VRAM_EDGE_B2_COLOR	equ	CLRTBL + (11*8) + (256*8)
+
+
+LCARDART_FONT_CHAR_SPACE	equ	112
+RCARDART_FONT_CHAR_SPACE	equ	160
+
+FONT_OFFSET_LEFT_CARD		equ 48
+FONT_OFFSET_RIGHT_CARD		equ	96
 
 PLAYER_CARD_DETAIL_CH_BLK1 	equ CHRTBL + (LCARDART_F_TILE * 8)
 CPU_CARD_DETAIL_CH_BLK1    	equ CHRTBL + (RCARDART_F_TILE * 8)
@@ -102,6 +119,7 @@ QUARRY_VALUE_OFFSET		equ	7
 
 
 ;-----------------------------------------------
+TEXT_SPACE		equ	32
 ASC_0			equ	48
 ASC_A			equ	65
 BIG_NUMBER_0	equ 91
@@ -238,14 +256,6 @@ BEGIN:
 	call 	search_slotset
 
 
-;/////////////////////////////////////////////////////////////////////////////////////////
-;TEST AREA
-;/////////////////////////////////////////////////////////////////////////////////////////
-;/////////////////////////////////////////////////////////////////////////////////////////
-;TEST AREA END
-;/////////////////////////////////////////////////////////////////////////////////////////
-
-
 	call 	screen2x16
 	
 	call	display_title_screen
@@ -286,9 +296,13 @@ main_menu_entry_point:
 ;hl	dest
 ;a		lines
 ;b		bytes to skip when line ends
+;c		font offset
 ;ix	src
 ;returns a=0 if zero was found, a=1 if zero wasn't found
 ;all basic registers are modified
+;if [ix] contains spaces, they won't be written ,just skipped
+;if 0 is found doesn't write anything else
+;else writes until reaches 'a' lines
 print_string0_mem_with_skip:
 	push	bc
 print_string0_mem_with_skip_line_loop:	
@@ -299,8 +313,15 @@ print_string0_mem_with_skip_char_loop:
 	xor		a
 	cp		[ix]
 	jr		z,print_string0_mem_with_skip_fill_0
+	
 	ld		a,[ix]
+	cp		TEXT_SPACE			;if space, skip, don't write
+	jr		z,print_string0_mem_with_skip_char_loop_skip_space
+	;ok, we are going to write but must have into account font offset
+	add		c					;c holds font offset
 	ld		[hl],a
+
+print_string0_mem_with_skip_char_loop_skip_space:	
 	inc		ix
 	inc		hl
 	djnz	print_string0_mem_with_skip_char_loop
@@ -319,50 +340,16 @@ print_string0_mem_with_skip_bytes1_loop:
 	jr		print_string0_mem_with_skip_end_zero_not_found
 
 print_string0_mem_with_skip_fill_0:	
-	;xor		a	;already 0
-	;b		is not 0 yet
-	ld		[hl],a
-	inc		hl
-	djnz	print_string0_mem_with_skip_fill_0
-	;end remaining line chars to 0
-	;here stack has  (top) af lines remaining, bc bytes to skip
+	;we can return, buffer was already cleaned
 	
-
-	;now several 8 chars long lines with skiping
-print_string0_mem_with_skip_with_0_line_loop:
 	pop		af
-	dec		a						;one line less to go
-	jr		z,print_string0_mem_end_zero_was_found			;exit condition
-
-	;skip
-	pop		bc						;bytes to skip
-	push	bc
-print_string0_mem_with_skip_bytes2_loop:	
-	inc		hl
-	djnz	print_string0_mem_with_skip_bytes2_loop	;skip b bytes
-
-	push	af				;saving lines to go
-	xor		a	
-	ld		[hl],a			;first 0
-	push	hl
-	pop		de
-	inc		de				;hl and de=hl+1
-	ld		bc,7
-	ldir
-
-	inc		hl
-
-	jr		print_string0_mem_with_skip_with_0_line_loop
-
-
+	pop		bc		;leaving stack ok
+	xor		a		;returns a=0 if 0 was found
+	ret
+	
 print_string0_mem_with_skip_end_zero_not_found:	
 	pop		bc		;leaving stack ok
 	ld		a,1		;returns a=1 if 0 wasn't found
-	ret
-
-print_string0_mem_end_zero_was_found:
-	pop		bc		;leaving stack ok
-	xor		a		;returns a=0 if 0 was found
 	ret
 
 
@@ -909,23 +896,22 @@ battle_main_loop_loop:					;TODO:tidy up this labels, initalization , etc
 	and		a							;how was the previous player/cpu?
 	jr		z,battle_main_loop_previous_player
 	ld		a,[turn]					;previous was cpu
-	dec		a							;if non zero flag => a was 0 => actual player is the player
+	dec		a							;if non zero flag => a was 0 => current player is the player
 	call	nz,update_player_turn_resources
 
 	jr		battle_main_loop_previous_check_end
 	
 battle_main_loop_previous_player:		
 	ld		a,[turn]
-	dec		a							;if zero flag => a was 1 => actual player is cpu
+	dec		a							;if zero flag => a was 1 => current player is cpu
 	call	z,update_cpu_turn_resources
 
 
 
 battle_main_loop_previous_check_end:
 	ld		a,[turn]
-	;save prevous player
+	;save previous player
 	ld		[prev_turn],a
-	;push	af
 	
 	and		a							;who's next?
 	jr		nz,battle_main_loop_cpu_turn		
@@ -935,17 +921,6 @@ battle_main_loop_previous_check_end:
 battle_main_loop_not_keyboard_polling:
 
 
-	ld		hl,cursor_data+1			;draw card TODO: make sub
-	ld		a,[hl]
-	ld		b,0
-	ld		c,a
-	ld		hl,player_hand
-	add		hl,bc
-	ld		a,[hl]
-	ld		l,LCARDART_F_TILE
-	call	print_card
-
-	
 	jr		battle_main_loop_turn_check_end
 
 battle_main_loop_cpu_turn:						;cpu turn
@@ -991,13 +966,13 @@ battle_main_after_render_battle_background:
 
 	;render left card
 	ld		a,[dump_flags]
-	cp		0x01
-	jr		nz,battle_main_after_render_left_card	;don't render left card
+	bit		0,a
+	jr		z,battle_main_after_render_left_card	;don't render left card
 
 
-	ld		hl,tmp_buffer
-	ld		[pointer_to_buffer],hl
-	ld		a,LCARDART_F_TILE
+	;ld		hl,tmp_buffer
+	;ld		[pointer_to_buffer],hl
+	;ld		a,LCARDART_F_TILE
 	call	display_card
 
 battle_main_after_render_left_card:
@@ -1006,12 +981,12 @@ battle_main_after_render_left_card:
 
 	;render right card
 	ld		a,[dump_flags]
-	cp		0x02
-	jr		nz,battle_main_after_render_right_card	;don't render right card
+	bit		1,a
+	jr		z,battle_main_after_render_right_card	;don't render right card
 		
-	ld		hl,shop_card_deck_buffer
-	ld		[pointer_to_buffer],hl
-	ld		a,RCARDART_F_TILE
+	;ld		hl,shop_card_deck_buffer
+	;ld		[pointer_to_buffer],hl
+	;ld		a,RCARDART_F_TILE
 	call	display_card
 	
 battle_main_after_render_right_card:	
@@ -1234,6 +1209,8 @@ cpu_turn:
     add		hl,bc					;hl pointing at cpu hand position
     ld		a,[hl]					;a holds card number
     
+    
+    
     push	af						;
 									
 	ld		a,[tmp_buffer3+1]		;let's check if drop or play
@@ -1257,6 +1234,13 @@ cpu_turn_discard:
 	ld		b,a
 	ld		a,[tmp_buffer3]
 	push	af						;save card position in hand
+	
+	push	af
+    ld		a,[dump_flags]
+	and		11111110b
+	or		0x02
+	ld		[dump_flags],a
+    pop		af
 	
 	ld		a,b
 	ld		l,RCARDART_F_TILE
@@ -2614,7 +2598,15 @@ discard_player_selected_card_drop:
 	
 	;call	discard sfx ;TODO
 	ld		[hl],a
+	push	af
 	call	display_player_hand							;TODO: check if we can render this later
+	;a card number
+	;l (LCARDART_F_TILE or RCARDART_F_TILE)
+	pop		af
+	ld		l,LCARDART_F_TILE
+	call	print_card
+	halt
+	call	display_card
 	
 	
 	ld		a,[forced_to_drop]							;it could be 0,1 or 2

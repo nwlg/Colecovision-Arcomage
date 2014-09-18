@@ -1,3 +1,108 @@
+
+	;card_detail_buffer LCARDART_F_TILE or RCARDART_F_TILE
+	;card_detail_buffer+1 color flag
+	;card_detail_buffer+2 card drawing begins 
+battle_update_card_font_color:
+
+	ld		hl,card_detail_buffer+1
+	ld		a,[hl]
+	and		00000111b										;just color flags
+	
+	bit		0,a
+	jr		nz,battle_update_card_font_color_brown
+	bit		1,a
+	jr		nz,battle_update_card_font_color_blue
+	;green
+	ld		a,0x1C
+	jr		battle_update_card_font_color_brownbluegreen_end
+battle_update_card_font_color_brown:	
+	ld		a,0x16
+	jr		battle_update_card_font_color_brownbluegreen_end
+battle_update_card_font_color_blue:
+	ld		a,0x14
+battle_update_card_font_color_brownbluegreen_end:
+
+	push	af												;save color
+
+	ld		hl,card_detail_buffer
+	ld		a,[hl]
+	cp		LCARDART_F_TILE
+	jr		z,battle_update_card_font_color_leftcard			;zero = left card
+	;right card
+	pop		af
+	ld		hl,RCARDART_VRAM_EDGE_B2_COLOR
+	push	hl
+	ld		hl,RCARDART_VRAM_EDGE_B1_COLOR
+	push	hl
+	ld		hl,RCARDART_VRAM_FONT_B2_COLOR
+	push	hl
+	ld		hl,RCARDART_VRAM_FONT_B1_COLOR
+	push	hl
+
+	jr		battle_update_card_font_color_leftorrightcardalreadyset
+battle_update_card_font_color_leftcard:
+	;left card
+	pop		af
+	ld		hl,LCARDART_VRAM_EDGE_B2_COLOR
+	push	hl
+	ld		hl,LCARDART_VRAM_EDGE_B1_COLOR
+	push	hl
+	ld		hl,LCARDART_VRAM_FONT_B2_COLOR
+	push	hl
+	ld		hl,LCARDART_VRAM_FONT_B1_COLOR
+	push	hl
+
+battle_update_card_font_color_leftorrightcardalreadyset:
+	;font bank1
+	pop		hl													;retrieves color
+	push	af													;save a color
+	;a set  , color
+	;hl set , vram dest
+	ld		bc,48*8			;TODO: Probably I'll get trouble displaying card back first time... should avoid its tiles
+	call	0x56
+	;font bank2
+	pop		af				;retrieves a
+	pop		hl				;retrieves second font vram address
+	push	af				;saves a color for later
+
+	ld		bc,48*8			
+	call	0x56
+
+	pop		af
+	;;;;;;;;;;;;;;;;;;;;;;; TODO: Talk with SPOTA about this
+	ld		b,a
+	sla		a
+	sla		a
+	sla		a
+	sla		a
+	
+	sra		b
+	sra		b
+	sra		b
+	sra		b
+	
+	or		b
+	;;;;;;;;;;;;;;;;;;;;;;
+	
+	pop		hl
+	push	af
+	;edge bank1
+	ld		bc,10*8			;10 tiles
+	call	0x56
+
+	pop		af
+	pop		hl
+	;edge bank2
+	ld		bc,8*8			;8 tiles
+	call	0x56
+
+
+	ret
+
+
+
+
+
 display_title_screen:
 
 	ld		hl,title_screen_tiles
@@ -517,7 +622,7 @@ shop_print_card_detail:
 	
 	pop		ix
 	ld		a,LCARDART_F_TILE
-	call	load_car_art_vram
+	call	load_card_art_ram
 
 	ret
 
@@ -1162,76 +1267,35 @@ display_minicard_loop_end:
 
 ;a=LCARDART_F_TILE or RCARDART_F_TILE
 ;ix=pointing at the right card mem address
-load_car_art_vram:
+;doesn't modify VRAM, just gets ready for later use
+;updating card_art_buffer and card_art_buffer_color buffers
+;SAVES on card_art_buffer LCARDART_F_TILE or RCARDART_F_TILE  , card_art_buffer+1 starts actual graphics
+load_card_art_ram:
 
-	cp		LCARDART_F_TILE
-	jr		z,display_card_updatevrampatternscolors_LCARDART_F_TILE
-;colors
-	;ld		hl,CPU_CARD_DETAIL_COL_BLK3	
-	;push	hl
-	;ld		hl,CPU_CARD_DETAIL_COL_BLK2
-	;push	hl
-	ld		hl,CPU_CARD_DETAIL_COL_BLK1	
-	push	hl
-;patterns 
-	;ld		hl,CPU_CARD_DETAIL_CH_BLK3	
-	;push	hl
-	;ld		hl,CPU_CARD_DETAIL_CH_BLK2
-	;push	hl
-	ld		hl,CPU_CARD_DETAIL_CH_BLK1	
-	push	hl
-	jr		display_card_updatevrampatternscolors_end
+	ld		hl,card_art_buffer
+	ld		[hl],a							;saves whether right or left for render this buffer later on screen
 
-display_card_updatevrampatternscolors_LCARDART_F_TILE:	
-;colors
-	;ld		hl,PLAYER_CARD_DETAIL_COL_BLK3	
-	;push	hl
-	;ld		hl,PLAYER_CARD_DETAIL_COL_BLK2
-	;push	hl
-	ld		hl,PLAYER_CARD_DETAIL_COL_BLK1	
-	push	hl
-;patterns
-	;ld		hl,PLAYER_CARD_DETAIL_CH_BLK3	
-	;push	hl
-	;ld		hl,PLAYER_CARD_DETAIL_CH_BLK2
-	;push	hl
-	ld		hl,PLAYER_CARD_DETAIL_CH_BLK1	
-	push	hl
-display_card_updatevrampatternscolors_end:	
-
+	
+;art graphics
 	;unpack
 	ld		h,[ix+25]		;			
 	ld		l,[ix+24]		;
 	inc		hl
 	inc		hl				;hl=address where the card graphic begins
 	
-	
 	push	ix
 	
 	di
 	call	setrompage0
 	
-	ld		de,graphics_buffer
+	ld		de,card_art_buffer+1
 	call	unpack
 	
 	call	recbios
 	ei
-	pop		ix
-	
-	pop		de				;vram dest ch bank1
-	ld		hl,graphics_buffer
-	ld		bc,24*8
-	;push	hl				;saving src addr for later
-	call	0x005c
 
-	;REPEAT	2
-	;pop		hl				;same src
-	;pop		de				;vram dest ch bank2
-	;ld		bc,24*8
-	;push	hl				;saving src addr for later
-	;call	0x005c
-	;ENDREPEAT
-;color table	
+	pop		ix
+;art colors
 
 	;unpack
 	ld		h,[ix+25]		;			
@@ -1245,31 +1309,55 @@ display_card_updatevrampatternscolors_end:
 	ld		h,[ix+1]		;			
 	ld		l,[ix]		;hl where color table begins	
 
-	ld		de,graphics_buffer
+	ld		de,card_art_buffer_color
 	
 	call	unpack
 	
 	call	recbios
 	ei
 
-	;pop		de				;TODO: remove this ... is old crap
+	ret
+
+
+
+
+;Just moves to vram  graphics & color asap in order to display cart art
+;so card_art_buffer & card_art_buffer_color MUST BE POPULATED
+display_card_art:
+
+	;left or right card?
+	ld		hl,card_art_buffer
+	ld		a,[hl]
 	
-	ld		hl,graphics_buffer
-	pop		de				;vram color dest ch bank1
+	cp		LCARDART_F_TILE
+	jr		z,display_card_updatevrampatternscolors_LCARDART_F_TILE
+;colors
+	ld		de,CPU_CARD_DETAIL_COL_BLK1	
+	push	de
+;patterns 
+	ld		de,CPU_CARD_DETAIL_CH_BLK1	
+	jr		display_card_updatevrampatternscolors_end
+
+display_card_updatevrampatternscolors_LCARDART_F_TILE:	
+;colors
+	ld		de,PLAYER_CARD_DETAIL_COL_BLK1	
+	push	de
+;patterns
+	ld		de,PLAYER_CARD_DETAIL_CH_BLK1	
+display_card_updatevrampatternscolors_end:
+
+	;character data dump
+	;		de already holds vram dest ch bank1
+	ld		hl,card_art_buffer+1				;first byte is just right or left card flag
 	ld		bc,24*8
-	;push	hl				;saving src addr for later
 	call	0x005c
 
-	;pop		hl
-	;pop		de				;vram color dest ch bank2
-	;ld		bc,24*8
-;	push	hl				;saving src addr for later
-	;call	0x005c
-
-;	pop		hl
-;	pop		de				;vram color dest ch bank3
-;	ld		bc,24*8
-;	call	0x005c
+	pop		de
+	;color data dump
+	;		de already holds vram dest color bank1
+	ld		hl,card_art_buffer_color
+	ld		bc,24*8
+	call	0x005c
 
 	ret
 
@@ -1277,22 +1365,23 @@ display_card_updatevrampatternscolors_end:
 
 
 
-;a = LCARDART_F_TILE or RCARDART_F_TILE (player card or enemy card)
-;pointer_to_buffer must be already set
-display_card:
+
+
+card_dump:
+	ld		hl,card_detail_buffer
+	ld		a,[hl]
 	cp		LCARDART_F_TILE	;left?	
-	jr		z,display_card_left_side_cardmem
+	jr		z,card_dump_left_side_cardmem
 	ld		de,CPU_CARD_DETAIL
-	jr		display_card_vram_dump	
-display_card_left_side_cardmem:	
+	jr		card_dump_vram_dump	
+card_dump_left_side_cardmem:	
 	ld		de,PLAYER_CARD_DETAIL
-display_card_vram_dump:	
+card_dump_vram_dump:	
 	;ld		hl,tmp_buffer
-	ld		hl,[pointer_to_buffer]							;TODO: hl,tmpbuffer+1
-	inc		hl	
-	;hl = buffer addr +1
+	ld		hl,card_detail_buffer+2
+
 	ld		a,16				;16 lines
-display_card_vram_dump_loop:
+card_dump_vram_dump_loop:
 	push	af
 	ld		b,0
 	ld		c,10
@@ -1314,7 +1403,13 @@ display_card_vram_dump_loop:
 
 	pop		af
 	dec		a
-	jr		nz,display_card_vram_dump_loop
+	jr		nz,card_dump_vram_dump_loop
+
+	;clear flags left & right
+	ld		a,[dump_flags]
+	and		11111100b
+	ld		[dump_flags],a
+
 
 	ret
 
@@ -1323,37 +1418,66 @@ display_card_vram_dump_loop:
 
 
 
+display_card:
+	;change vram font & card color
+	;card_detail_buffer has all info
+
+	;card_detail_buffer LCARDART_F_TILE or RCARDART_F_TILE
+	;card_detail_buffer+1 color flag
+	;card_detail_buffer+2 card drawing begins 
+	call	battle_update_card_font_color
+	
+	;art dump
+	call	display_card_art
+
+	;card dump
+	call	card_dump
+	
+
+	ret
+
+
+
 
 
 ;a card number
 ;l (LCARDART_F_TILE or RCARDART_F_TILE)
+;Updates card_detail_buffer with the 'a' card
 print_card:
-	;push	af
-	;ld		a,l
-	;ld		[tmp_buffer3],a
-	;pop		af
-	;;;;;;;;;;;;;;;;;;;;;;;;;
+	;Left or right?
 	push	af
 	push	hl
-	;tmp_buffer for left card
-	;shop_card_deck_buffer for right card
+
+
+	;set screen update flag
 	ld		a,l
 	cp		LCARDART_F_TILE
 	jr		z,print_card_set_buffer_pointer_left
-	ld		hl,shop_card_deck_buffer
-	ld		[pointer_to_buffer],hl
+	ld		a,0x2						;right card dump flag 	
 	jr		print_card_set_buffer_pointer_end
 print_card_set_buffer_pointer_left:
-	ld		hl,tmp_buffer
-	ld		[pointer_to_buffer],hl
+	ld		a,0x1						;left card dump flag 
 print_card_set_buffer_pointer_end:	
+	
+	
+	;update display card flag in order to display new card on screen
+	push	af
+	ld		a,[dump_flags]
+	ld		h,a
+	pop		af
+	or		h						;a=a or h (flag or current flags register)
+	ld		[dump_flags],a
+	;remember
+	;0x1->left card
+	;0x2->right card
 	
 	pop		hl
 	pop		af
-	;;;;;;;;;;;;;;;;;;;;;;;;;;
+	
 	push	hl	;(*1)
 
 
+	;calc card mem right address
 	ld		d,a
 	ld		e,CARD_REG_SIZE
 	call	multiply
@@ -1364,41 +1488,40 @@ print_card_set_buffer_pointer_end:
 	add		hl,bc			;hl pointing at the right card mem address
 
 	push	hl				;save right card mem address
-
-	ld		ix,[pointer_to_buffer]
-	;ld		ix,tmp_buffer
+	
+	
+	;save card mem address into the first two bytes of the buffer for later use
+	ld		ix,card_detail_buffer
 	ld		[ix],l
 	ld		[ix+1],h		;tmp_buffer|shop_card_deck_buffer,tmp_buffer+1|shop_card_deck_buffer+1 has right reg card address
  
 	pop		ix				;ix pointing at the right card mem address
 
-;update graphic on vram
-
+	
+	
+	;update graphic art on ram
 	pop		hl				;(*1);l=LCARDART_F_TILE or RCARDART_F_TILE
-	push	hl				;saved for later (**1)
 	ld		a,l
+	push	af				;saved for later (**1)
 
+	call	load_card_art_ram
+	;card_art_buffer and card_art_buffer_color buffers updated
 
-	call	load_car_art_vram
+	pop		af	;(**1)		;a holds LCARDART_F_TILE or RCARDART_F_TILE
+	
 
-
-	pop		de	;(**1)		;e first card art tile
-	push	de
-	;ld		ix,tmp_buffer
-	ld		ix,[pointer_to_buffer]
+	ld		ix,card_detail_buffer
 	ld		h,[ix+1]
 	ld		l,[ix]			;hl card_record start
-	push	hl
 
-	;push	de
+
+	ld		[ix],a			;card_detail_buffer tells if left or right card
+
 	call	print_card_mem
-	;pop		de				;tmp_buffer+1 = card ready to send to vram
-
-	;ld		a,[tmp_buffer3]
-	;call	display_card
-
-	pop		ix
-	pop		de
+							
+	;at this point 
+	;card_detail_buffer is LCARDART_F_TILE or RCARDART_F_TILE
+	;card_detail_buffer+1 
 
 	ret
 
@@ -1407,221 +1530,97 @@ print_card_set_buffer_pointer_end:
 
 
 
+
+
 ;hl	card_record_start
-;e	First art tile (LCARDART_F_TILE or RCARDART_F_TILE)
-;[pointer_to_buffer] must be already set!!!
+;card_detail_buffer contains already LCARDART_F_TILE or RCARDART_F_TILE
+;rewrites card_detail_buffer 
+;card drawing begins at card_detail_buffer+2
+;card_detail_buffer+1 will hold color flag for later render
 print_card_mem:
 
-	push	hl						;for card text (*1)
-	push	de						;(**1)
-
-	push	hl						;for card title
-	pop		iy
-
-	ld		h,[iy+21]
-	ld		l,[iy+20]				;hl=pointer to the title
-
-	ld		b,[iy+1]				;card flags
-	ld		a,b						;a and b ... b saved for later comparisons
-
 	push	hl
-	pop		ix						;ix title text address
 
 
-	;ld		hl,tmp_buffer
-	ld		hl,[pointer_to_buffer]
-	bit		0,a
-	jr		nz,print_card_mem_brown
-	bit		1,a
-	jr		nz,print_card_mem_blue
-	;so it's green
-	ld		[hl],GREEN_SQUARE_CORNER_NW
-	jr		print_card_mem_color_end
-print_card_mem_brown:	
-	ld		[hl],BROWN_SQUARE_CORNER_NW
-	jr		print_card_mem_color_end
-print_card_mem_blue:
-	ld		[hl],BLUE_SQUARE_CORNER_NW
-	;square_corner_new set on first byte at [pointer_to_buffer]*
-print_card_mem_color_end:	
-	ld		a,[hl]					;square_corner_new set on a 
-	
-	ld		hl,[pointer_to_buffer]	;square corner 
-	inc		hl
-	
-	;card top edge
-	ld		[hl],a
-	push	af
-	add		a,SQUARE_OFFSET_UP
-	ld		b,8
-print_card_mem_painting_top_edge_loop:
-	inc		hl
-	ld		[hl],a					;8 times
-	djnz	print_card_mem_painting_top_edge_loop
-	pop		af
-	push	af						
-	add		a,SQUARE_OFFSET_CORNER_NE
-	inc		hl
-	ld		[hl],a
-	
-	;first 	left & right edge
-	inc		hl
-	pop		af
-	push	af
-	add		a,SQUARE_OFFSET_LEFT
-	ld		[hl],a
-	ld		de,9
-	add		hl,de
-	pop		af 
-	add		a,SQUARE_OFFSET_RIGHT
-	ld		[hl],a
-	
-
-	;left edge
-	;set up
-	ld		hl,[pointer_to_buffer]
-	ld		de,11					;first left is +11 from buffer start
-	add		hl,de
+	;redraw card from rom 
+	ld		hl,card_detail_buffer
 	ld		a,[hl]
+	cp		LCARDART_F_TILE
+	jr		z,print_card_mem_leftcard
+	;right card
+	ld		hl,right_blank_card
+	ld		c,FONT_OFFSET_RIGHT_CARD
+	jr		print_card_mem_leftorright_alreadyset	
+print_card_mem_leftcard:
+	ld		hl,left_blank_card
+	ld		c,FONT_OFFSET_LEFT_CARD
 
-	ld		b,13
-	ld		de,10
-print_card_mem_painting_left_edge_loop:
-	add		hl,de
-	ld		[hl],a
-	djnz	print_card_mem_painting_left_edge_loop
+print_card_mem_leftorright_alreadyset:
+	ld		de,card_detail_buffer+2
+	push	bc					;saves c for later use
+	call	unpack
+	pop		bc
+	
+	pop		iy					;card record start
 	
 	
-	;right edge
-	ld		hl,[pointer_to_buffer]
-	ld		de,20					;first right edge is +20 from buffer start
-	add		hl,de
-	ld		a,[hl]
-	
-	ld		b,13
-	ld		de,10
-print_card_mem_painting_right_edge_loop:
-	add		hl,de
-	ld		[hl],a
-	djnz	print_card_mem_painting_right_edge_loop
-	
-
-	;card bottom edge
-	ld		hl,[pointer_to_buffer]
-	ld		a,[hl]					;first nw edge tile
-	push	af
-	add		a,SQUARE_OFFSET_CORNER_SW
-	ld		de,151					;11
-	add		hl,de
-	ld		[hl],a
-	
-	pop		af						;first nw edge tile
-	push	af
-	
-	add		a,SQUARE_OFFSET_DOWN
-	ld		b,8
-print_card_mem_painting_bottom_edge_loop:
-	inc		hl
-	ld		[hl],a					;8 times
-	djnz	print_card_mem_painting_bottom_edge_loop			;TODO:ldir?
-	pop		af
-						
-	add		a,SQUARE_OFFSET_CORNER_SE
-	inc		hl
-	ld		[hl],a
-	;card square edge must be already set
+	;save color flags
+	ld		hl,card_detail_buffer+1
+	ld		a,[iy+1]					;card flags
+	ld		[hl],a						;saved on second byte of the buffer
 	
 	
+	;write card title	
+	ld		h,[iy+21]
+	ld		l,[iy+20]					;hl=pointer to the title
 	
-	
-	;title
-	;ix title text address, src
-	ld		hl,[pointer_to_buffer]
-	ld		de,12
-	add		hl,de				;dest set
-	
+	push	hl
+	pop		ix							;ix title text address, src
+	ld		hl,card_detail_buffer+2+11	;hl dest
+										;c already set
 	ld		a,2							;number of lines
 	ld		b,2							;bytes to skip after every line
+	
+	push	bc							;save c for later use
 	call	print_string0_mem_with_skip	;title
+	pop		bc
 
-	;blank line above card art
-	ld		hl,[pointer_to_buffer]
-	ld		de,32
-	add		hl,de				
-	xor		a
-	ld		[hl],a
-	push	hl					;src set
-	pop		de
-	inc		de					;dest set
-	ld		bc,7				
-	ldir
 	
-	
-	
-	
-	
-	;ld		hl,tmp_buffer+0+(CARD_TEXT_WIDTH*3) ;next inc hl = same + 1
-	ld		hl,[pointer_to_buffer]
-	ld		de,41				;art starts here (left corner)-2
-	add		hl,de	
-
-	pop		de			;(**1)	;e=LCARDART_F_TILE or RCARDART_F_TILE
-	
-	;card color and drawing
-	xor		a
-	REPEAT	4
-	inc		hl	
-	ld		[hl],a		
-	REPEAT	6
-	inc		hl
-	ld		[hl],e
-	inc		e
-	ENDREPEAT
-	inc		hl
-	ld		[hl],a		
-	inc		hl
-	inc		hl
-	ENDREPEAT					;TODO:reduce code here
-								;bottom line
-	
-
-	;blank line below card art
-	;a already 0
-	ld		hl,[pointer_to_buffer]
-	ld		de,82
-	add		hl,de				
-	ld		[hl],a
-	push	hl					;src set
-	pop		de
-	inc		de					;dest set
-	ld		bc,7				
-	ldir
-	
-	;card text
-	pop		iy					;card data start (*1)
+	;write card text
 	ld		h,[iy+23]
 	ld		l,[iy+22]
 
 	push	hl
-	pop		ix					;ix src
-	
-	ld		hl,[pointer_to_buffer]
-	ld		de,92
-	add		hl,de				;hl set
-
-								;ix already set
-	ld		a,5					;number of lines
-	ld		b,2					;bytes to skip at the end of every single line
+	pop		ix							;ix src	
+	ld		hl,card_detail_buffer+2+91	;hl dest
+										;c already set
+	ld		a,5							;number of lines
+	ld		b,2							;bytes to skip at the end of every single line
+	push	bc							;save c for later use (holds font offset)
 	call	print_string0_mem_with_skip	;print txt in buffer
+	pop		bc
+
 	
-	
-	;print cost
-	ld		a,[iy+3]		;a=card cost
-	ld		hl,[pointer_to_buffer]
-	ld		de,148
-	add		hl,de		
+	;write cost value
+	ld		a,[iy+3]					;a=card cost
+	ld		hl,graphics_buffer			;dest for two ascii digits
 		
-	call	calc_two_digits_counter_dest_hl				
+	call	calc_two_digits_counter_dest_hl			
+
+	ld		hl,graphics_buffer+2
+	xor		a
+	ld		[hl],a						;set 0 to know when string is finished (if not it's gonna write a long line and not just two digits)
+	;and send to buffer
+	
+	ld		hl,graphics_buffer
+	push	hl
+	pop		ix							;ix src	
+	ld		hl,card_detail_buffer+2+141+6;hl dest
+										;c already set
+	ld		a,1							;number of lines
+	ld		b,2							;bytes to skip at the end of every single line					;TODO: probably not needed
+	call	print_string0_mem_with_skip	;print txt in buffer
+
 	
 	ret
 	
