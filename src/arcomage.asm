@@ -879,7 +879,27 @@ battle_common_setup:
 	call	display_one_digits_counters
 	;call	display_towers_walls	
 	call	init_player_and_cpu_hand
+	
 	call	load_battle_screen
+	
+
+	;first time it's displayed
+	;update player card call
+	ld		hl,cursor_data+1			;draw card TODO: make sub
+	ld		a,[hl]
+	ld		b,0
+	ld		c,a
+	ld		hl,player_hand
+	add		hl,bc
+	ld		a,[hl]
+	ld		l,LCARDART_F_TILE
+	call	print_card	
+	
+	
+	ld		a,[dump_flags]
+	or		0x5
+	ld		[dump_flags],a
+	
 	ret
 	
 	

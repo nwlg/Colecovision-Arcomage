@@ -34,10 +34,25 @@ battle_update_card_font_color_brownbluegreen_end:
 	push	hl
 	ld		hl,RCARDART_VRAM_EDGE_B1_COLOR
 	push	hl
+
+	ld		hl,RCARDART_VRAM_FONT_B2_COLOR + (21*8)
+	push	hl
+	ld		hl,RCARDART_VRAM_FONT_B2_COLOR + (17*8)
+	push	hl
+	ld		hl,RCARDART_VRAM_FONT_B2_COLOR + (5*8)
+	push	hl
 	ld		hl,RCARDART_VRAM_FONT_B2_COLOR
+	push	hl
+
+	ld		hl,RCARDART_VRAM_FONT_B1_COLOR + (21*8)
+	push	hl
+	ld		hl,RCARDART_VRAM_FONT_B1_COLOR + (17*8)
+	push	hl
+	ld		hl,RCARDART_VRAM_FONT_B1_COLOR + (5*8)
 	push	hl
 	ld		hl,RCARDART_VRAM_FONT_B1_COLOR
 	push	hl
+
 
 	jr		battle_update_card_font_color_leftorrightcardalreadyset
 battle_update_card_font_color_leftcard:
@@ -47,10 +62,25 @@ battle_update_card_font_color_leftcard:
 	push	hl
 	ld		hl,LCARDART_VRAM_EDGE_B1_COLOR
 	push	hl
+
+	ld		hl,LCARDART_VRAM_FONT_B2_COLOR + (21*8)
+	push	hl
+	ld		hl,LCARDART_VRAM_FONT_B2_COLOR + (17*8)
+	push	hl
+	ld		hl,LCARDART_VRAM_FONT_B2_COLOR + (5*8)
+	push	hl
 	ld		hl,LCARDART_VRAM_FONT_B2_COLOR
+	push	hl
+
+	ld		hl,LCARDART_VRAM_FONT_B1_COLOR + (21*8)
+	push	hl
+	ld		hl,LCARDART_VRAM_FONT_B1_COLOR + (17*8)
+	push	hl
+	ld		hl,LCARDART_VRAM_FONT_B1_COLOR + (5*8)
 	push	hl
 	ld		hl,LCARDART_VRAM_FONT_B1_COLOR
 	push	hl
+
 
 battle_update_card_font_color_leftorrightcardalreadyset:
 	;font bank1
@@ -58,18 +88,59 @@ battle_update_card_font_color_leftorrightcardalreadyset:
 	push	af													;save a color
 	;a set  , color
 	;hl set , vram dest
-	ld		bc,48*8			;TODO: Probably I'll get trouble displaying card back first time... should avoid its tiles
+	ld		bc,4*8
 	call	0x56
-	;font bank2
-	pop		af				;retrieves a
-	pop		hl				;retrieves second font vram address
-	push	af				;saves a color for later
+	
+	pop		af				
+	pop		hl				
+	push	af				
+	ld		bc,10*8
+	call	0x56
 
-	ld		bc,48*8			
+	pop		af				
+	pop		hl				
+	push	af				
+	ld		bc,3*8
 	call	0x56
+
+	pop		af				
+	pop		hl				
+	push	af				
+	ld		bc,27*8
+	call	0x56
+
+	
+	
+	;font bank2
+	pop		af
+	pop		hl													;retrieves color
+	push	af													;save a color
+	;a set  , color
+	;hl set , vram dest
+	ld		bc,4*8
+	call	0x56
+	
+	pop		af				
+	pop		hl				
+	push	af				
+	ld		bc,10*8
+	call	0x56
+
+	pop		af				
+	pop		hl				
+	push	af				
+	ld		bc,3*8
+	call	0x56
+
+	pop		af				
+	pop		hl				
+	push	af				
+	ld		bc,27*8
+	call	0x56
+
 
 	pop		af
-	;;;;;;;;;;;;;;;;;;;;;;; TODO: Talk with SPOTA about this
+	;;;;;;;;;;;;;;;;;;;;;;; TODO: Talk with SPOTA about this. Edges have reverse color
 	ld		b,a
 	sla		a
 	sla		a
