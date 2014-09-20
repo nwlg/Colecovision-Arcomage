@@ -126,9 +126,14 @@ BIG_NUMBER_0	equ 91
 
 TOWER_FRONT_TILE	equ	21
 TOWER_BACK_TILE		equ	22
+TOWER_FRONT_TOP_TILE	equ	23
+TOWER_BACK_TOP_TILE		equ	24
 ;player
 P_WALL_FRONT_TILE	equ	25
 P_WALL_BACK_TILE	equ	26
+P_WALL_FRONT_TOP_TILE	equ	27
+P_WALL_BACK_TOP_TILE	equ	28
+
 ;cpu	
 C_WALL_FRONT_TILE	equ	25
 C_WALL_BACK_TILE	equ	26
@@ -267,11 +272,16 @@ BEGIN:
 	call	load_battle_patterns	
 	
 	;call	show_all_patterns
-	;jr		$
+	;jr		$-4
+	
+	;call	clean_vram
 	
 	call	cls_sprites
 	call	load_sprites
 
+	;call	show_all_sprites
+	;jr		$
+	
 	call	init_vars
 
 	call	init_player_deck_status
@@ -2970,6 +2980,9 @@ init_vars:
 	include	"unpack.asm"
 	include	"WYZPROPLAY47aMSX.asm"
 	include	"music.asm"
+	IF DEBUG_MODE==1
+	include "debug.asm"
+	ENDIF
 ;TABLA_SONG:     
 ;	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
 SONG_0:		

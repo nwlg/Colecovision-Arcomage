@@ -96,3 +96,121 @@ display_debug_counter:
 debug_counter_end:	
 
 	ret
+
+
+
+
+
+
+show_all_patterns:
+	ld		a,0
+	ld		hl,tmp_buffer
+show_all_patterns_loop:
+	ld		[hl],a
+	inc		hl
+	inc		a
+	jr		nz,show_all_patterns_loop
+
+	ld 		hl,tmp_buffer
+	ld 		de,NAMTBL
+	ld 		bc,256
+	call 	0x005c		;copy to video memory
+
+	ld 		hl,tmp_buffer
+	ld 		de,NAMTBL+256
+	ld 		bc,256 
+	call 	0x005c		;copy to video memory
+
+	ld 		hl,tmp_buffer
+	ld 		de,NAMTBL+256+256
+	ld 		bc,256 
+	call 	0x005c		;copy to video memory
+
+	ret
+
+
+
+
+show_all_sprites:
+	ld		hl,tmp_buffer
+	ld		b,16
+	ld		c,0
+	ld		d,0
+	
+	push	hl
+	pop		ix
+
+show_all_sprites_loop1:	
+	ld		[ix],0					;y top 
+	ld		[ix+1],c				;x 
+	ld		[ix+2],d				;pattern
+	ld		[ix+3],15				;color
+
+	inc		ix
+	inc		ix
+	inc		ix
+	inc		ix						;ix done
+	
+	ld		a,16
+	add		c						
+	ld		c,a						;c done
+	
+	inc		d
+	inc		d
+	inc		d
+	inc		d						;d done
+
+	djnz	show_all_sprites_loop1
+
+
+
+	ld		hl,tmp_buffer+(16*4)
+	ld		b,16
+	ld		c,16
+	ld		d,4*16
+	
+	push	hl
+	pop		ix
+
+
+show_all_sprites_loop2:	
+	ld		[ix],16					;y top 
+	ld		[ix+1],c				;x 
+	ld		[ix+2],d				;pattern
+	ld		[ix+3],15				;color
+
+	inc		ix
+	inc		ix
+	inc		ix
+	inc		ix						;ix done
+	
+	ld		a,16
+	add		c						
+	ld		c,a						;c done
+	
+	inc		d
+	inc		d
+	inc		d
+	inc		d						;d done
+
+	djnz	show_all_sprites_loop2
+	
+	
+	ld 		hl,tmp_buffer
+	ld 		de,SPRATR
+	ld 		bc,32*4 ;(32 sprites * 4 attributes)
+	call 	0x005c		
+
+	halt
+
+	ret
+
+
+
+clean_vram:
+	xor		a
+	ld		hl,0
+	ld		bc,16*1024
+	call	0x56
+
+	ret

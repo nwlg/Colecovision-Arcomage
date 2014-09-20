@@ -1899,24 +1899,36 @@ display_battle_background_tower_and_wall_loop:
 print_towers_walls_on_background:
 
 	ld		a,[player_tower_height]
+	cp		0
+	jr		z,print_towers_walls_on_background_after_ptower
 	call	calc_tower_wall
 	call	set_player_tower	
 	call	print_tower_or_wall
+print_towers_walls_on_background_after_ptower:
 
 	ld		a,[cpu_tower_height]
+	cp		0
+	jr		z,print_towers_walls_on_background_after_ctower
 	call	calc_tower_wall
 	call	set_cpu_tower	
 	call	print_tower_or_wall
+print_towers_walls_on_background_after_ctower:
 
 	ld		a,[player_wall_height]
+	cp		0
+	jr		z,print_towers_walls_on_background_after_pwall
 	call	calc_tower_wall
 	call	set_player_wall	
 	call	print_tower_or_wall
+print_towers_walls_on_background_after_pwall:
 
 	ld		a,[cpu_wall_height]
+	cp		0
+	jr		z,print_towers_walls_on_background_after_cwall
 	call	calc_tower_wall
 	call	set_cpu_wall	
 	call	print_tower_or_wall
+print_towers_walls_on_background_after_cwall:
 
 	ret
 
@@ -1981,13 +1993,14 @@ print_tower_or_wall_end:
 ;de = lowest position in pattern table
 ;tmp_buffer = 2 bytes with the drawing per floor
 print_tower_or_wall:
-	ld		hl,tmp_buffer3+2
+	
+	ld		hl,tmp_buffer3+4
 	ld		[hl],a
 
 	ld		a,0
 print_tower_or_wall_loop:	
 	push	af
-	ld		hl,tmp_buffer3+2
+	ld		hl,tmp_buffer3+4
 	cp		[hl]
 	jr		z,print_tower_or_wall_end
 print_tower_or_wall_buffer_to_delete_end:	
@@ -2015,6 +2028,12 @@ print_tower_or_wall_buffer_to_delete_end:
 
 print_tower_or_wall_end:
 	pop		af
+	
+	;de already set
+	ld		hl,tmp_buffer3+2
+	ld		bc,2
+	ldir
+	
 	ret
 
 
@@ -2029,7 +2048,7 @@ calc_tower_wall:
 	call	binbcd
 
 	ld		a,[tmp_buffer3]
-	inc		a						;a = how tall tower/wall must be in squares
+	;inc		a						;a = how tall tower/wall must be in squares
 
 	ret
 
@@ -2039,8 +2058,12 @@ set_player_tower:
 	ld		hl,tmp_buffer3
 	ld		[hl],TOWER_FRONT_TILE
 	inc		hl
-	ld		[hl],TOWER_BACK_TILE	;tmp buffer has the right two patterns
-
+	ld		[hl],TOWER_BACK_TILE	
+	inc		hl
+	ld		[hl],TOWER_FRONT_TOP_TILE
+	inc		hl
+	ld		[hl],TOWER_BACK_TOP_TILE			;buffer has the right two patterns
+	
 	ld		de,left_backgrnd_buffer+(10*6) 	;dest pointer to buffer (tower/wall base)
 
 	ret
@@ -2050,7 +2073,11 @@ set_cpu_tower:
 	ld		hl,tmp_buffer3
 	ld		[hl],TOWER_FRONT_TILE
 	inc		hl
-	ld		[hl],TOWER_BACK_TILE	;tmp buffer has the right two patterns
+	ld		[hl],TOWER_BACK_TILE
+	inc		hl
+	ld		[hl],TOWER_FRONT_TOP_TILE
+	inc		hl
+	ld		[hl],TOWER_BACK_TOP_TILE			;buffer has the right two patterns
 
 	ld		de,right_backgrnd_buffer+64 	;dest pointer to buffer (tower/wall base)
 
@@ -2061,8 +2088,12 @@ set_player_wall:
 	ld		hl,tmp_buffer3
 	ld		[hl],P_WALL_FRONT_TILE
 	inc		hl
-	ld		[hl],P_WALL_BACK_TILE	;tmp buffer has the right two patterns
-
+	ld		[hl],P_WALL_BACK_TILE	
+	inc		hl
+	ld		[hl],P_WALL_FRONT_TOP_TILE
+	inc		hl
+	ld		[hl],P_WALL_BACK_TOP_TILE			;buffer has the right two patterns
+	
 	ld		de,left_backgrnd_buffer+(10*6)+3 	;dest pointer to buffer (tower/wall base)
 
 	ret
@@ -2073,6 +2104,10 @@ set_cpu_wall:
 	ld		[hl],C_WALL_FRONT_TILE
 	inc		hl
 	ld		[hl],C_WALL_BACK_TILE	;tmp buffer has the right two patterns
+	inc		hl
+	ld		[hl],P_WALL_FRONT_TOP_TILE
+	inc		hl
+	ld		[hl],P_WALL_BACK_TOP_TILE			;buffer has the right two patterns
 	
 	ld		de,right_backgrnd_buffer+64-3 	;dest pointer to buffer (tower/wall base)
 
@@ -2539,35 +2574,6 @@ load_battle_screen:
 	ret
 
 
-
-
-
-
-show_all_patterns:
-	ld		a,0
-	ld		hl,tmp_buffer
-show_all_patterns_loop:
-	ld		[hl],a
-	inc		hl
-	inc		a
-	jr		nz,show_all_patterns_loop
-
-	ld 		hl,tmp_buffer
-	ld 		de,NAMTBL
-	ld 		bc,256
-	call 	0x005c		;copy to video memory
-
-	ld 		hl,tmp_buffer
-	ld 		de,NAMTBL+256
-	ld 		bc,256 
-	call 	0x005c		;copy to video memory
-
-	ld 		hl,tmp_buffer
-	ld 		de,NAMTBL+256+256
-	ld 		bc,256 
-	call 	0x005c		;copy to video memory
-
-	ret
 
 
 
