@@ -24,6 +24,8 @@ SNSMAT equ 0x0141  ; keyb bios call
 
 CLIKSW equ 0xF3DB  ; bios click switch
 
+VDP_ADDR equ 0x99
+VDP_DATA equ 0x98
 
 ;-----------------------------------------------
 

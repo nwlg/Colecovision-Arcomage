@@ -46,6 +46,7 @@ scrolltext_main_loop:
 	pop		bc
 	djnz	scrolltext_main_loop
 	//di
+	
 	call	scrolltext_scroll_lines
 	//ei
 	
@@ -97,6 +98,9 @@ scroll_text_wait_until_space_is_released_2:
 
 
 
+
+
+
 init_text_buffer:
 	xor		a
 	ld		hl,text_buffer
@@ -127,131 +131,80 @@ scrolltext_init_colors:
 
 	ret
 	
+	
+	
+	
+	
+; Adapted from MSX CBIOS	
+setwrt:
+                di
+;        IF VDP != TMS99X8
+;                xor     a
+;               out     (VDP_ADDR),a
+;               ld      a,128+14
+;               out     (VDP_ADDR),a
+;        ENDIF
+
+                ld      a,l
+                out     (VDP_ADDR),a
+                ld      a,h
+                and     $3F
+                or      $40
+                out     (VDP_ADDR),a
+                ei
+
+        ret	
+
+
+; Adapted from MSX CBIOS
+myldirvm:
+                ex      de,hl
+;        IF VDP = TMS99X8
+                call    setwrt
+;        ELSE
+;                ld      a,(SCRMOD)
+;                cp      4
+;                jr      nc,ldirvm_new
+;                call    setwrt
+;                jr      ldirvm_cont
+;ldirvm_new:
+;                call    nsetwr
+;ldirvm_cont:
+;        ENDIF
+                ex      de,hl
+                dec     bc
+                inc     c
+                ld      a,b
+                ld      b,c
+                inc     a
+                ld      c,VDP_DATA
+myldirvm_lp:
+                otir
+                dec     a
+                jr      nz,myldirvm_lp
+ 
+                ex      de,hl
+                ret
+	
+	
 
 scrolltext_load_font:
 
 	/*
-	;This is really slow
 	ld		hl,font_buffer
 	ld		de,CHRTBL+(128*8)						;font starts at 128=A 129=blank 130=B ...
 	ld		bc,52*8									;416 bytes
-	call	0x005c
-	ld		a,2
-	
+	call	myldirvm;0x005c
+	*/
 	ld		hl,font_buffer
 	ld		de,CHRTBL+(128*8) + 256*8						;font starts at 128=A 129=blank 130=B ...
 	ld		bc,52*8	
-	call	0x005c
+	call	myldirvm;0x005c
 
 	ld		hl,font_buffer
 	ld		de,CHRTBL+(128*8)+ (256*8)*2						;font starts at 128=A 129=blank 130=B ...
 	ld		bc,52*8	
-	call	0x005c
-
-*/
-	;fast version!
-	
-	xor	a
-	ld		hl,CHRTBL+(128*8)
-
-	rlc	h
-	rla
-	rlc	h
-	rla
-	srl	h
-	srl	h
-	di
-	out	(#99),a
-	ld	a,14+128
-	out	(#99),a
-	ld	a,l
-	nop
-	out	(#99),a
-	ld	a,h
-	or	64
-	ei
-	out	(#99),a
-
-	
-	ld		hl,font_buffer
-	ld		c,0x98
-	ld		b,0
-	otir	
-
-	ld		hl,font_buffer+0xFF+1
-	ld		c,0x98
-	ld		b,0xC0
-	otir	
-	
-	
-	
-	xor	a
-	ld		hl,CHRTBL+(128*8)+ 256*8
-
-	rlc	h
-	rla
-	rlc	h
-	rla
-	srl	h
-	srl	h
-	di
-	out	(#99),a
-	ld	a,14+128
-	out	(#99),a
-	ld	a,l
-	nop
-	out	(#99),a
-	ld	a,h
-	or	64
-	ei
-	out	(#99),a	
-	
-
-	ld		hl,font_buffer
-	ld		c,0x98
-	ld		b,0
-	otir	
-
-	ld		hl,font_buffer+0xFF+1
-	ld		c,0x98
-	ld		b,0xC0
-	otir	
-
-
-
-
-
-	xor	a
-	ld		hl,CHRTBL+(128*8) + (256*8)*2
-
-	rlc	h
-	rla
-	rlc	h
-	rla
-	srl	h
-	srl	h
-	di
-	out	(#99),a
-	ld	a,14+128
-	out	(#99),a
-	ld	a,l
-	nop
-	out	(#99),a
-	ld	a,h
-	or	64
-	ei
-	out	(#99),a	
-	ld		hl,font_buffer
-	ld		c,0x98
-	ld		b,0
-	otir	
-
-	ld		hl,font_buffer+0xFF+1
-	ld		c,0x98
-	ld		b,0xC0
-	otir	
-
-
+	call	myldirvm;0x005c
 
 	ret
 	
@@ -259,52 +212,12 @@ scrolltext_load_font:
 	
 	
 scrolltext_dump_lines:
-/*
-	;slow as a turtle
+
 	ld		hl,text_buffer
 	ld		de,NAMTBL
 	ld		bc,32*22			;700 ish bytes
 	
-	call	0x005c
-*/
-
-	;fast version!
-	xor	a
-	ld		hl,NAMTBL
-
-	rlc	h
-	rla
-	rlc	h
-	rla
-	srl	h
-	srl	h
-	di
-	out	(#99),a
-	ld	a,14+128
-	out	(#99),a
-	ld	a,l
-	nop
-	out	(#99),a
-	ld	a,h
-	or	64
-	ei
-	out	(#99),a	
-	ld		hl,text_buffer
-	ld		c,0x98
-	ld		b,0
-	otir	
-
-	ld		hl,text_buffer+0xFF+1
-	ld		c,0x98
-	ld		b,0
-	otir	
-
-	ld		hl,text_buffer+(0xFF +1 ) * 2
-	ld		c,0x98
-	ld		b,0xc0
-	otir	
-
-
+	call	myldirvm;0x005c
 
 	ret
 
@@ -346,7 +259,7 @@ scroll_lines_loop:
 	ex		de,hl
 	add		hl,bc
 	ex		de,hl
-	pop		bc
+	pop		bc	
 	djnz	scroll_lines_loop
 	ret
 
@@ -401,7 +314,7 @@ scroll_text_load_ASCII:
 	ld		hl,txtscrolllin					;holds counter (up to 48)
 	ld		[hl],a
 	
-	ld		hl,graphics_buffer+(65*8)
+	ld		hl,graphics_buffer+(65*8) + (256*8)  ;second bank contains the complete font set
 	push	hl
 	ld		hl,text_buffer
 	push	hl

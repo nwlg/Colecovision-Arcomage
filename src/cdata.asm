@@ -139,7 +139,7 @@ main_menu_subtitle2:
 
 	
 main_menu_cursor:
-	db	40,42
+	db	41,42
 	
 main_menu_option0_txt:
 	db	"STORY MODE"
