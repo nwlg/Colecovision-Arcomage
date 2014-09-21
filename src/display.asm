@@ -1,3 +1,63 @@
+load_logo:
+	;patterns
+	ld		hl,logo_patterns
+	ld		de,graphics_buffer
+	call	unpack
+
+
+	ld		hl,graphics_buffer
+	ld		de,CHRTBL+(1*8)
+	ld		bc,60*8
+	call	0x5c
+
+	;colors
+	ld		hl,logo_patterns_colors
+	ld		de,graphics_buffer
+	call	unpack
+
+	ld		hl,graphics_buffer
+	ld		de,CLRTBL+(1*8)
+	ld		bc,60*8
+	call	0x5c
+
+	ret
+
+
+
+
+display_logo:
+	ld		hl,logo_scr
+	ld		de,graphics_buffer
+	call	unpack
+	
+	ld		b,4
+	ld		hl,graphics_buffer		
+	ld		de,NAMTBL+6
+	
+display_logo_loop:
+	push	bc	
+	push	hl
+	push	de
+		
+	ld		bc,19
+	call	0x5c
+
+	pop		hl		;de
+	ld		de,32
+	add		hl,de
+	ex		de,hl
+	
+	pop		hl
+	ld		bc,19
+	add		hl,bc
+		
+	pop		bc
+	djnz	display_logo_loop
+
+	ret
+
+
+
 
 	;card_detail_buffer LCARDART_F_TILE or RCARDART_F_TILE
 	;card_detail_buffer+1 color flag
@@ -2369,7 +2429,7 @@ init_main_menu:
 	
 	;extra graphics here
 	
-	
+	/*
 	ld		hl,main_menu_title				;title
 	ld		de,NAMTBL+MMENU_TITLE
 	ld		bc,8
@@ -2396,7 +2456,9 @@ init_main_menu:
 	ld		de,NAMTBL+MMENU_TITLE+(32*6)
 	ld		bc,9
 	call	0x005c
-
+*/
+	call	load_logo
+	call	display_logo
 	
 	
 	;options
@@ -2628,7 +2690,6 @@ load_battle_patterns:
 	ld 		de,CLRTBL+2*256*8
 	ld 		bc,2048
 	call 	0x005c		;copy to video memory
-
 
 	ret
 

@@ -1,3 +1,12 @@
+logo_patterns:
+	incbin	"binary_data/logo.bin.pletter.til"
+
+logo_patterns_colors:
+	incbin	"binary_data/logo.bin.pletter.col"
+
+logo_scr:
+	incbin	"binary_data/logo.bin.pletter.scr"
+
 battle_patterns:
 	incbin	"binary_data/battle_tiles.bin.pletter.til"
 

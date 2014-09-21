@@ -1,13 +1,11 @@
 scroll_text:
-
+	
 	call	scroll_text_load_ASCII
 
 	call	init_font_buffer
 	call	init_text_buffer
 	call	scrolltext_load_font
 	call	scrolltext_init_colors
-
-	
 
 	xor		a
 	ld		[txtscrolllin],a
@@ -21,8 +19,6 @@ scroll_text:
 	ld		[txt_ptr],hl
 	ld		a,1
 	ld		[odd],a
-
-	
 
 	ld		b,8
 

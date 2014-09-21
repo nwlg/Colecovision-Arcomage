@@ -27,6 +27,10 @@ CLIKSW equ 0xF3DB  ; bios click switch
 VDP_ADDR equ 0x99
 VDP_DATA equ 0x98
 
+
+DISSCR equ 0x41
+ENASCR equ 0x44
+
 ;-----------------------------------------------
 
 NUMBER_OF_CARDS	equ	102
@@ -270,6 +274,8 @@ BEGIN:
 	call 	screen2x16
 	
 	call	scroll_text
+	
+	call	cls_screen
 	
 	call	load_battle_patterns	
 	
@@ -871,7 +877,9 @@ battle_training_setup_set_enemy_deck:
 	
 	
 battle_common_setup:
+	call	DISSCR
 	
+	call	load_battle_patterns
 	call	init_vars_for_battle
 	
 ;	call	display_player_hand						;already displayed
@@ -911,6 +919,8 @@ battle_common_setup:
 	ld		a,[dump_flags]
 	or		0x5
 	ld		[dump_flags],a
+	
+	call	ENASCR
 	
 	ret
 	
