@@ -7,6 +7,10 @@ scroll_text:
 	call	scrolltext_load_font
 	call	scrolltext_init_colors
 
+	call	cls_screen
+	call	load_logo
+	call	display_logo
+
 	xor		a
 	ld		[txtscrolllin],a
 	ld		[dump_step],a
@@ -209,9 +213,9 @@ scrolltext_load_font:
 	
 scrolltext_dump_lines:
 
-	ld		hl,text_buffer
-	ld		de,NAMTBL
-	ld		bc,32*22			;700 ish bytes
+	ld		hl,text_buffer + (8*32)
+	ld		de,NAMTBL + (8*32)
+	ld		bc,32*22 - (32*8)			;700 ish bytes
 	
 	call	myldirvm;0x005c
 
