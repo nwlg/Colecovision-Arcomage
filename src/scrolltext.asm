@@ -198,12 +198,12 @@ scrolltext_load_font:
 	*/
 	ld		hl,font_buffer
 	ld		de,CHRTBL+(128*8) + 256*8						;font starts at 128=A 129=blank 130=B ...
-	ld		bc,52*8	
+	ld		bc,56*8	
 	call	myldirvm;0x005c
 
 	ld		hl,font_buffer
 	ld		de,CHRTBL+(128*8)+ (256*8)*2						;font starts at 128=A 129=blank 130=B ...
-	ld		bc,52*8	
+	ld		bc,56*8	
 	call	myldirvm;0x005c
 
 	ret
@@ -308,7 +308,7 @@ scroll_text_load_ASCII:
 
 	;graphics buffer holds unpacked game tiles. From graphics_buffer + (43*8)  to 22+26 (48) * 8
 		
-	;leave the copy (with blank lines) at text_buffer (set warning ... it's being used)
+	;leave the copy (with blank lines) on text_buffer (set warning ... it's being used)
 
 	ld		a,26
 	ld		hl,txtscrolllin					;holds counter (up to 48)
@@ -356,7 +356,7 @@ scroll_text_load_ASCII_loop:
 	ld		bc,7
 	ldir
 	
-	ld		hl,graphics_buffer+(44*8)		;ascii comma
+	ld		hl,graphics_buffer+(44*8) + (256*8)		;ascii comma
 	ld		de,text_buffer+(26*8*2)+8
 	ld		bc,8
 	ldir
@@ -368,7 +368,7 @@ scroll_text_load_ASCII_loop:
 	ld		bc,7
 	ldir
 	
-	ld		hl,graphics_buffer+(46*8)		;ascii dot
+	ld		hl,graphics_buffer+(46*8)  + (256*8)		;ascii dot
 	ld		de,text_buffer+(26*8*2)+16+8
 	ld		bc,8
 	ldir
