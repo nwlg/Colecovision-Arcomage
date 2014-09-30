@@ -84,6 +84,10 @@ RCARDART_FONT_CHAR_SPACE	equ	160
 
 FONT_OFFSET_LEFT_CARD		equ 48
 FONT_OFFSET_RIGHT_CARD		equ	96
+SHOP_RED_FONT_OFFSET		equ FONT_OFFSET_LEFT_CARD
+SHOP_GREEN_FONT_OFFSET		equ FONT_OFFSET_RIGHT_CARD
+SHOP_BLUE_FONT_OFFSET		equ 144
+
 
 PLAYER_CARD_DETAIL_CH_BLK1 	equ CHRTBL + (LCARDART_F_TILE * 8)
 CPU_CARD_DETAIL_CH_BLK1    	equ CHRTBL + (RCARDART_F_TILE * 8)
@@ -180,11 +184,11 @@ BATTLE_PLAYER_LOSES	equ	NAMTBL + (32*10)+10
 ;shop
 SHOP_TITLE					equ	15
 SHOP_CARDSINDECK			equ	90
-SHOP_CARDSINDECK_COUNTER	equ	219
+SHOP_CARDSINDECK_COUNTER	equ	(4*32)+27
 SHOP_CARDSOWNER				equ	314
-SHOP_CARDSOWNER_COUNTER		equ	411
+SHOP_CARDSOWNER_COUNTER		equ	(9*32)+27
 SHOP_COINS					equ	506
-SHOP_COINS_COUNTER			equ	571
+SHOP_COINS_COUNTER			equ	(14*32)+27
 SHOP_CARD_DETAIL			equ	111
 SHOP_FILTER_CARDS			equ	652
 SHOP_FILTER					equ	625
@@ -278,7 +282,7 @@ BEGIN:
 	call	cls_screen
 	
 	call	load_battle_patterns	
-	
+	;call	shop_load_patterns
 	;call	show_all_patterns
 	;jr		$-4
 	
@@ -1335,9 +1339,6 @@ cpu_turn_discard_not_FX:
 cpu_turn_discard_end:
 	pop		af						;a = card position in hand
 	call	discard_cpu_card
-	
-	
-	
 
 
 	ld		a,[forced_to_drop]							;it could be 0,1 or 2

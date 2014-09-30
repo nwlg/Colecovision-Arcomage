@@ -436,10 +436,10 @@ print_filter_print_pos1:
 	ld		a,[shop_filter]
 	dec		a
 	jr		nz,print_filter_pos2_greyout
-	ld		hl,shop_filter_brown
+	ld		hl,shop_filter_red
 	jr		print_filter_print_pos2
 print_filter_pos2_greyout:
-	ld		hl,shop_filter_brown_greyout
+	ld		hl,shop_filter_red_greyout
 print_filter_print_pos2:	
 	call	print_filter_color
 	
@@ -529,8 +529,68 @@ print_filter_color_loop:
 
 
 
+;TODO: load_battle_patterns	& shop_load_patterns are common
+shop_load_patterns:
+	ld		hl,shop_patterns
+	ld		de,graphics_buffer
+	call	unpack
+
+
+	ld 		hl,graphics_buffer
+	ld 		de,CHRTBL
+	ld 		bc,2048 
+	call 	0x005c		;copy to video memory
+
+	ld 		hl,graphics_buffer+256*8
+	ld 		de,CHRTBL+256*8
+	ld 		bc,2048
+	call 	0x005c		;copy to video memory
+
+	ld 		hl,graphics_buffer+2*256*8
+	ld 		de,CHRTBL+2*256*8
+	ld 		bc,2048;1640
+	call 	0x005c		;copy to video memory
+
+
+;colors
+	ld		hl,shop_patterns_colors
+	ld		de,graphics_buffer
+	call	unpack
+
+	ld 		hl,graphics_buffer
+	ld 		de,CLRTBL
+	ld 		bc,2048 
+	call 	0x005c		;copy to video memory
+
+	ld 		hl,graphics_buffer+256*8
+	ld 		de,CLRTBL+256*8
+	ld 		bc,2048
+	call 	0x005c		;copy to video memory
+
+	ld 		hl,graphics_buffer+2*256*8
+	ld 		de,CLRTBL+2*256*8
+	ld 		bc,2048
+	call 	0x005c		;copy to video memory
+
+	ret
+
+
+
 
 shop_display_init_screen:
+
+	;load base blank screen
+	call	shop_load_screen
+	
+	call	print_filter
+	call	print_shop_counters
+	call	shop_print_deck
+	
+	call	display_update_shop
+
+
+/*
+
 	;title
 	;///////////////////////////////////TODO: refactor in one function
 	ld		b,3
@@ -730,6 +790,7 @@ shop_display_init_screen_border_card_detail_loop:
 	call	print_shop_action
 	call	display_shop_action
 
+*/
 
 
 	ret
@@ -801,258 +862,68 @@ shop_display_card_detail_card_loop:
 ;just one card
 ;hl	buffer dest
 ;a card number
-shop_print_card:
+shop_print_card_top:
 
 	ld		[tmp_buffer3],a			;save card number for a while
 	ld		[tmp_buffer3+1],hl		;same hl (dest)
-	
+
 	call	get_card_address
 	push	hl
 	pop		iy						;iy	card
 
-	
-	
-	ld		hl,player_deck_status
-	ld		d,0
-	ld		e,a
-	add		hl,de
-	;dec		hl
-	ld		d,[hl]					;d=actual card status (owner , in deck)	
-
+	;color?
 	ld		a,[iy+1]				;a=card flags
-	;push	af						;(*3)
-	and		00111111b				;delete default status flags 
-	or		d						;or actual status flags
+	bit		0,a						;red?
+	jr		nz,shop_print_card_red
+	bit		1,a						;blue?
+	jr		nz,shop_print_card_blue
+	;green!
+	ld		hl,shop_topcards_template+60			;TODO: explain why +0 +30 +60 (card tops templates)
+	ld		c,SHOP_GREEN_FONT_OFFSET
+	push	bc
+	jr		shop_print_card_color_set
+shop_print_card_red:
+	ld		hl,shop_topcards_template
+	ld		c,SHOP_RED_FONT_OFFSET
+	push	bc
+	jr		shop_print_card_color_set
+shop_print_card_blue:
+	ld		hl,shop_topcards_template+30
+	ld		c,SHOP_BLUE_FONT_OFFSET
+	push	bc
 
-	ld		[tmp_buffer3+3],a		;saving flags
-	
-	
-	
-	
-	ld		a,[iy+2]				
-	ld		[tmp_buffer3+4],a		;saving weight (base price)
+shop_print_card_color_set:	
+	ld		de,[tmp_buffer3+1]
+	ld		bc,30
+	ldir	
 
-	ld		de,[tmp_buffer3+1]		;dest
-	ld		hl,shop_card_top
-	ld		bc,0x000a
-	ldir							;prints card top			line1
-
-	ld		hl,[tmp_buffer3+1]		;dest base
-	ld		d,0
-	ld		e,10
-	add		hl,de					;hl points at second line dest
-	xor		a
-	ld		[hl],a
-	inc		hl
-	ld		[hl],a					;two blanks after top card bar , end of line1
-	inc		hl
 	
-	ld		a,CARD_LEFT_TILE		;begin line2
-	ld		[hl],a
-	inc		hl	
 	
-	ld		d,[iy+21]
-	ld		e,[iy+20]				;de pointer to card title
-	push	de
-	pop		ix						;ix src set
-									;hl dest set				
-	ld		a,1						;number of lines (just 1)	
-	call	print_string0_mem		;		
-	ld		[tmp_buffer3+5],a		;saving if zero was found in that text
-				
-				
-	ld		hl,[tmp_buffer3+1]		;dest base
-	ld		d,0
-	ld		e,21	
-	add		hl,de					;hl points at right card border (second card line)
-	ld		a,CARD_RIGHT_TILE
-	ld		[hl],a
-	inc		hl						;hl next dest address to write 
-	
-	ld		a,[tmp_buffer3+3]		;a=flags
-	bit		6,a						;owned?
-	jr		z,shop_print_card_not_owned_line2
-	;owned, color?
-	bit		0,a
-	jr		nz,shop_print_card_brown_line2
-	bit		1,a
-	jr		nz,shop_print_card_blue_line2
-	;green
-	ld		a,SHOP_TOKEN_GREEN_OFFSET
-	jr		shop_print_card_owned_line2_in_or_out
-shop_print_card_brown_line2:
-	ld		a,SHOP_TOKEN_BROWN_OFFSET
-	jr		shop_print_card_owned_line2_in_or_out
-shop_print_card_blue_line2:
-	ld		a,SHOP_TOKEN_BLUE_OFFSET
-
-shop_print_card_owned_line2_in_or_out:
-	push	af
-	ld		a,[tmp_buffer3+3]		;a=flags
-	ld		d,a						;d=flags
-	bit		7,d						;in deck?
-	jr		z,shop_print_card_owned_greyout_line2
-	;is in deck
-	ld		d,SHOP_TOKEN_BLUE
-	jr		shop_print_card_owned_print_line2
-shop_print_card_owned_greyout_line2:	
-	;is not in deck
-	ld		d,SHOP_TOKEN_BLUE_GREYOUT
-	
-shop_print_card_owned_print_line2:
-	pop		af
-	add		a,d						;base (d (grey or not) + (a offset)
-	ld		[hl],a
-	inc		a
-	inc		hl
-	ld		[hl],a
-	jr		shop_print_card_line3
-
-shop_print_card_not_owned_line2:	
-	xor		a
-	ld		[hl],a
-	inc		hl
-	ld		[hl],a
-
-shop_print_card_line3:
-	inc		hl						;don't forget it!!!
-	ld		a,CARD_LEFT_TILE
-	ld		[hl],a
-	inc		hl	
-	
-	push	hl
-	
+	;write card title	
 	ld		h,[iy+21]
-	ld		l,[iy+20]				;de pointer to card title
+	ld		l,[iy+20]					;hl=pointer to the title
 	
-	ld		d,0
-	ld		e,8
+	push	hl
+	pop		ix							;ix title text address, src
 	
+	ld		hl,[tmp_buffer3+1]
+	ld		bc,11
+	add		hl,bc						;hl = buffer dest + 1
+				
+	pop		bc							;c holds font offset
+										;c already set
+	ld		a,2							;number of lines
+	ld		b,2							;bytes to skip after every line
+	
+	call	print_string0_mem_with_skip	;title
+	
+
+	;leave hl ready for next buffer address to write
+	ld		hl,[tmp_buffer3+1]
+	ld		de,30
 	add		hl,de
-	push	hl
-	pop		ix						;ix src set
-
-	pop		hl
-	;if [tmp_buffer2+5] contains zero, just erase 8 places
-									;hl dest set			
-	ld		a,[tmp_buffer3+5]
-	and		a
-	jr		z,shop_print_card_just_delete_title_line3
 	
-	ld		a,1						;number of lines (just 1)	
-	call	print_string0_mem		;print title second line (card line 3)
-	jr		shop_print_card_just_after_title_line3
 	
-shop_print_card_just_delete_title_line3:
-	xor		a
-	ld		[hl],a
-	REPEAT	7						;TODO: optimize!	
-	inc		hl
-	ld		[hl],a
-	ENDREPEAT
-shop_print_card_just_after_title_line3:	
-	
-	ld		hl,[tmp_buffer3+1]		;dest base
-	ld		d,0
-	ld		e,33	
-	add		hl,de					;hl points at right card border (second card line)
-	ld		a,CARD_RIGHT_TILE
-	ld		[hl],a
-	inc		hl						;hl next dest address to write 
-
-	
-;--------------
-	ld		a,[tmp_buffer3+3]		;a=flags
-	bit		6,a						;owned?
-	jr		z,shop_print_card_not_owned_line3
-	;owned, color?
-	bit		0,a
-	jr		nz,shop_print_card_brown_line3
-	bit		1,a
-	jr		nz,shop_print_card_blue_line3
-	;green
-	ld		a,SHOP_TOKEN_GREEN_OFFSET+2
-	jr		shop_print_card_owned_line3_in_or_out
-shop_print_card_brown_line3:
-	ld		a,SHOP_TOKEN_BROWN_OFFSET+2
-	jr		shop_print_card_owned_line3_in_or_out
-shop_print_card_blue_line3:
-	ld		a,SHOP_TOKEN_BLUE_OFFSET+2
-
-shop_print_card_owned_line3_in_or_out:
-	push	af
-	ld		a,[tmp_buffer3+3]		;a=flags
-	ld		d,a						;d=flags
-	bit		7,d						;in deck?
-	jr		z,shop_print_card_owned_greyout_line3
-	;is in deck
-	ld		d,SHOP_TOKEN_BLUE
-	jr		shop_print_card_owned_print_line3
-shop_print_card_owned_greyout_line3:	
-	;is not in deck
-	ld		d,SHOP_TOKEN_BLUE_GREYOUT
-	
-shop_print_card_owned_print_line3:
-	pop		af
-	add		a,d						;base (d (grey or not) + (a offset)
-	ld		[hl],a
-	inc		a
-	inc		hl
-	ld		[hl],a
-	jr		shop_print_card_line4
-
-shop_print_card_not_owned_line3:	
-;set cost pointer
-	ld		a,[tmp_buffer3+4]		;a=card weight
-	push	hl
-	call	get_card_price
-	pop		hl
-	;hl is already set
-	push	hl
-	call	calc_two_digits_counter_dest_hl
-	pop		hl
-	inc		hl 						;move two digits (two mem positions), this is the first ...
-shop_print_card_line4:
-	inc		hl
-	ld		a,CARD_LEFT_TILE		;begin line2
-	ld		[hl],a
-	inc		hl	
-
-	ld		a,[tmp_buffer3+3]		;a=flags
-	bit		0,a
-	jr		nz,shop_print_card_brown_line4
-	bit		1,a
-	jr		nz,shop_print_card_blue_line4
-	;green
-	ld		a,GREEN_SQUARE_CORNER_NW
-	jr		shop_print_card_colorbar_line4
-shop_print_card_brown_line4:
-	ld		a,BROWN_SQUARE_CORNER_NW
-	jr		shop_print_card_colorbar_line4
-shop_print_card_blue_line4:
-	ld		a,BLUE_SQUARE_CORNER_NW
-
-shop_print_card_colorbar_line4:
-	ld		[hl],a
-	push	af
-	add		a,SQUARE_OFFSET_UP
-	REPEAT	6
-	inc		hl
-	ld		[hl],a
-	ENDREPEAT
-	inc		hl	
-	pop		af
-	add		a,SQUARE_OFFSET_CORNER_NE				;may be inc a as well
-	ld		[hl],a
-	inc		hl
-	ld		a,CARD_RIGHT_TILE
-	ld		[hl],a
-	inc		hl						
-	xor		a
-	ld		[hl],a
-	inc		hl
-	;and finally...
-	ld		[hl],a	
 	
 	ret
 
@@ -1071,39 +942,39 @@ shop_print_deck:
 
 	push	ix
 	ld		hl,shop_card_deck_buffer
-	call	shop_print_card
+	call	shop_print_card_top
 
 	pop		ix
 	push	ix
-	inc		hl
+	;inc		hl
 	ld		a,[ix+1]
-	call	shop_print_card
+	call	shop_print_card_top
 
 	pop		ix
 	push	ix
-	inc		hl
+	;inc		hl
 	ld		a,[ix+2]
-	call	shop_print_card
+	call	shop_print_card_top
 
 
 	pop		ix
 	push	ix
-	inc		hl
+	;inc		hl
 	ld		a,[ix+3]
-	call	shop_print_card
+	call	shop_print_card_top
 
 
 	pop		ix
 	push	ix
-	inc		hl
+	;inc		hl
 	ld		a,[ix+4]
-	call	shop_print_card
+	call	shop_print_card_top
 
 
 	pop		ix
-	inc		hl
+	;inc		hl
 	ld		a,[ix+5]
-	call	shop_print_card
+	call	shop_print_card_top
 	
 	ret
 
@@ -1111,7 +982,7 @@ shop_print_deck:
 	;render from shop_card_deck_buffer (display)
 shop_display_deck:
 
-	ld		bc,0x1800			;24 lines
+	ld		b,18			;18 lines
 	
 	ld		hl,shop_card_deck_buffer	
 	ld		de,NAMTBL
@@ -1120,11 +991,11 @@ shop_display_deck_loop:
 	push	hl
 	push	de
 		
-	ld		bc,0x000c			;12 tiles
+	ld		bc,0x000a			;10 tiles
 	call 	0x005c
 	
 	
-	ld		b,0
+	ld		b,0				;TODO: I am sure I can do this better!!!. Very old code
 	ld		c,32
 	pop		hl				;old de value
 	add		hl,bc
@@ -1133,7 +1004,7 @@ shop_display_deck_loop:
 	
 	pop		hl
 	ld		b,0
-	ld		c,12
+	ld		c,10
 	add		hl,bc			;src=src+12
 	
 	pop		bc
@@ -2617,8 +2488,19 @@ Num2:
 
 
 
+;TODO: its common with load_battle_screen
+shop_load_screen:
 
+	ld		hl,shop_screen
+	ld		de,graphics_buffer
+	call	unpack
+	
+	ld 		hl,graphics_buffer
+	ld 		de,NAMTBL
+	ld 		bc,24*32
+	call 	0x005c		;copy to video memory
 
+	ret
 
 
 

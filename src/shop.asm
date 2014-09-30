@@ -1,6 +1,42 @@
 
 ;shop routines
 
+;populates shop_topcards_template
+shop_load_topcard_template:
+	;red template (30 tiles)
+	ld		hl,shop_red_card
+	ld		de,graphics_buffer
+	call	unpack
+	
+	ld		hl,graphics_buffer
+	ld		de,shop_topcards_template
+	ld		bc,30
+	ldir
+
+	;blue template (30 tiles)
+	ld		hl,shop_blue_card
+	ld		de,graphics_buffer
+	call	unpack
+	
+	ld		hl,graphics_buffer
+	ld		de,shop_topcards_template+30
+	ld		bc,30
+	ldir
+
+	;green template (30 tiles)
+	ld		hl,shop_green_card
+	ld		de,graphics_buffer
+	call	unpack
+	
+	ld		hl,graphics_buffer
+	ld		de,shop_topcards_template+60
+	ld		bc,30
+	ldir
+
+
+	ret
+
+
 ;copies from rom deck status to ram
 init_player_deck_status:
 	ld		b,MAX_CARDS_GAME+1

@@ -48,8 +48,9 @@ shop_cards_owned:		equ	shop_cards_in_deck		+ 1 ;1
 shop_coins:				equ	shop_cards_owned		+ 1 ;2
 shop_filter:			equ	shop_coins				+ 2	;1	;0 all, 1 brown 2 blue 3 green 
 shop_action:			equ	shop_filter				+ 1	;5	;action message
+shop_topcards_template:	equ	shop_action				+ 5 ;90
 
-mmenu_option:			equ	shop_action				+ 5	;1	;0-first,..
+mmenu_option:			equ	shop_topcards_template	+ 90	;1	;0-first,..
 
 quest_current_enemy:	equ	mmenu_option			+ 1	;1	;0-first evil mage, 1-second ....
 quest_battle:			equ	quest_current_enemy		+ 1	;1	;0-training , 1-quest battle

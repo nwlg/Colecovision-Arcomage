@@ -27,6 +27,26 @@ left_blank_card:
 
 right_blank_card:
 	incbin	"binary_data/blank_right_card.bin.pletter.scr"
+	
+shop_patterns:	
+	incbin	"binary_data/shop_tiles.bin.pletter.til"
+
+shop_patterns_colors:
+	incbin	"binary_data/shop_tiles.bin.pletter.col"
+	
+shop_screen:
+	incbin	"binary_data/shop_screen.bin.pletter.scr"
+	
+shop_red_card:
+	incbin	"binary_data/shop_red_card.bin.pletter.scr"
+	
+shop_blue_card:
+	incbin	"binary_data/shop_blue_card.bin.pletter.scr"
+
+shop_green_card:
+	incbin	"binary_data/shop_green_card.bin.pletter.scr"
+
+
 
 
 minicard_brown:
@@ -52,33 +72,33 @@ minicard_green_greyedout:
 
 
 shop_filter_all:
-	db	1,8,2,20,11,  5,7,6,24,15,  5,7,6,24,15,  3,9,4,22,13
+	db	1,2,3,23,13,  4,5,6,26,16,  4,7,6,26,16,  8,9,10,30,20
 	
-shop_filter_brown:
-	db	10,17,11,11,11,  14,16,15,15,15,  14,16,15,15,15,  12,18,13,13,13
+shop_filter_red
+	db	1,2,3,3,3, 4,5,6,6,6, 4,7,6,6,6, 8,9,10,10,10
 
 shop_filter_blue:
-	db	1,8,2,2,2, 5,7,6,6,6, 5,7,6,6,6, 3,9,4,4,4
+	db	21,22,23,23,23, 24,25,26,26,26, 24,27,26,26,26, 28,29,30,30,30
 
 shop_filter_green:
-	db	19,26,20,20,20, 23,25,24,24,24, 23,25,24,24,24, 21,27,22,22,22
+	db	11,12,13,13,13, 14,15,16,16,16, 14,17,16,16,16, 18,19,20,20,20
 
 
 
 shop_filter_all_greyout:
-	db	154,161,155,173,164,  158,160,159,177,168,  158,160,159,177,168,  156,162,157,175,166 
+	db	31,32,33,53,43,  34,35,36,56,46,  34,37,36,56,46,  38,39,40,60,50
 
-shop_filter_brown_greyout:
-	db	163,170,164,164,164, 167,169,168,168,168,  167,169,168,168,168, 165,171,166,166,166
+shop_filter_red_greyout:
+	db	31,32,33,33,33,  34,35,36,36,36,  34,37,36,36,36,  38,39,40,40,40
 
 shop_filter_blue_greyout:
-	db	154,161,155,155,155, 158,160,159,159,159, 158,160,159,159,159, 156,162,157,157,157
+	db	51,52,53,53,53, 54,55,56,56,56, 54,57,56,56,56, 58,59,60,60,60
 
 shop_filter_green_greyout:
-	db	172,179,173,173,173, 176,178,177,177,177, 176,178,177,177,177, 174,180,175,175,175
+	db	41,42,43,43,43, 44,45,46,46,46, 44,47,46,46,46, 48,49,50,50,50
 
 
-
+/*
 shop_card_top:
 	db	CARD_NW_TILE
 	REPEAT	8
@@ -106,7 +126,7 @@ shop_card_green_topborder:
 	db	GREEN_SQUARE_CORNER_NW+SQUARE_OFFSET_UP
 	ENDREPEAT
 	db	GREEN_SQUARE_CORNER_NW+SQUARE_OFFSET_CORNER_NE
-
+*/
 
 
 drop_text:
