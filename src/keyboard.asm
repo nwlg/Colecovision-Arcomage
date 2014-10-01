@@ -173,7 +173,7 @@ shop_keyboard_polling_KEY_DOWN_Filter_set:
 	call	shop_print_deck
 	;update	card detail
 	ld		a,[shop_card_list+3]
-	call	shop_print_card_detail
+	call	shop_print_card_details_mem
 
 
 
@@ -211,7 +211,7 @@ shop_keyboard_polling_KEY_UP_Filter_set:
 	call	shop_print_deck
 	;update	card detail
 	ld		a,[shop_card_list+3]
-	call	shop_print_card_detail
+	call	shop_print_card_details_mem
 
 
 	jr		shop_keyboard_polling_end

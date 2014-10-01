@@ -586,6 +586,9 @@ shop_display_init_screen:
 	call	print_shop_counters
 	call	shop_print_deck
 	
+	ld		a,[shop_card_list+3]
+	call	shop_print_card_details_mem
+	
 	call	display_update_shop
 
 
@@ -761,7 +764,7 @@ shop_display_init_screen_border_card_detail_loop:
 	ld		hl,shop_card_list+3
 	ld		a,[hl]											;middle card
 		
-	call	shop_print_card_detail
+	call	shop_print_card_details_mem
 	call	shop_display_card_detail
 
 
@@ -797,24 +800,106 @@ shop_display_init_screen_border_card_detail_loop:
 
 
 
-
-
-;prints shop card detail on memory (and card art)
 ;a card number
-shop_print_card_detail:
+;card_detail_buffer will hold the card ready to be displayed
+shop_print_card_details_mem:
+	
 	call	get_card_address								;hl = card record address
 	push	hl
-												
-	ld		e,LCARDART_F_TILE								;we use left card from the battle	
-	ld		hl,tmp_buffer
-	ld		[pointer_to_buffer],hl
-	pop		hl
-	push	hl
-	call	print_card_mem
 	
+	pop		iy
+	ld		a,[iy+1]										;a = card flags
+	
+	bit		0,a
+	jr		nz,shop_print_card_details_mem_red
+	bit		1,a
+	jr		nz,shop_print_card_details_mem_blue
+	;green
+	ld		hl,shop_green_card
+	ld		c,SHOP_GREEN_FONT_OFFSET
+	push	bc	
+	jr	shop_print_card_details_mem_color_set
+shop_print_card_details_mem_red:
+	ld		hl,shop_red_card
+	ld		c,SHOP_RED_FONT_OFFSET
+	push	bc	
+	jr	shop_print_card_details_mem_color_set
+shop_print_card_details_mem_blue:	
+	ld		hl,shop_blue_card
+	ld		c,SHOP_BLUE_FONT_OFFSET
+	push	bc	
+	
+shop_print_card_details_mem_color_set:	
+	ld		de,card_detail_buffer
+	
+	push	iy
+	call	unpack
+	pop		iy
+	
+	
+	;load card art on card_art_buffer+1	
+	push	iy
 	pop		ix
-	ld		a,LCARDART_F_TILE
+					;a is not needed
+	push	iy
 	call	load_card_art_ram
+	pop		iy
+	
+	;write card title	
+	ld		h,[iy+21]
+	ld		l,[iy+20]					;hl=pointer to the title
+	
+	push	hl
+	pop		ix							;ix title text address, src
+	ld		hl,card_detail_buffer+11	;hl dest
+										;c already set
+	ld		a,2							;number of lines
+	pop		bc
+	push	bc							;save c for later use
+	ld		b,2							;bytes to skip after every line
+
+	call	print_string0_mem_with_skip	;title
+	
+	
+	
+	;write card text
+	ld		h,[iy+23]
+	ld		l,[iy+22]
+
+	push	hl
+	pop		ix							;ix src	
+	ld		hl,card_detail_buffer+91	;hl dest
+										;c already set
+	ld		a,5							;number of lines
+	pop		bc
+	push	bc
+	ld		b,2							;bytes to skip at the end of every single line
+
+	call	print_string0_mem_with_skip	;print txt in buffer
+
+	
+	;write cost value
+	ld		a,[iy+3]					;a=card cost
+	ld		hl,graphics_buffer			;dest for two ascii digits
+		
+	call	calc_two_digits_counter_dest_hl			
+
+	ld		hl,graphics_buffer+2
+	xor		a
+	ld		[hl],a						;set 0 to know when string is finished (if not it's gonna write a long line and not just two digits)
+	;and send to buffer
+	
+	ld		hl,graphics_buffer
+	push	hl
+	pop		ix							;ix src	
+	ld		hl,card_detail_buffer+141+6;hl dest
+										;c already set
+	ld		a,1							;number of lines
+	pop		bc
+	ld		b,2							;bytes to skip at the end of every single line					;TODO: probably not needed
+
+	call	print_string0_mem_with_skip	;print txt in buffer
+	
 
 	ret
 
@@ -822,18 +907,17 @@ shop_print_card_detail:
 
 
 
-
-
+;card_detail_buffer, card_art_buffer+1 and card_art_buffer_color must be populated
 shop_display_card_detail:
-	ld		hl,tmp_buffer+1
-	ld		de,NAMTBL+SHOP_CARD_DETAIL+32+1
+	ld		hl,card_detail_buffer
+	ld		de,NAMTBL+(32*2)+16
 
 
-	ld		a,14				;14 lines
+	ld		a,16				;16 lines
 shop_display_card_detail_card_loop:
 	push	af
 	ld		b,0
-	ld		c,8
+	ld		c,10
 	push	hl					
 	push	de					;save memsrc vramdest  
 
@@ -846,13 +930,36 @@ shop_display_card_detail_card_loop:
 	push	hl
 	pop		de		;de=de+32
 
-	ld		bc,0x8
+	ld		bc,10
 	pop		hl
-	add		hl,bc	;hl=hl+8
+	add		hl,bc	;hl=hl+10
 
 	pop		af
 	dec		a
 	jr		nz,shop_display_card_detail_card_loop
+	
+	
+	;load card art on vram
+	ld		hl,card_art_buffer+1
+	ld		de,CHRTBL+8
+	ld		bc,12*8
+	call	0x005c
+
+	ld		hl,card_art_buffer+1+(8*12)
+	ld		de,CHRTBL+8 + (256*8)
+	ld		bc,12*8
+	call	0x005c
+	
+	;color
+	ld		hl,card_art_buffer_color
+	ld		de,CLRTBL+8
+	ld		bc,12*8
+	call	0x005c
+
+	ld		hl,card_art_buffer_color+(8*12)
+	ld		de,CLRTBL+8 + (256*8)
+	ld		bc,12*8
+	call	0x005c
 
 	ret
 

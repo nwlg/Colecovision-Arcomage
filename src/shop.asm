@@ -164,8 +164,7 @@ shop_filter_leftright_common_code_color:
 	call	shop_print_deck
 	;update	card detail
 	ld		a,[shop_card_list+1]
-	call	shop_print_card_detail
-
+	call	shop_print_card_details_mem
 
 
 	ret
