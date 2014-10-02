@@ -93,6 +93,23 @@ card_color12:
 	incbin "binary_data/foundations.bin.pletter.col"
 
 
+card_graph14:
+	dw	card_color14
+card_tiles14:
+	incbin "binary_data/secretroom.bin.pletter.til"
+card_color14:
+	incbin "binary_data/secretroom.bin.pletter.col"
+
+
+
+card_graph15:
+	dw	card_color15
+card_tiles15:
+	incbin "binary_data/earthquake.bin.pletter.til"
+card_color15:
+	incbin "binary_data/earthquake.bin.pletter.col"
+
+
 
 card_graph16:
 	dw	card_color16
@@ -180,4 +197,20 @@ card_color30:
 	incbin "binary_data/rockgarden.bin.pletter.col"
 
 
+card_graph31:
+	dw	card_color31
+card_tiles31:
+	incbin "binary_data/floodwater.bin.pletter.til"
+card_color31:
+	incbin "binary_data/floodwater.bin.pletter.col"
+
+
+
+
+card_graph62:
+	dw	card_color62
+card_tiles62:
+	incbin "binary_data/dragonseye.bin.pletter.til"
+card_color62:
+	incbin "binary_data/dragonseye.bin.pletter.col"
 
