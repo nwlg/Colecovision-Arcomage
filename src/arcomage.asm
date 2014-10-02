@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -192,7 +192,7 @@ SHOP_COINS_COUNTER			equ	(14*32)+27
 SHOP_CARD_DETAIL			equ	111
 SHOP_FILTER_CARDS			equ	652
 SHOP_FILTER					equ	625
-SHOP_ACTION					equ	460-32
+SHOP_ACTION					equ	(9*32) + 11
 
 SHOP_TOKEN_BLUE_OFFSET		equ	0
 SHOP_TOKEN_BROWN_OFFSET		equ	9
@@ -200,6 +200,16 @@ SHOP_TOKEN_GREEN_OFFSET		equ	18
 
 SHOP_TOKEN_BLUE				equ	1
 SHOP_TOKEN_BLUE_GREYOUT		equ	154
+
+SHOP_TILE_ARROW_IN			equ	251
+SHOP_TILE_ARROW_OUT			equ 63
+SHOP_TILE_CARDS_INOUT		equ	60
+
+SHOP_ARROW_TOP				equ 58
+SHOP_ARROW_BOTTOM			equ 59
+
+SHOP_WORD_BUY				equ 64
+
 
 ;----------------------------------------------
 ;main menu
@@ -2912,23 +2922,7 @@ init_vars:
 		
 	ld		a,1
 	ld		[cpu_quarry_value],a
-/*
-	ld		hl,player_hand
-	ld		[hl++],0	
-	ld		[hl++],81
-	ld		[hl++],66
-	ld		[hl++],17
-	ld		[hl++],1
-	ld		[hl++],17
 
-	ld		hl,cpu_hand
-	ld		[hl++],1	
-	ld		[hl++],9
-	ld		[hl++],11
-	ld		[hl++],16
-	ld		[hl++],2
-	ld		[hl++],8
-*/	
 	ld		hl,cursor_data
 	ld		[hl++],0
 	ld		[hl],0

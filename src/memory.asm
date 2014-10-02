@@ -47,8 +47,9 @@ shop_cards_in_deck:		equ	enemy_current_deck_pointer	+ 2	;1
 shop_cards_owned:		equ	shop_cards_in_deck		+ 1 ;1
 shop_coins:				equ	shop_cards_owned		+ 1 ;2
 shop_filter:			equ	shop_coins				+ 2	;1	;0 all, 1 brown 2 blue 3 green 
-shop_action:			equ	shop_filter				+ 1	;5	;action message
-shop_topcards_template:	equ	shop_action				+ 5 ;90
+shop_action:			equ	shop_filter				+ 1	;8	;action message
+shop_topcards_template:	equ	shop_action				+ 8 ;90
+;shop_flashing_flags:	equ	shop_topcards_template	+ 90;1	
 
 mmenu_option:			equ	shop_topcards_template	+ 90	;1	;0-first,..
 
@@ -101,10 +102,16 @@ slotvar: 				equ txtscrolllin			+ 1 ;1 My Rom slot
 
 ;redrawing flags
 dump_flags				equ	slotvar					+ 1
+;battle
 ;0x1->left card
 ;0x2->right card
 ;0x4->towers and walls
-;0x8->
+;shop
+;0x1->card detail
+;0x2->topcards
+;0x4->filter
+;0x8->action
+;16->counters
 
 
 IF DEBUG_MODE==1

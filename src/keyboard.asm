@@ -82,7 +82,7 @@ shop_keyboard_polling:
 	ld		hl,KEY_UP
 	call	get_keyboard
 	and		a
-	jr		nz,shop_keyboard_polling_KEY_UP
+	jr.		nz,shop_keyboard_polling_KEY_UP
 
 	ld		hl,KEY_LEFT
 	call	get_keyboard
@@ -118,6 +118,10 @@ shop_keyboard_polling_KEY_RIGHT:
 	call	shop_move_filter_right
 	
 	call	shop_filter_leftright_common_code
+	;update flags
+	ld		a,[dump_flags]
+	or		00001111b
+	ld		[dump_flags],a
 
 	jr.		shop_keyboard_polling_end
 
@@ -130,7 +134,7 @@ shop_keyboard_polling_KEY_LEFT:
 
 	call	keyboard_proccess_key
 	and		a
-	jr		z,shop_keyboard_polling_end					;key still pressed , exit
+	jr.		z,shop_keyboard_polling_end					;key still pressed , exit
 
 	;update filter left
 
@@ -139,9 +143,12 @@ shop_keyboard_polling_KEY_LEFT:
 	call	shop_move_filter_left
 
 	call	shop_filter_leftright_common_code
+	;update flags
+	ld		a,[dump_flags]
+	or		00001111b
+	ld		[dump_flags],a
 
-
-	jr		shop_keyboard_polling_end
+	jr.		shop_keyboard_polling_end
 
 
 shop_keyboard_polling_KEY_DOWN:
@@ -149,7 +156,7 @@ shop_keyboard_polling_KEY_DOWN:
 
 	call	keyboard_proccess_key
 	and		a
-	jr		z,shop_keyboard_polling_end					;key still pressed , exit
+	jr.		z,shop_keyboard_polling_end					;key still pressed , exit
 
 
 	;update card deck down
@@ -174,8 +181,10 @@ shop_keyboard_polling_KEY_DOWN_Filter_set:
 	;update	card detail
 	ld		a,[shop_card_list+3]
 	call	shop_print_card_details_mem
-
-
+	;update flags
+	ld		a,[dump_flags]
+	or		00001011b
+	ld		[dump_flags],a
 
 	jr		shop_keyboard_polling_end
 	
@@ -212,7 +221,10 @@ shop_keyboard_polling_KEY_UP_Filter_set:
 	;update	card detail
 	ld		a,[shop_card_list+3]
 	call	shop_print_card_details_mem
-
+	;update flags
+	ld		a,[dump_flags]
+	or		00001011b
+	ld		[dump_flags],a
 
 	jr		shop_keyboard_polling_end
 
@@ -227,7 +239,10 @@ shop_keyboard_polling_KEY_SPACE:
 	;perform action
 	ld		a,[shop_card_list+3]
 	call	shop_action_required
-
+	;update flags
+	ld		a,[dump_flags]
+	or		00011000b
+	ld		[dump_flags],a
 	
 	jr		shop_keyboard_polling_end
 

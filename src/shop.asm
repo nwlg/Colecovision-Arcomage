@@ -158,12 +158,12 @@ shop_filter_leftright_common_code_color:
 	call	populate_shop_card_list
 	
 	;update	card action
-	ld		a,[shop_card_list+1]
+	ld		a,[shop_card_list+3]
 	call	print_shop_action
 	;print deck
 	call	shop_print_deck
 	;update	card detail
-	ld		a,[shop_card_list+1]
+	ld		a,[shop_card_list+3]
 	call	shop_print_card_details_mem
 
 

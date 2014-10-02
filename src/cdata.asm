@@ -98,36 +98,18 @@ shop_filter_green_greyout:
 	db	41,42,43,43,43, 44,45,46,46,46, 44,47,46,46,46, 48,49,50,50,50
 
 
-/*
-shop_card_top:
-	db	CARD_NW_TILE
-	REPEAT	8
-	db	CARD_TOP_TILE
-	ENDREPEAT
-	db	CARD_NE_TILE
-	
-shop_card_brown_topborder:
-	db	BROWN_SQUARE_CORNER_NW
-	REPEAT	6
-	db	BROWN_SQUARE_CORNER_NW+SQUARE_OFFSET_UP
-	ENDREPEAT
-	db	BROWN_SQUARE_CORNER_NW+SQUARE_OFFSET_CORNER_NE
-	
-shop_card_blue_topborder:
-	db	BLUE_SQUARE_CORNER_NW
-	REPEAT	6
-	db	BLUE_SQUARE_CORNER_NW+SQUARE_OFFSET_UP
-	ENDREPEAT
-	db	BLUE_SQUARE_CORNER_NW+SQUARE_OFFSET_CORNER_NE
+shop_action_in:
+	;db	60,61,66,67	
+	;db	62,251,254,255
+	db	60,61,66,67	
+	db	62,251,0,0
 
-shop_card_green_topborder:	
-	db	GREEN_SQUARE_CORNER_NW
-	REPEAT	6
-	db	GREEN_SQUARE_CORNER_NW+SQUARE_OFFSET_UP
-	ENDREPEAT
-	db	GREEN_SQUARE_CORNER_NW+SQUARE_OFFSET_CORNER_NE
-*/
 
+shop_action_out:
+	;db	60,61,252,253	
+	;db	62,63,68,69	
+	db	60,61,0,0	
+	db	62,63,68,69	
 
 drop_text:
 	db	"-OUT-"
@@ -147,6 +129,7 @@ shop_cards_owned_grp:
 shop_coins_grp:
 	db	"COINS",94,99,99,99,95,93,0,0,0,101,96,98,98,98,97
 
+/*
 shop_in_text:
 	db	" IN"
 
@@ -155,6 +138,7 @@ shop_out_text:
 
 shop_buy_text:
 	db	"BUY"
+*/
 
 ;TODO: it will be changed for something more graphical
 main_menu_title:

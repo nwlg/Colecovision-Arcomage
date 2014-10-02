@@ -299,23 +299,45 @@ display_player_battle_loses:
 
 	
 
-
+;TODO: please sort this
 display_update_shop:
+
+	ld		a,[dump_flags]
+	bit		2,a
+	jr		z,display_update_shop_after_filter
 
 	;filter
 	call	display_filter
 
+display_update_shop_after_filter:
+	ld		a,[dump_flags]
+	bit		4,a
+	jr		z,display_update_shop_after_counters
+
 	;counters
 	call	display_shop_counters
+display_update_shop_after_counters:
+	ld		a,[dump_flags]
+	bit		1,a
+	jr		z,display_update_shop_after_deck
 
 	;display deck
 	call	shop_display_deck
+display_update_shop_after_deck:
+	ld		a,[dump_flags]
+	bit		3,a
+	jr		z,display_update_shop_after_action
 
 	;action
 	call	display_shop_action
+display_update_shop_after_action:	
+	ld		a,[dump_flags]
+	bit		0,a
+	jr		z,display_update_shop_after_detail
 	
 	;card detail
 	call	shop_display_card_detail
+display_update_shop_after_detail:
 		
 	ret
 
@@ -334,22 +356,39 @@ print_shop_action:
 	bit		6,a
 	jr		nz,print_shop_action_owned
 	;not owned
-	ld		hl,shop_buy_text		;buy text
-	jr		print_shop_action_end	
+
+	ld		a,[shop_card_list+3]
+	call	get_card_address
+	inc		hl
+	inc		hl
+	ld		a,[hl]					;card weight
+	
+	call	get_card_price
+	
+	ld		hl,shop_action
+	call	calc_two_digits_counter_dest_hl
+	
+	ld		hl,shop_action+2
+	xor		a
+	ld		[hl],a
+	ld		de,shop_action+3
+	ld		bc,5
+	ldir
+	ret
 
 print_shop_action_owned:
 	bit		7,a
 	jr		nz,print_shop_action_in
 	;is out
-	ld		hl,shop_in_text
+	ld		hl,shop_action_in
 	jr		print_shop_action_end
 	
 print_shop_action_in:				;already in
-	ld		hl,shop_out_text
+	ld		hl,shop_action_out
 
 print_shop_action_end:
 	ld		de,shop_action
-	ld		bc,0x0003
+	ld		bc,8
 	ldir
 
 	ret
@@ -359,8 +398,19 @@ print_shop_action_end:
 display_shop_action:
 	ld		hl,shop_action
 	ld		de,NAMTBL + SHOP_ACTION
-	ld		bc,0x0003
+	ld		bc,4
 	call	0x005c
+	
+	ld		hl,shop_action+4
+	ld		de,NAMTBL + SHOP_ACTION + 32
+	ld		bc,4
+	call	0x005c
+	
+	;remove flag
+	ld		a,[dump_flags]
+	and		11110111b
+	ld		[dump_flags],a	
+	
 	ret
 
 	
@@ -407,6 +457,11 @@ display_shop_counters:
 	ld		hl,shop_counters_buffer+6
 	ld		de,NAMTBL+SHOP_COINS_COUNTER
 	call	print_three_digit_counter
+	
+		;remove flag
+	ld		a,[dump_flags]
+	and		11101111b
+	ld		[dump_flags],a
 
 	ret
 
@@ -495,6 +550,10 @@ display_filter_loop:
 	pop		bc
 	djnz	display_filter_loop
 
+	;remove flag
+	ld		a,[dump_flags]
+	and		11111011b
+	ld		[dump_flags],a
 
 	ret
 
@@ -587,214 +646,15 @@ shop_display_init_screen:
 	call	shop_print_deck
 	
 	ld		a,[shop_card_list+3]
+	push	af
 	call	shop_print_card_details_mem
+	pop		af
+	call	print_shop_action
+	
+	ld		a,00011111b
+	ld		[dump_flags],a
 	
 	call	display_update_shop
-
-
-/*
-
-	;title
-	;///////////////////////////////////TODO: refactor in one function
-	ld		b,3
-	ld		hl,shop_title_grp
-	ld		de,NAMTBL+SHOP_TITLE
-shop_display_init_screen_loop_title:
-	push	bc						;save counter
-
-	push	hl
-	push	de
-	
-	ld		bc,0x000a
-	call	0x005c
-
-	ld		h,0
-	ld		l,32
-	pop		de
-	add		hl,de
-	ex		de,hl
-	pop		hl
-	ld		b,0
-	ld		c,0xa
-	add		hl,bc
-
-	pop		bc
-	djnz	shop_display_init_screen_loop_title
-
-	;cards in deck
-	ld		b,6
-	ld		hl,shop_cards_in_deck_grp
-	ld		de,NAMTBL+SHOP_CARDSINDECK
-shop_display_init_screen_loop_cardsindeck:
-	push	bc						;save counter
-
-	push	hl
-	push	de
-	
-	ld		bc,0x0005
-	call	0x005c
-
-	ld		h,0
-	ld		l,32
-	pop		de
-	add		hl,de
-	ex		de,hl
-	pop		hl
-	ld		b,0
-	ld		c,0x5
-	add		hl,bc
-
-	pop		bc
-	djnz	shop_display_init_screen_loop_cardsindeck
-	
-
-	;cards owned
-	ld		b,5
-	ld		hl,shop_cards_owned_grp
-	ld		de,NAMTBL+SHOP_CARDSOWNER
-shop_display_init_screen_loop_cardsowned:
-	push	bc						;save counter
-
-	push	hl
-	push	de
-	
-	ld		bc,0x0005
-	call	0x005c
-
-	ld		h,0
-	ld		l,32
-	pop		de
-	add		hl,de
-	ex		de,hl
-	pop		hl
-	ld		b,0
-	ld		c,0x5
-	add		hl,bc
-
-	pop		bc
-	djnz	shop_display_init_screen_loop_cardsowned
-	
-
-	;coins
-	ld		b,4
-	ld		hl,shop_coins_grp
-	ld		de,NAMTBL+SHOP_COINS
-shop_display_init_screen_loop_coins:
-	push	bc						;save counter
-
-	push	hl
-	push	de
-	
-	ld		bc,0x0005
-	call	0x005c
-
-	ld		h,0
-	ld		l,32
-	pop		de
-	add		hl,de
-	ex		de,hl
-	pop		hl
-	ld		b,0
-	ld		c,0x5
-	add		hl,bc
-
-	pop		bc
-	djnz	shop_display_init_screen_loop_coins
-	;////////////////////////////////////////END TODO
-
-	;draw card detail
-	;border
-	ld		hl,NAMTBL+SHOP_CARD_DETAIL
-	ld		a,CARD_NW_TILE
-	call	0x004D
-	
-	ld		hl,NAMTBL+SHOP_CARD_DETAIL+1
-	ld		bc,0x0008
-	ld		a,CARD_TOP_TILE
-	call	0x0056
-	
-	ld		hl,NAMTBL+SHOP_CARD_DETAIL+9
-	ld		a,CARD_NE_TILE
-	call	0x004D
-
-	ld		b,14
-	ld		hl,NAMTBL+SHOP_CARD_DETAIL
-shop_display_init_screen_border_card_detail_loop:	
-	push	bc
-	push	hl
-	ld		d,0
-	ld		e,32
-	add		hl,de
-	ld		a,CARD_LEFT_TILE
-	call	0x004D
-	
-	pop		hl
-	push	hl
-	
-	ld		d,0
-	ld		e,32+9
-	add		hl,de
-	
-	ld		a,CARD_RIGHT_TILE
-	call	0x004D	
-
-	pop		hl
-	ld		d,0
-	ld		e,32
-	add		hl,de
-	pop		bc
-	djnz	shop_display_init_screen_border_card_detail_loop
-
-	ld		hl,NAMTBL+SHOP_CARD_DETAIL+(32*15)
-	ld		a,CARD_SW_TILE
-	call	0x004D
-	
-	ld		hl,NAMTBL+SHOP_CARD_DETAIL+(32*15)+1
-	ld		bc,0x0008
-	ld		a,CARD_BOTTOM_TILE
-	call	0x0056
-	
-	ld		hl,NAMTBL+SHOP_CARD_DETAIL+(32*15)+9
-	ld		a,CARD_SE_TILE
-	call	0x004D
-	;end border
-
-	
-	
-	ld		hl,shop_card_list+3
-	ld		a,[hl]											;middle card
-		
-	call	shop_print_card_details_mem
-	call	shop_display_card_detail
-
-
-	;filter title
-	ld		hl,shop_filter_title
-	ld		de,NAMTBL+SHOP_FILTER
-	ld		bc,6
-	call	0x005c
-	
-	;filter
-	call	print_filter
-	call	display_filter
-
-	;counters
-	call	print_shop_counters
-	call	display_shop_counters
-
-
-	;print/display deck
-	call	shop_print_deck
-	call	shop_display_deck
-
-	;action
-	ld		hl,shop_card_list+3
-	ld		a,[hl]
-	call	print_shop_action
-	call	display_shop_action
-
-*/
-
 
 	ret
 
@@ -960,6 +820,11 @@ shop_display_card_detail_card_loop:
 	ld		de,CLRTBL+8 + (256*8)
 	ld		bc,12*8
 	call	0x005c
+	
+		;remove flag
+	ld		a,[dump_flags]
+	and		11111110b
+	ld		[dump_flags],a
 
 	ret
 
@@ -1116,6 +981,11 @@ shop_display_deck_loop:
 	
 	pop		bc
 	djnz	shop_display_deck_loop
+	
+	;remove flag
+	ld		a,[dump_flags]
+	and		11111101b
+	ld		[dump_flags],a
 
 	ret
 
