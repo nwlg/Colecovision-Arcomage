@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -192,7 +192,7 @@ SHOP_COINS_COUNTER			equ	(14*32)+27
 SHOP_CARD_DETAIL			equ	111
 SHOP_FILTER_CARDS			equ	652
 SHOP_FILTER					equ	625
-SHOP_ACTION					equ	(9*32) + 11
+SHOP_ACTION					equ	(10*32) + 11
 
 SHOP_TOKEN_BLUE_OFFSET		equ	0
 SHOP_TOKEN_BROWN_OFFSET		equ	9

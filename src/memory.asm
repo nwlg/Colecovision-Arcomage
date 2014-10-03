@@ -49,9 +49,9 @@ shop_coins:				equ	shop_cards_owned		+ 1 ;2
 shop_filter:			equ	shop_coins				+ 2	;1	;0 all, 1 brown 2 blue 3 green 
 shop_action:			equ	shop_filter				+ 1	;8	;action message
 shop_topcards_template:	equ	shop_action				+ 8 ;90
-;shop_flashing_flags:	equ	shop_topcards_template	+ 90;1	
+shop_flashing_flags_counter:	equ	shop_topcards_template	+ 90;1	
 
-mmenu_option:			equ	shop_topcards_template	+ 90	;1	;0-first,..
+mmenu_option:			equ	shop_flashing_flags_counter	+ 1	;1	;0-first,..
 
 quest_current_enemy:	equ	mmenu_option			+ 1	;1	;0-first evil mage, 1-second ....
 quest_battle:			equ	quest_current_enemy		+ 1	;1	;0-training , 1-quest battle
@@ -111,9 +111,9 @@ dump_flags				equ	slotvar					+ 1
 ;0x2->topcards
 ;0x4->filter
 ;0x8->action
-;16->counters
-
+;0x10=16->counters
+;0x20=32->buy is set
 
 IF DEBUG_MODE==1
-debug_buffer1			equ	slotvar					+ 1	;3
+debug_buffer1			equ	dump_flags					+ 1	;3
 ENDIF

@@ -299,7 +299,7 @@ display_player_battle_loses:
 
 	
 
-;TODO: please sort this
+;TODO: please sort this out
 display_update_shop:
 
 	ld		a,[dump_flags]
@@ -339,7 +339,67 @@ display_update_shop_after_action:
 	call	shop_display_card_detail
 display_update_shop_after_detail:
 		
+		
+	call	shop_display_flashing_tiles
+		
+		
 	ret
+
+
+
+shop_display_flashing_tiles:
+	ld		a,[shop_flashing_flags_counter]
+	and		01111111b
+	dec		a			;is a==1?
+	jr		z,shop_display_flashing_tiles_redraw
+	;nothing to do, don't redraw
+	ret
+	
+shop_display_flashing_tiles_redraw:
+	ld		a,[shop_flashing_flags_counter]
+	bit		7,a
+	jr		z,shop_display_flashing_tiles_remove
+	ld		hl,NAMTBL+(256)+32+32+10
+	ld		a,58					;arrow top
+	call	0x004D
+	ld		hl,NAMTBL+(256)+32+32++32+10
+	ld		a,59					;arrow bottom
+	call	0x004D
+	jr		shop_display_flashing_tiles_check_buy
+shop_display_flashing_tiles_remove:
+	ld		hl,NAMTBL+(256)+32+32+10
+	xor		a
+	call	0x004D
+	ld		hl,NAMTBL+(256)+32+32++32+10
+	xor		a
+	call	0x004D
+
+shop_display_flashing_tiles_check_buy:
+	ld		a,[dump_flags]
+	bit		5,a
+	ret		z
+	ld		a,[shop_flashing_flags_counter]
+	bit		7,a
+	jr		z,shop_display_flashing_tiles_remove_buy
+	ld		hl,NAMTBL+(256)+32+32++32+11
+	ld		a,64					;buy text1
+	call	0x004D
+	ld		hl,NAMTBL+(256)+32+32++32+11+1
+	ld		a,65					;buy text2
+	call	0x004D
+	
+	ret
+	
+shop_display_flashing_tiles_remove_buy:
+	ld		hl,NAMTBL+(256)+32+32++32+11
+	xor		a
+	call	0x004D
+	ld		hl,NAMTBL+(256)+32+32++32+11+1
+	xor		a
+	call	0x004D
+
+	ret
+
 
 
 
@@ -374,6 +434,12 @@ print_shop_action:
 	ld		de,shop_action+3
 	ld		bc,5
 	ldir
+		
+	;set flashing buy flag
+	ld		a,[dump_flags]
+	or		00100000b
+	ld		[dump_flags],a	
+	
 	ret
 
 print_shop_action_owned:
@@ -390,6 +456,11 @@ print_shop_action_end:
 	ld		de,shop_action
 	ld		bc,8
 	ldir
+	
+	;remove flashing buy flag
+	ld		a,[dump_flags]
+	and		11011111b
+	ld		[dump_flags],a		
 
 	ret
 	
@@ -644,6 +715,9 @@ shop_display_init_screen:
 	call	print_filter
 	call	print_shop_counters
 	call	shop_print_deck
+
+	ld		a,00011111b
+	ld		[dump_flags],a
 	
 	ld		a,[shop_card_list+3]
 	push	af
@@ -651,8 +725,9 @@ shop_display_init_screen:
 	pop		af
 	call	print_shop_action
 	
-	ld		a,00011111b
-	ld		[dump_flags],a
+	
+	ld		a,2
+	ld		[shop_flashing_flags_counter],a
 	
 	call	display_update_shop
 
@@ -2274,7 +2349,7 @@ calc_three_digits_counter:
 init_main_menu:
 	
 	call	cls_screen
-	
+	call	load_battle_patterns
 	;extra graphics here
 	
 	/*

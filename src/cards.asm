@@ -397,7 +397,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_39
 	dw  card_var_length_39t
-	dw  card_graph2
+	dw  card_graph39
 
 	;card 40
 	db  0x00,0x12+64+128,0x3C,0x05

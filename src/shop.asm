@@ -97,10 +97,41 @@ shop_init_counters_dont_add_owned:
 
 
 
+shop_update_flashing_flags_counter
+	ld		a,[shop_flashing_flags_counter]
+	ld		b,a									;saved a for later use
+	and		01111111b
+	dec		a	
+	jr		z,shop_update_flashing_flags_counter_change
+	push	af
+	ld		a,b
+	and		10000000b
+	ld		b,a
+	pop		af
+	or		b
+	ld		[shop_flashing_flags_counter],a
+	
+	ret
+
+shop_update_flashing_flags_counter_change:
+	ld		a,[shop_flashing_flags_counter]
+	and		10000000b
+	cpl					;flip flag
+	and		10000000b
+	ld		b,5
+	or		b
+	ld		[shop_flashing_flags_counter],a
+
+	ret
+
+
+
 shop_main_loop:
 ;Following Jon Cortazar advices 
 	
 	call	shop_keyboard_polling
+	
+	call	shop_update_flashing_flags_counter
 	
 	halt
 	

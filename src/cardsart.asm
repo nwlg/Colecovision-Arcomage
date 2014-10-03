@@ -206,6 +206,14 @@ card_color31:
 
 
 
+card_graph39:
+	dw	card_color39
+card_tiles39:
+	incbin "binary_data/prism.bin.pletter.til"
+card_color39:
+	incbin "binary_data/prism.bin.pletter.col"
+
+
 
 card_graph62:
 	dw	card_color62
