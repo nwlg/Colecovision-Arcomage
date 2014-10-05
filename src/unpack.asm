@@ -136,5 +136,167 @@ modes:
 	dw	mode5
 	dw	mode6
 
+
+
+
+
+
+;-----------------------------------------------------------
+; Pletter v0.5b VRAM Depacker v1.1 - 16 Kb version
+; HL = RAM/ROM source
+; DE = VRAM destination
+;-----------------------------------------------------------
+DEPLET:
+	di
+; VRAM address setup
+	ld a,e
+	out (099h),a
+	ld a,d
+	or 040h
+	out (099h),a
+; Initialization
+	ld a,[hl]
+	inc hl
+	exx
+	ld de,0
+	add a,a
+	inc a
+	rl e
+	add a,a
+	rl e
+	add a,a
+	rl e
+	rl e
+	ld hl,modes2
+	add hl,de
+	ld e,[hl]
+	ld ixl,e
+	inc hl
+	ld e,[hl]
+	ld ixh,e
+	ld e,1
+	exx
+	ld iy,loop2
+; Main depack loop
+literal2: ld c,098h
+	outi
+	inc de
+loop2: add a,a
+	call z,getbit2
+	jr nc,literal2
+; Compressed data
+	exx
+	ld h,d
+	ld l,e
+getlen2: add a,a
+	call z,getbitexx2
+	jr nc,lenok2
+lus2: add a,a
+	call z,getbitexx2
+	adc hl,hl
+	ret c
+	add a,a
+	call z,getbitexx2
+	jr nc,lenok2
+	add a,a
+	call z,getbitexx2
+	adc hl,hl
+	jp c,Depack_out2
+	add a,a
+	call z,getbitexx2
+	jp c,lus2
+lenok2: inc hl
+	exx
+	ld c,[hl]
+	inc hl
+	ld b,0
+	bit 7,c
+	jp z,offsok2
+	jp ix
+mode72: add a,a
+	call z,getbit2
+	rl b
+mode62: add a,a
+	call z,getbit2
+	rl b
+mode52: add a,a
+	call z,getbit2
+	rl b
+mode42: add a,a
+	call z,getbit2
+	rl b
+mode32: add a,a
+	call z,getbit2
+	rl b
+mode22: add a,a
+	call z,getbit2
+	rl b
+	add a,a
+	call z,getbit2
+	jr nc,offsok2
+	or a
+	inc b
+	res 7,c
+offsok2: inc bc
+	push hl
+	exx
+	push hl
+	exx
+	ld l,e
+	ld h,d
+	sbc hl,bc
+	pop bc
+	push af
+__loop2:
+	ld a,l
+	out (099h),a
+	ld a,h
+	nop ; VDP timing
+	out (099h),a
+	nop ; VDP timing
+	in a,(098h)
+	ex af,af'
+	ld a,e
+	nop ; VDP timing
+	out (099h),a
+	ld a,d
+	or 040h
+	out (099h),a
+	ex af,af'
+	nop ; VDP timing
+	out (098h),a
+	inc de
+	cpi
+	jp pe,__loop2
+	pop af
+	pop hl
+	jp iy
+getbit2: ld a,[hl]
+	inc hl
+	rla
+	ret
+getbitexx2:
+	exx
+	ld a,[hl]
+	inc hl
+	exx
+	rla
+	ret
+; Depacker exit
+Depack_out2:
+	ei
+	ret
+modes2:
+	dw offsok2
+	dw mode22
+	dw mode32
+	dw mode42
+	dw mode52
+	dw mode62
+	dw mode72
+
+
+
+
 ;eof
 ;-----------------------------------------------------------

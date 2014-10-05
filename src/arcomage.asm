@@ -280,7 +280,6 @@ BEGIN:
 	ld 		sp,0xF380
 	call 	search_slotset
 
-
 	call 	screen2x16
 	
 	call	display_title_screen
@@ -893,6 +892,8 @@ battle_training_setup_set_enemy_deck:
 battle_common_setup:
 	call	DISSCR
 	
+	call	PLAYER_OFF
+	
 	call	load_battle_patterns
 	call	init_vars_for_battle
 	
@@ -931,7 +932,8 @@ battle_common_setup:
 	
 	
 	ld		a,[dump_flags]
-	or		0x5
+	and		00000111b					;remove old flags from shop
+	or		00000101b					;set new flags
 	ld		[dump_flags],a
 	
 	call	ENASCR
@@ -2992,10 +2994,12 @@ init_vars:
 	ENDIF
 ;TABLA_SONG:     
 ;	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
-SONG_0:		
+SONG_0:		;BATTLE MUSIC
+	incbin	"../music/short_battle.mus"
+SONG_1:		;MENU MUSIC
+	incbin	"../music/gothic.mus"
+SONG_2:		;SHOP MUSIC
 	incbin	"../music/track1.mus"
-SONG_1:	
-	incbin	"../music/track2.mus"
 	include "cdata.asm"	
 	include "cards.asm"
 

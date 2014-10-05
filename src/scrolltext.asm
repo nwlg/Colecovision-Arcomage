@@ -3,7 +3,7 @@ scroll_text:
 	call	scroll_text_load_ASCII
 
 	call	init_font_buffer
-	call	init_text_buffer
+
 	call	scrolltext_load_font
 	call	scrolltext_init_colors
 
@@ -11,15 +11,17 @@ scroll_text:
 	call	load_logo
 	call	display_logo
 
+	call	init_text_buffer
+
 	xor		a
 	ld		[txtscrolllin],a
 	ld		[dump_step],a
 
 	ld		hl,TEXT
-	ld		de,graphics_buffer
+	ld		de,graphics_buffer + (32*16);(32*12)
 	call	unpack
 
-	ld		hl,graphics_buffer
+	ld		hl,graphics_buffer + (32*16)
 	ld		[txt_ptr],hl
 	ld		a,1
 	ld		[odd],a
@@ -51,7 +53,7 @@ scrolltext_main_loop:
 	//ei
 	
 	ld		hl,txtscrolllin
-	ld		a,112
+	ld		a,70;112;
 	cp		[hl]
 	jr		z,scroll_text_no_more_scroll
 	inc		[hl]
@@ -213,9 +215,9 @@ scrolltext_load_font:
 	
 scrolltext_dump_lines:
 
-	ld		hl,text_buffer + (8*32)
+	ld		hl,text_buffer ;+ (8*32)
 	ld		de,NAMTBL + (8*32)
-	ld		bc,32*22 - (32*8)			;700 ish bytes
+	ld		bc,32*14 			;448 bytes
 	
 	call	myldirvm;0x005c
 
@@ -224,7 +226,7 @@ scrolltext_dump_lines:
 
 
 scrolltext_scroll_lines:
-	ld		b,11
+	ld		b,7 ;11
 	ld		a,[odd]
 	and		a				;a==0 (is even?)
 	jr		nz,scroll_lines_odd
@@ -267,7 +269,7 @@ scroll_lines_loop:
 
 feed_next_two_lines:
 	ld		hl,[txt_ptr]
-	ld		de,text_buffer+768-(32*2)
+	ld		de,text_buffer+512-(32*2);text_buffer+768-(32*2)
 	ld		bc,32*2
 	ldir
 	
@@ -303,8 +305,28 @@ scroll_font_1_line_loop:
 scroll_text_load_ASCII:
 	;first load game graphics to retrieve font
 	ld		hl,battle_patterns
-	ld		de,graphics_buffer
-	call	unpack
+	ld		de,CHRTBL
+	call	DEPLET
+
+	
+	xor		a
+	ld		hl,CHRTBL+(62*8) + (256*8)
+	ld		bc,16
+	call	0x0056
+
+	xor		a
+	ld		hl,CHRTBL+(62*8) + (256*8)*2
+	ld		bc,16
+	call	0x0056
+
+
+
+	ld		hl,CHRTBL+(65*8) + (256*8)
+	ld		de,text_buffer+500   ;29*8*2 < 500
+	ld		bc,26*8
+	call	0x0059
+	
+	
 
 	;graphics buffer holds unpacked game tiles. From graphics_buffer + (43*8)  to 22+26 (48) * 8
 		
@@ -314,7 +336,7 @@ scroll_text_load_ASCII:
 	ld		hl,txtscrolllin					;holds counter (up to 48)
 	ld		[hl],a
 	
-	ld		hl,graphics_buffer+(65*8) + (256*8)  ;second bank contains the complete font set
+	ld		hl,text_buffer+500  ;second bank contains the complete font set
 	push	hl
 	ld		hl,text_buffer
 	push	hl
@@ -356,10 +378,10 @@ scroll_text_load_ASCII_loop:
 	ld		bc,7
 	ldir
 	
-	ld		hl,graphics_buffer+(44*8) + (256*8)		;ascii comma
+	ld		hl,CHRTBL+(44*8) + (256*8)
 	ld		de,text_buffer+(26*8*2)+8
 	ld		bc,8
-	ldir
+	call	0x0059
 	
 	xor		a
 	ld		hl,text_buffer+(26*8*2)+16
@@ -368,13 +390,11 @@ scroll_text_load_ASCII_loop:
 	ld		bc,7
 	ldir
 	
-	ld		hl,graphics_buffer+(46*8)  + (256*8)		;ascii dot
+	ld		hl,CHRTBL+(46*8)  + (256*8)
 	ld		de,text_buffer+(26*8*2)+16+8
 	ld		bc,8
-	ldir
+	call	0x0059
 	
-	
-
 	ret
 
 

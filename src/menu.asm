@@ -69,6 +69,7 @@ mmenu_perform_action_noactionyet:
 
 
 mmenu_init_shop:
+	call	PLAYER_OFF
 	call	cls_screen
 	call	shop_load_patterns
 	call	shop_load_topcard_template

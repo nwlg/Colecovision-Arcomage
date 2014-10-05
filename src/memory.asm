@@ -83,9 +83,9 @@ TABLA_SONG				equ	buffer_player			+ 0x40	;2
 TABLA_PAUTAS:			equ	TABLA_SONG				+ 2	;4*2
 
 ;TABLA_SONIDOS:			ds	3*2
-
-graphics_buffer			equ	TABLA_PAUTAS			+ 4*2	;6144;0xdff;1640
-card_art_buffer			equ	graphics_buffer			+ 6144	;(24*8)+1
+text_buffer:			equ	TABLA_PAUTAS			+ 4*2
+graphics_buffer:		equ	TABLA_PAUTAS			+ 4*2	;2240;6144;0xdff;1640
+card_art_buffer:		equ	graphics_buffer			+ 2240+512;2240	;(24*8)+1
 card_art_buffer_color	equ	card_art_buffer			+ (24*8)+1	;(24*8)
 
 ;scroll text
@@ -93,8 +93,7 @@ dump_step:				equ	card_art_buffer_color	+ (24*8)	;1
 txt_ptr:				equ	dump_step				+ 1	;2			;text-endtext
 odd:					equ	txt_ptr					+ 2	;1			;0=false, 1=true		
 font_buffer:			equ	odd						+ 1	;56*8		
-text_buffer:			equ	font_buffer				+ 56*8	;32*24	
-txtscrolllin:			equ	text_buffer				+ 32*24	;1			
+txtscrolllin:			equ	font_buffer				+ 56*8	;1			
 ;scroll text end
 
 ;slot vars

@@ -237,6 +237,15 @@ battle_update_card_font_color_leftorrightcardalreadyset:
 display_title_screen:
 
 	ld		hl,title_screen_tiles
+	ld		de,CHRTBL
+	call	DEPLET
+
+	ld		hl,title_screen_colors
+	ld		de,CLRTBL
+	call	DEPLET
+
+/*
+	ld		hl,title_screen_tiles
 	ld		de,graphics_buffer
 	call	unpack
 	
@@ -253,6 +262,7 @@ display_title_screen:
 	ld		de,CLRTBL
 	ld		bc,6144
 	call	0x005c
+*/
 	
 display_title_screen_loop:	
 	halt	
@@ -662,6 +672,11 @@ print_filter_color_loop:
 ;TODO: load_battle_patterns	& shop_load_patterns are common
 shop_load_patterns:
 	ld		hl,shop_patterns
+	ld		de,CHRTBL
+	call	DEPLET
+	
+/*
+	ld		hl,shop_patterns
 	ld		de,graphics_buffer
 	call	unpack
 
@@ -680,9 +695,15 @@ shop_load_patterns:
 	ld 		de,CHRTBL+2*256*8
 	ld 		bc,2048;1640
 	call 	0x005c		;copy to video memory
-
+*/
 
 ;colors
+	ld		hl,shop_patterns_colors
+	ld		de,CLRTBL
+	call	DEPLET
+
+
+/*
 	ld		hl,shop_patterns_colors
 	ld		de,graphics_buffer
 	call	unpack
@@ -701,7 +722,7 @@ shop_load_patterns:
 	ld 		de,CLRTBL+2*256*8
 	ld 		bc,2048
 	call 	0x005c		;copy to video memory
-
+*/
 	ret
 
 
@@ -845,7 +866,7 @@ shop_print_card_details_mem_color_set:
 ;card_detail_buffer, card_art_buffer+1 and card_art_buffer_color must be populated
 shop_display_card_detail:
 	ld		hl,card_detail_buffer
-	ld		de,NAMTBL+(32*2)+16
+	ld		de,NAMTBL+(32*2)+15
 
 
 	ld		a,16				;16 lines
@@ -2348,38 +2369,13 @@ calc_three_digits_counter:
 ;
 init_main_menu:
 	
+	call	PLAYER_OFF
+	
 	call	cls_screen
 	call	load_battle_patterns
 	;extra graphics here
 	
-	/*
-	ld		hl,main_menu_title				;title
-	ld		de,NAMTBL+MMENU_TITLE
-	ld		bc,8
-	call	0x005c
-	ld		hl,main_menu_title+8			;title next line
-	ld		de,NAMTBL+MMENU_TITLE+32
-	ld		bc,5
-	call	0x005c
-
-	ld		hl,main_menu_subtitle			;subtitle
-	ld		de,NAMTBL+MMENU_TITLE+(32*3)
-	ld		bc,8
-	call	0x005c
-	ld		hl,main_menu_subtitle+8			;subtitle next line
-	ld		de,NAMTBL+MMENU_TITLE+(32*4)
-	ld		bc,9
-	call	0x005c
-
-	ld		hl,main_menu_subtitle2			;subtitle2
-	ld		de,NAMTBL+MMENU_TITLE+(32*5)
-	ld		bc,8
-	call	0x005c
-	ld		hl,main_menu_subtitle2+8		;subtitle2 next line
-	ld		de,NAMTBL+MMENU_TITLE+(32*6)
-	ld		bc,9
-	call	0x005c
-*/
+	
 	call	load_logo
 	call	display_logo
 	
@@ -2583,7 +2579,11 @@ load_sprites:
 
 
 load_battle_patterns:
+	ld		hl,battle_patterns
+	ld		de,CHRTBL
+	call	DEPLET
 
+/*
 	ld		hl,battle_patterns
 	ld		de,graphics_buffer
 	call	unpack
@@ -2603,9 +2603,13 @@ load_battle_patterns:
 	ld 		de,CHRTBL+2*256*8
 	ld 		bc,2048;1640
 	call 	0x005c		;copy to video memory
-
+*/
 
 ;colors
+	ld		hl,battle_patterns_colors
+	ld		de,CLRTBL
+	call	DEPLET
+/*
 	ld		hl,battle_patterns_colors
 	ld		de,graphics_buffer
 	call	unpack
@@ -2624,7 +2628,7 @@ load_battle_patterns:
 	ld 		de,CLRTBL+2*256*8
 	ld 		bc,2048
 	call 	0x005c		;copy to video memory
-
+*/
 	ret
 
 
