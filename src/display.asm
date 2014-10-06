@@ -244,25 +244,6 @@ display_title_screen:
 	ld		de,CLRTBL
 	call	DEPLET
 
-/*
-	ld		hl,title_screen_tiles
-	ld		de,graphics_buffer
-	call	unpack
-	
-	ld		hl,graphics_buffer
-	ld		de,CHRTBL
-	ld		bc,6144
-	call	0x005c
-	
-	ld		hl,title_screen_colors
-	ld		de,graphics_buffer
-	call	unpack
-	
-	ld		hl,graphics_buffer
-	ld		de,CLRTBL
-	ld		bc,6144
-	call	0x005c
-*/
 	
 display_title_screen_loop:	
 	halt	
@@ -2583,52 +2564,12 @@ load_battle_patterns:
 	ld		de,CHRTBL
 	call	DEPLET
 
-/*
-	ld		hl,battle_patterns
-	ld		de,graphics_buffer
-	call	unpack
-
-
-	ld 		hl,graphics_buffer
-	ld 		de,CHRTBL
-	ld 		bc,2048 
-	call 	0x005c		;copy to video memory
-
-	ld 		hl,graphics_buffer+256*8
-	ld 		de,CHRTBL+256*8
-	ld 		bc,2048
-	call 	0x005c		;copy to video memory
-
-	ld 		hl,graphics_buffer+2*256*8
-	ld 		de,CHRTBL+2*256*8
-	ld 		bc,2048;1640
-	call 	0x005c		;copy to video memory
-*/
 
 ;colors
 	ld		hl,battle_patterns_colors
 	ld		de,CLRTBL
 	call	DEPLET
-/*
-	ld		hl,battle_patterns_colors
-	ld		de,graphics_buffer
-	call	unpack
 
-	ld 		hl,graphics_buffer
-	ld 		de,CLRTBL
-	ld 		bc,2048 
-	call 	0x005c		;copy to video memory
-
-	ld 		hl,graphics_buffer+256*8
-	ld 		de,CLRTBL+256*8
-	ld 		bc,2048
-	call 	0x005c		;copy to video memory
-
-	ld 		hl,graphics_buffer+2*256*8
-	ld 		de,CLRTBL+2*256*8
-	ld 		bc,2048
-	call 	0x005c		;copy to video memory
-*/
 	ret
 
 

@@ -1,5 +1,5 @@
 scroll_text:
-	
+	call	DISSCR
 	call	scroll_text_load_ASCII
 
 	call	init_font_buffer
@@ -27,6 +27,12 @@ scroll_text:
 	ld		[odd],a
 
 	ld		b,8
+
+	push	bc
+	push	af
+	call	ENASCR
+	pop		af
+	pop		bc
 
 scrolltext_main_loop:
 

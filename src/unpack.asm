@@ -146,6 +146,7 @@ modes:
 ; HL = RAM/ROM source
 ; DE = VRAM destination
 ;-----------------------------------------------------------
+; Copied from Pepe Vila Cudillero tutorial
 DEPLET:
 	di
 ; VRAM address setup

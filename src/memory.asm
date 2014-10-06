@@ -1,6 +1,6 @@
 mem_label_start:		equ	0xc000
-
-player_tower_height:	equ	mem_label_start
+cards_regs:				equ mem_label_start
+player_tower_height:	equ	cards_regs				+ 6543
 player_wall_height:		equ	player_tower_height		+ 1
 player_foes_value:		equ	player_wall_height 		+ 1
 player_dungeon_value:	equ	player_foes_value		+ 1

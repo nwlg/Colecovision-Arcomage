@@ -290,6 +290,8 @@ BEGIN:
 	
 	call	cls_screen
 	
+	call	load_cards_regs
+	
 	call	load_battle_patterns	
 	;call	shop_load_patterns
 	;call	show_all_patterns
@@ -2804,6 +2806,14 @@ init_player_and_cpu_hand:
 	
 	ret	
 	
+	
+	
+load_cards_regs:
+	ld		hl,cards_regs_packed
+	ld		de,cards_regs
+	call	unpack
+	
+	ret
 
 
 ;For every single battle...
@@ -3001,8 +3011,9 @@ SONG_1:		;MENU MUSIC
 SONG_2:		;SHOP MUSIC
 	incbin	"../music/track1.mus"
 	include "cdata.asm"	
-	include "cards.asm"
-
+	;include "cards.asm"
+cards_regs_packed:
+	incbin	"binary_data/arcomage_cardsinfo.pletter.bin"
 
 	ds      0C000h-$,0FFh       ; Filled up 16KB	
 
