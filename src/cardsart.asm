@@ -215,6 +215,23 @@ card_color39:
 
 
 
+card_graph40:
+	dw	card_color40
+card_tiles40:
+	incbin "binary_data/lodestone.bin.pletter.til"
+card_color40:
+	incbin "binary_data/lodestone.bin.pletter.col"
+
+
+card_graph43:
+	dw	card_color43
+card_tiles43:
+	incbin "binary_data/gemstoneflaw.bin.pletter.til"
+card_color43:
+	incbin "binary_data/gemstoneflaw.bin.pletter.col"
+
+
+
 card_graph62:
 	dw	card_color62
 card_tiles62:
