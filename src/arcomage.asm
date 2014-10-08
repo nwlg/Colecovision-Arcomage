@@ -1080,6 +1080,8 @@ battle_main_loop_delay_2:
 */	
 	
 	
+	call	REPRODUCE_EFECTO
+	
 	jr.		battle_main_loop_loop	
 	
 	ret
@@ -2998,6 +3000,7 @@ init_vars:
 	include	"arcomagerom48k.asm"
 	include	"unpack.asm"
 	include	"WYZPROPLAY47aMSX.asm"
+	include	"sfx.asm"
 	include	"music.asm"
 	IF DEBUG_MODE==1
 	include "debug.asm"

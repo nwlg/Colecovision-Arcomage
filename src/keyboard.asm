@@ -33,6 +33,9 @@ mmenu_keyboard_polling_KEY_DOWN:
 	call	mmenu_update_next_option
 	call	mmenu_display_cursor
 	
+	ld		b,SFX_MENU
+	call	INICIA_EFECTO
+	
 	jr		mmenu_keyboard_polling_end
 
 mmenu_keyboard_polling_KEY_UP:
@@ -44,6 +47,9 @@ mmenu_keyboard_polling_KEY_UP:
 	;up action
 	call	mmenu_update_prev_option
 	call	mmenu_display_cursor
+	
+	ld		b,SFX_MENU
+	call	INICIA_EFECTO
 
 	jr		mmenu_keyboard_polling_end
 
@@ -54,6 +60,9 @@ mmenu_keyboard_polling_KEY_SPACE:
 	jr.		z,mmenu_keyboard_polling_end					;key still pressed , exit
 
 	;space action
+	ld		b,SFX_UP	
+	call	INICIA_EFECTO
+	
 	call	mmenu_perform_action
 		
 	jr		mmenu_keyboard_polling_end
@@ -115,6 +124,11 @@ shop_keyboard_polling_KEY_RIGHT:
 	jr.		z,shop_keyboard_polling_end					;key still pressed , exit
 
 	;update filter in memory
+	
+	ld		b,SFX_DOWN	
+	call	INICIA_EFECTO
+
+	
 	call	shop_move_filter_right
 	
 	call	shop_filter_leftright_common_code
@@ -138,7 +152,8 @@ shop_keyboard_polling_KEY_LEFT:
 
 	;update filter left
 
-
+	ld		b,SFX_DOWN	
+	call	INICIA_EFECTO
 	;update filter in memory
 	call	shop_move_filter_left
 
@@ -160,6 +175,10 @@ shop_keyboard_polling_KEY_DOWN:
 
 
 	;update card deck down
+	
+	ld		b,SFX_0
+	call	INICIA_EFECTO
+
 	
 	ld		a,[shop_filter]
 	and		a
@@ -198,6 +217,11 @@ shop_keyboard_polling_KEY_UP:
 
 
 	;update card deck up	
+	
+	ld		b,SFX_0
+	call	INICIA_EFECTO
+
+	
 	ld		a,[shop_filter]
 	and		a
 	jr		nz,shop_keyboard_polling_KEY_UP_withFilter
@@ -237,6 +261,11 @@ shop_keyboard_polling_KEY_SPACE:
 	jr		z,shop_keyboard_polling_end					;key still pressed , exit
 
 	;perform action
+	
+	ld		b,SFX_1	
+	call	INICIA_EFECTO
+
+	
 	ld		a,[shop_card_list+3]
 	call	shop_action_required
 	;update flags

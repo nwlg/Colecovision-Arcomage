@@ -6,6 +6,8 @@ mmenu_main_loop:
 	
 	halt
 	
+	call	REPRODUCE_EFECTO
+	
 	jr		mmenu_main_loop
 
 	ret

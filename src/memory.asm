@@ -79,7 +79,12 @@ player_deck_status:		equ	shop_counters_buffer	+ 9	;MAX_CARDS_GAME+1		;describes 
 
 buffer_player:			equ	player_deck_status		+ MAX_CARDS_GAME+1	;0x40		; buffer del player de WYZ
 
-TABLA_SONG				equ	buffer_player			+ 0x40	;2
+
+N_EFECTO:				equ	buffer_player 			+ 0x40	; 1 DB : NUMERO DE SONIDO
+PUNTERO_EFECTO:			equ	N_EFECTO 				+ 1		; 2 DW : PUNTERO DEL SONIDO QUE SE REPRODUCE;REPRODUCE EFECTOS
+CANAL_EFECTOS:			equ	PUNTERO_EFECTO 			+ 2		;1 DB : 1:CANAL A - 2:CANAL B - OTRO:CANAL C
+
+TABLA_SONG				equ	CANAL_EFECTOS			+ 1	;2
 TABLA_PAUTAS:			equ	TABLA_SONG				+ 2	;4*2
 
 ;TABLA_SONIDOS:			ds	3*2

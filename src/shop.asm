@@ -155,6 +155,7 @@ shop_main_loop:
 	
 	ENDIF	
 	
+	call	REPRODUCE_EFECTO
 
 	jr		shop_main_loop
 
