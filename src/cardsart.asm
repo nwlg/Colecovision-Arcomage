@@ -232,10 +232,43 @@ card_color43:
 
 
 
+card_graph49:
+	dw	card_color49
+card_tiles49:
+	incbin "binary_data/emerald.bin.pletter.til"
+card_color49:
+	incbin "binary_data/emerald.bin.pletter.col"
+
+
+
 card_graph62:
 	dw	card_color62
 card_tiles62:
 	incbin "binary_data/dragonseye.bin.pletter.til"
 card_color62:
 	incbin "binary_data/dragonseye.bin.pletter.col"
+
+
+card_graph65:
+	dw	card_color65
+card_tiles65:
+	incbin "binary_data/rainbow.bin.pletter.til"
+card_color65:
+	incbin "binary_data/rainbow.bin.pletter.col"
+	
+
+card_graph72:
+	dw	card_color72
+card_tiles72:
+	incbin "binary_data/minotaur.bin.pletter.til"
+card_color72:
+	incbin "binary_data/minotaur.bin.pletter.col"
+
+
+card_graph76:
+	dw	card_color76
+card_tiles76:
+	incbin "binary_data/shadowfaerie.bin.pletter.til"
+card_color76:
+	incbin "binary_data/shadowfaerie.bin.pletter.col"
 
