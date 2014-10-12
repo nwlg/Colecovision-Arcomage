@@ -151,10 +151,23 @@ DEPLET:
 	di
 ; VRAM address setup
 	ld a,e
+	;---
+	nop
+	nop
+	;---
+
 	out (099h),a
+	;---
+	nop
+	nop
+	;---
 	ld a,d
 	or 040h
 	out (099h),a
+	;---
+	nop
+	nop
+	;---
 ; Initialization
 	ld a,[hl]
 	inc hl
@@ -181,6 +194,11 @@ DEPLET:
 ; Main depack loop
 literal2: ld c,098h
 	outi
+	;---
+	nop
+	nop
+	;---
+	
 	inc de
 loop2: add a,a
 	call z,getbit2
@@ -250,22 +268,62 @@ offsok2: inc bc
 	push af
 __loop2:
 	ld a,l
+	;---
+	nop
+	nop
+	;---
+
 	out (099h),a
+	;---
+	nop
+	nop
+	;---
+	
 	ld a,h
 	nop ; VDP timing
 	out (099h),a
 	nop ; VDP timing
+	;---
+	nop
+	nop
+	;---
+	
 	in a,(098h)
+	;---
+	nop
+	nop
+	;---
+	
 	ex af,af'
 	ld a,e
 	nop ; VDP timing
+	;---
+	nop
+	nop
+	;---
+	
 	out (099h),a
+	;---
+	nop
+	nop
+	;---
+
 	ld a,d
 	or 040h
 	out (099h),a
+		;---
+	nop
+	nop
+	;---
+
 	ex af,af'
 	nop ; VDP timing
 	out (098h),a
+		;---
+	nop
+	nop
+	;---
+
 	inc de
 	cpi
 	jp pe,__loop2

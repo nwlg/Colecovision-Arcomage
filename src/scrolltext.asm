@@ -187,7 +187,9 @@ myldirvm:
                 inc     a
                 ld      c,VDP_DATA
 myldirvm_lp:
-                otir
+                ;otir	;beware ... every outi takes 23 t-states , but every in or out access on MSX1 VDP must take 29 t-states apart
+                outi					; this two lines
+                jp		nz,myldirvm_lp	; will make the work
                 dec     a
                 jr      nz,myldirvm_lp
  
