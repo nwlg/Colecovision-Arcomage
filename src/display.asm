@@ -2394,6 +2394,33 @@ init_main_menu:
 	
 	ret
 	
+
+
+init_save_load_menu:
+	
+	;options
+	ld		hl,main_menu_save_load_tape			
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START
+	ld		bc,4
+	call	0x005c
+
+	ld		hl,main_menu_save_load_sram			
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*2)
+	ld		bc,9
+	call	0x005c
+
+	ld		hl,main_menu_save_load_back			
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*4)
+	ld		bc,4
+	call	0x005c
+
+	
+	call	mmenu_display_cursor
+	
+	ret
+	
+	
+	
 ;TODO: /////////////this is temporary code. Final version will NEVER be like this	
 ;af,hl,bc,de modified	
 mmenu_display_cursor:

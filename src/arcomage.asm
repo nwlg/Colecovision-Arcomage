@@ -278,7 +278,7 @@ BEGIN:
 	im 		1
 	ld 		sp,0xF380
 	
-	call	clean_wyz_ram							;I got some issues with wyz player if I don't clean its working area on some msx models (HB-F9S)
+	;call	clean_wyz_ram							;I got some issues with wyz player if I don't clean its working area on some msx models (HB-F9S)
 	
 	call 	search_slotset
 
@@ -323,6 +323,8 @@ main_menu_entry_point:
 	ret
 
 
+
+
 clean_wyz_ram:
 	ld		hl,buffer_player
 	ld		a,0
@@ -331,6 +333,16 @@ clean_wyz_ram:
 	inc		de
 	ld		bc,(text_buffer) - (buffer_player)
 	ldir
+	
+	
+	;ld		hl,INTERR
+	;ld		a,255
+	;ld		d,h
+	;ld		e,l
+	;inc		de
+	;ld		bc,(ENVOLVENTE) - (INTERR)
+	;ldir
+	
 	ret
 
 

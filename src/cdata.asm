@@ -166,6 +166,17 @@ main_menu_option4_txt:
 	db	"LOAD"
 	
 	
+main_menu_save_load_tape:
+	db	"TAPE"
+	
+main_menu_save_load_sram:
+	db	"PAC/FMPAC"
+
+main_menu_save_load_back:
+	db	"BACK"
+
+
+	
 battle_player_wins_text:
 	db	"PLAYER WINS"
 

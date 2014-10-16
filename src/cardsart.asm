@@ -205,6 +205,14 @@ card_color31:
 	incbin "binary_data/floodwater.bin.pletter.col"
 
 
+card_graph35:
+	dw	card_color35
+card_tiles35:
+	incbin "binary_data/quartz.bin.pletter.til"
+card_color35:
+	incbin "binary_data/quartz.bin.pletter.col"
+
+
 
 card_graph39:
 	dw	card_color39
@@ -223,6 +231,24 @@ card_color40:
 	incbin "binary_data/lodestone.bin.pletter.col"
 
 
+card_graph41:
+	dw	card_color41
+card_tiles41:
+	incbin "binary_data/solarflare.bin.pletter.til"
+card_color41:
+	incbin "binary_data/solarflare.bin.pletter.col"
+
+
+
+card_graph42:
+	dw	card_color42
+card_tiles42:
+	incbin "binary_data/crystalmatrix.bin.pletter.til"
+card_color42:
+	incbin "binary_data/crystalmatrix.bin.pletter.col"
+
+
+
 card_graph43:
 	dw	card_color43
 card_tiles43:
@@ -238,6 +264,32 @@ card_tiles49:
 	incbin "binary_data/emerald.bin.pletter.til"
 card_color49:
 	incbin "binary_data/emerald.bin.pletter.col"
+
+
+card_graph50:
+	dw	card_color50
+card_tiles50:
+	incbin "binary_data/pearlofwisdom.bin.pletter.til"
+card_color50:
+	incbin "binary_data/pearlofwisdom.bin.pletter.col"
+
+
+
+card_graph55:
+	dw	card_color55
+card_tiles55:
+	incbin "binary_data/fireruby.bin.pletter.til"
+card_color55:
+	incbin "binary_data/fireruby.bin.pletter.col"
+
+
+
+card_graph61:
+	dw	card_color61
+card_tiles61:
+	incbin "binary_data/lavajewel.bin.pletter.til"
+card_color61:
+	incbin "binary_data/lavajewel.bin.pletter.col"
 
 
 
@@ -272,3 +324,18 @@ card_tiles76:
 card_color76:
 	incbin "binary_data/shadowfaerie.bin.pletter.col"
 
+
+card_graph86:
+	dw	card_color86
+card_tiles86:
+	incbin "binary_data/imp.bin.pletter.til"
+card_color86:
+	incbin "binary_data/imp.bin.pletter.col"
+
+
+card_graph87:
+	dw	card_color87
+card_tiles87:
+	incbin "binary_data/spizzer.bin.pletter.til"
+card_color87:
+	incbin "binary_data/spizzer.bin.pletter.col"

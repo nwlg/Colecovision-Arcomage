@@ -361,7 +361,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_35
 	dw  card_var_length_35t
-	dw  card_graph2
+	dw  card_graph35
 
 	;card 36
 	db  0x00,0x0A+64+128,0xA7,0x02
@@ -415,7 +415,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_41
 	dw  card_var_length_41t
-	dw  card_graph2
+	dw  card_graph41
 
 	;card 42
 	db  0x00,0x02,0x82,0x06
@@ -424,7 +424,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x01,0x00
 	dw  card_var_length_42
 	dw  card_var_length_42t
-	dw  card_graph1
+	dw  card_graph42
 
 	;card 43
 	db  0x00,0x02,0xB1,0x02
@@ -496,7 +496,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x01,0x00
 	dw  card_var_length_50
 	dw  card_var_length_50t
-	dw  card_graph1
+	dw  card_graph50
 
 	;card 51
 	db  0x00,0x02+64+128,0x72,0x08
@@ -541,7 +541,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_55
 	dw  card_var_length_55t
-	dw  card_graph2
+	dw  card_graph55
 
 	;card 56
 	db  0x00,0x02,0x59,0x04
@@ -595,7 +595,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_61
 	dw  card_var_length_61t
-	dw  card_graph2
+	dw  card_graph61
 
 	;card 62
 	db  0x00,0x02,0xC7,0x15
@@ -820,7 +820,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_86
 	dw  card_var_length_86t
-	dw  card_graph1
+	dw  card_graph86
 
 	;card 87
 	db  0x00,0x04+32+64+128,0x80,0x08
@@ -829,7 +829,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_87
 	dw  card_var_length_87t
-	dw  card_graph2
+	dw  card_graph87
 
 	;card 88
 	db  0x00,0x04,0xC7,0x09
@@ -1064,7 +1064,7 @@ card_var_length_48:     db "PARITY",0
 card_var_length_48t:    db "ALL PLAYERS MAGIC = HIGHEST PLAYER MAGIC",0
 card_var_length_49:     db "EMERALD",0
 card_var_length_49t:    db "+8 TOWER",0
-card_var_length_50:     db "PERL OF WISDOM",0
+card_var_length_50:     db "PEARL OF WISDOM",0
 card_var_length_50t:    db "+5 TOWER+1 MAGIC",0
 card_var_length_51:     db "SHAT-   TERER",0
 card_var_length_51t:    db "-1 MAGIC9 DAMAGEENEMY   TOWER",0

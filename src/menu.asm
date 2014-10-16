@@ -14,6 +14,17 @@ mmenu_main_loop:
 
 
 
+mmenu_load_save_main_loop
+
+	;call	mmenu_load_save_keyboard_polling
+	
+	halt
+	
+	call	REPRODUCE_EFECTO
+
+	ret
+
+
 ;main menu routines	
 ;if mmenu_option<5 then mmenu_position=mmenu_option+1 else mmenu_option=0
 mmenu_update_next_option:
@@ -59,14 +70,23 @@ mmenu_perform_action:
 	jr.		z,battle_training_setup
 	
 	cp		3
-	jr		z,mmenu_perform_action_noactionyet
+	jr		z,mmenu_save
 	
 	cp		4
-	jr		z,mmenu_perform_action_noactionyet
+	jr		z,mmenu_load
 	
 	
-mmenu_perform_action_noactionyet:
+mmenu_load:	
+	call	menu_clean_menu
+	call	init_save_load_menu
 	
+	ret
+
+
+mmenu_save:
+	call	menu_clean_menu
+	call	init_save_load_menu
+
 	ret
 
 
@@ -93,3 +113,28 @@ clear_shop_card_deck_buffer:
 	ldir
 	ret
 	
+	
+
+menu_clean_menu:
+	ld		b,10
+	ld		hl,MMENU_CURSOR_START
+	ld		de,32
+menu_clean_menu_loop:
+	push	bc
+		
+	xor		a
+	ld		bc,13
+	call	0x0056
+
+	add		hl,de					;next line
+	
+	pop		bc
+	djnz	menu_clean_menu_loop
+	
+	ldir
+	
+	
+
+
+
+	ret
