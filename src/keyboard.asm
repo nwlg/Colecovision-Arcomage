@@ -2,6 +2,7 @@
 ;Main menu stuff
 
 mmenu_keyboard_polling:
+	
 	ld		hl,KEY_DOWN
 	call	get_keyboard
 	and		a
@@ -30,7 +31,9 @@ mmenu_keyboard_polling_KEY_DOWN:
 	jr.		z,mmenu_keyboard_polling_end					;key still pressed , exit
 
 	;down action
+	ld		a,[number_menu_options]
 	call	mmenu_update_next_option
+	ld		a,[number_menu_options]
 	call	mmenu_display_cursor
 	
 	ld		b,SFX_MENU
@@ -45,7 +48,9 @@ mmenu_keyboard_polling_KEY_UP:
 	jr.		z,mmenu_keyboard_polling_end					;key still pressed , exit
 
 	;up action
+	ld		a,[number_menu_options]
 	call	mmenu_update_prev_option
+	ld		a,[number_menu_options]
 	call	mmenu_display_cursor
 	
 	ld		b,SFX_MENU
@@ -65,7 +70,7 @@ mmenu_keyboard_polling_KEY_SPACE:
 	
 	call	mmenu_perform_action
 		
-	jr		mmenu_keyboard_polling_end
+	jr		mmenu_keyboard_polling_end						;TODO: remove if it's needed
 
 
 mmenu_keyboard_polling_end:

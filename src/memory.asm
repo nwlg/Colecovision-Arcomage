@@ -1,9 +1,16 @@
 mem_label_start:		equ	0xc000
 cards_regs:				equ mem_label_start
 player_tower_height:	equ	cards_regs				+ 6544
+
+number_menu_options:	equ	player_tower_height		+ 1
 player_wall_height:		equ	player_tower_height		+ 1
+
+action_number_set:		equ	player_wall_height 		+ 1
 player_foes_value:		equ	player_wall_height 		+ 1
+
+menu_save_or_load:		equ player_foes_value		+ 1
 player_dungeon_value:	equ	player_foes_value		+ 1
+
 player_gems_value:		equ	player_dungeon_value	+ 1
 player_magic_value:		equ	player_gems_value		+ 1
 player_bricks_value:	equ	player_magic_value		+ 1

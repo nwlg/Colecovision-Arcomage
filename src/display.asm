@@ -2348,19 +2348,8 @@ calc_three_digits_counter:
 	
 ;main menu code	
 ;
-init_main_menu:
-	
-	call	PLAYER_OFF
-	
-	call	cls_screen
-	call	load_battle_patterns
-	;extra graphics here
-	
-	
-	call	load_logo
-	call	display_logo
-	
-	
+
+main_menu_display_options:
 	;options
 	ld		hl,main_menu_option0_txt			
 	ld		de,NAMTBL+MMENU_FIRST_OPTION_START
@@ -2386,7 +2375,28 @@ init_main_menu:
 	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*8)
 	ld		bc,4
 	call	0x005c
+
+	ret
+	
+	
+
+init_main_menu:
+	
+	call	PLAYER_OFF
+	
+	call	cls_screen
+	call	load_battle_patterns
+	;extra graphics here
+	
+	
+	call	main_menu_display_options
+	
+	call	load_logo
+	call	display_logo
+	
+	
 		
+	ld		a,5
 	call	mmenu_display_cursor
 	
 	ld		a,TUNE_MMENU
@@ -2414,7 +2424,7 @@ init_save_load_menu:
 	ld		bc,4
 	call	0x005c
 
-	
+	ld		a,3
 	call	mmenu_display_cursor
 	
 	ret
@@ -2422,13 +2432,15 @@ init_save_load_menu:
 	
 	
 ;TODO: /////////////this is temporary code. Final version will NEVER be like this	
+;a = max number of items for this menu
 ;af,hl,bc,de modified	
 mmenu_display_cursor:
 	;we will use sprites rather than tiles, but this is a temporary quick solution
 	;
 	
 	;delete all posible positions
-	ld		b,5
+	ld		b,a
+	;ld		b,5
 	ld		hl,NAMTBL+MMENU_CURSOR_START
 	ld		de,63
 mmenu_display_cursor_loop:
@@ -2442,7 +2454,7 @@ mmenu_display_cursor_loop:
 	add		hl,de
 	djnz	mmenu_display_cursor_loop
 
-	;calculate de reg value (dest at vram) based on MMENU_CURSOR_START and mmenu_position
+	;calculate de reg value (dest at vram) based on MMENU_CURSOR_START and mmenu_option
 	;de=MMENU_CURSOR_START + (64*mmenu_position)
 	ld		h,0
 	ld		a,[mmenu_option]
