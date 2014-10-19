@@ -95,6 +95,7 @@ TABLA_SONG				equ	CANAL_EFECTOS			+ 1	;2
 TABLA_PAUTAS:			equ	TABLA_SONG				+ 2	;4*2
 
 ;TABLA_SONIDOS:			ds	3*2
+saveload_buffer:		equ	TABLA_PAUTAS			+ 4*2
 text_buffer:			equ	TABLA_PAUTAS			+ 4*2
 graphics_buffer:		equ	TABLA_PAUTAS			+ 4*2	;2240;6144;0xdff;1640
 card_art_buffer:		equ	graphics_buffer			+ 2240+512;2240	;(24*8)+1
@@ -110,9 +111,11 @@ txtscrolllin:			equ	font_buffer				+ 56*8	;1
 
 ;slot vars
 slotvar: 				equ txtscrolllin			+ 1 ;1 My Rom slot
+sram_slot_page1:		equ	slotvar 				+ 1	;1 byte
+sram_found:				equ	sram_slot_page1 		+ 1	;1 byte
 
 ;redrawing flags
-dump_flags				equ	slotvar					+ 1
+dump_flags				equ	sram_found				+ 1
 ;battle
 ;0x1->left card
 ;0x2->right card

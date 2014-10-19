@@ -160,11 +160,20 @@ mmenu_sram_action:
 	and		a			;a==0 -> save	
 	jr		nz,mmenu_sram_action_load
 	;save sram
+	
+	call	deck_status2buffer
+	call	savegame_on_sram
+	
 	ret
 
 mmenu_sram_action_load:	
 	;load sram
-	
+
+	call	loadgame_from_sram
+	call	buffer2deck_status
+
+	call	shop_init_counters							;recalcualtes counters
+
 	ret
 	
 	

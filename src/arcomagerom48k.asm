@@ -36,7 +36,7 @@ search_slot:
 	inc hl
 	ld a,(hl)
 	and 0Ch
-	or c;
+	or c
 	ld h,080h
 	ld (slotvar),a
 	ret

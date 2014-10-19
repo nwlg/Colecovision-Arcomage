@@ -13,7 +13,7 @@ BEGIN:
 	im 		1
 	ld 		sp,0xF380	
 		
-	;get current slot for page 1 to able to come back later
+	;get current slot for page 1 to be able to come back later
 	call	0x0138				;BIOS RSLREG
 	;Function : Reads the primary slot register
 	;Output   : A  - for the value which was read
@@ -22,7 +22,7 @@ BEGIN:
 	;		   ||||--- Pag 1 (#4000-#7FFF)
 	;		   ||----- Pag 2 (#8000-#BFFF)
 	;		   ------- Pag 3 (#C000-#FFFF)	
-	and		0x0c				;interested just on pag 1 (sram , if available, always from 0x4000 to 0x5FFF
+	and		0x0c				;just interested on pag 1 (sram , if available, always from 0x4000 to 0x5FFF)
 	rrca
 	rrca
 	ld		c,a
@@ -249,7 +249,7 @@ relocatable_routines_on_memory:
 	call	sram_detection
 	
 	ld		a,[current_slot_page1]
-	call	change_slot_page2
+	call	change_slot_page1
 
 	jp		continue
 
@@ -303,7 +303,7 @@ change_slot_and_test_loop:
 	or		e
 	or		0x80
 	ld		d,a
-	call	change_slot_page2
+	call	change_slot_page1
 	push	de									;preserve e
 	call	test_sram
 	pop		de
@@ -314,7 +314,7 @@ change_slot_and_test_loop:
 
 
 ; a holds slot/subslot info
-change_slot_page2:
+change_slot_page1:
 	push	af
 	push	hl
 	push	de
@@ -371,7 +371,7 @@ test_sram:
 
 nosubslots:
 	ld		a,d
-	call	change_slot_page2
+	call	change_slot_page1
 	push	de									;preserve e
 	call	test_sram
 	pop		de
@@ -384,7 +384,7 @@ update_sram_subrutine:
 	;set SRAM page
 	di
 	ld		a,[sram_slot_page1]
-	call	change_slot_page2
+	call	change_slot_page1
 	ei
 
 	;activate SRAM
@@ -406,7 +406,7 @@ update_sram_subrutine:
 	;come back to normal page
 	di
 	ld		a,[current_slot_page1]
-	call	change_slot_page2
+	call	change_slot_page1
 	ei
 
 	ret

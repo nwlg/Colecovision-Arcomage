@@ -114,6 +114,10 @@ shop_action_out:
 drop_text:
 	db	"-OUT-"
 
+arcomage_id:
+	db	"ARCOMAGE"
+
+/*
 shop_filter_title:
 	db	"FILTER"
 
@@ -129,7 +133,7 @@ shop_cards_owned_grp:
 shop_coins_grp:
 	db	"COINS",94,99,99,99,95,93,0,0,0,101,96,98,98,98,97
 
-/*
+
 shop_in_text:
 	db	" IN"
 
