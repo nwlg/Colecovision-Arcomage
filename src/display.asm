@@ -1,3 +1,12 @@
+remove_loadsave_status:
+	;remove status line when key is pressed
+	xor		a
+	ld		hl,NAMTBL + MMENU_FIRST_OPTION_START + (32*7) 
+	ld		bc,10
+	call	0x0056
+	ret
+
+
 load_logo:
 	;patterns
 	ld		hl,logo_patterns

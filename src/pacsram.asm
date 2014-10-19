@@ -8,6 +8,11 @@ after_sram_detection:
  
 	
 sram_detection:
+	;clean variables
+	xor		a
+	ld		[sram_slot_page1],a
+	ld		[sram_found],a
+
 	ld		b,4
 sram_detection_loop:
 	ld		a,b

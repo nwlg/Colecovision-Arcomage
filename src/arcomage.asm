@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -215,7 +215,7 @@ SHOP_WORD_BUY				equ 64
 ;main menu
 MMENU_TITLE					equ	172-64
 ;MMENU_SUBTITLE				equ	172+32-64
-MMENU_CURSOR_START			equ	172-3+(32*7)			;it will be a sprite later on
+MMENU_CURSOR_START			equ	172-3+(32*7)
 MMENU_FIRST_OPTION_START	equ 172+32*7
 ;----------------------------------------------
 ;story mode
@@ -281,10 +281,6 @@ BEGIN:
 	;call	clean_wyz_ram							;I got some issues with wyz player if I don't clean its working area on some msx models (HB-F9S)
 	
 	call 	search_slotset
-
-	xor		a
-	ld		[sram_slot_page1],a
-	ld		[sram_found],a
 
 	call	sram_detection
 
@@ -3018,6 +3014,7 @@ init_vars:
 	include "shop.asm"
 	include "scrolltext.asm"
 	include	"saveloadgame.asm"
+	include	"tape.asm"
 
 	include	"arcomagerom48k.asm"
 	include	"unpack.asm"
@@ -3040,7 +3037,7 @@ SONG_2:		;SHOP MUSIC
 cards_regs_packed:
 	incbin	"binary_data/arcomage_cardsinfo.pletter.bin"
 
-;WARNING: this must be inserted into rom third page (page 2) (above 0x8000)
+;WARNING: this must be assembled into rom third page (page 2) (above 0x8000)
 	include	"pacsram.asm"
 
 	;ds		0C000h - (normal_address_assembling + (relocatable_routines_end - relocatable_routines_on_memory )), 0FFh

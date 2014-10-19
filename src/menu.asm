@@ -85,16 +85,16 @@ mmenu_perform_action:
 	jr.		z,story_mode_setup
 	
 	cp		1
-	jr		z,mmenu_init_shop
+	jr.		z,mmenu_init_shop
 	
 	cp		2
 	jr.		z,battle_training_setup
 	
 	cp		3
-	jr		z,mmenu_save
+	jr.		z,mmenu_save
 	
 	cp		4
-	jr		z,mmenu_load
+	jr.		z,mmenu_load
 	
 mmenu_perform_action_saveload:
 
@@ -102,7 +102,7 @@ mmenu_perform_action_saveload:
 	jr		z,mmenu_tape_action
 	
 	cp		1
-	jr		z,mmenu_sram_action
+	jr.		z,mmenu_sram_action
 	
 	cp		2							;goto main menu
 	jr		z,mmenu_saveload_back
@@ -144,13 +144,74 @@ mmenu_tape_action:
 	ld		a,[menu_save_or_load]
 	and		a			;a==0 -> save	
 	jr		nz,mmenu_tape_action_load
-	;save rape
+	;save tape
+	call	deck_status2buffer
+	;stop music & fx
+	call	PLAYER_OFF
+	call	savegame_on_tape
 	
+	and		a
+	jr		z,mmenu_tape_action_no_error
+	ld		hl,main_menu_saveload_error
+	jr		mmenu_tape_action_write_status
+mmenu_tape_action_no_error:
+	ld		hl,main_menu_saveload_saved
+mmenu_tape_action_write_status:	
+	ld		de,NAMTBL + MMENU_FIRST_OPTION_START + (32*7)
+	ld		bc,6
+	call	0x005c
+	
+	;start music
+	ld		a,TUNE_MMENU
+	call	start_music
+			
+	ld		b,100
+mmenu_tape_action_save_delay:
+	halt	
+	djnz	mmenu_tape_action_save_delay	
+
+	call	remove_loadsave_status			
+			
 	ret
 
 mmenu_tape_action_load:
 	;load tape
 	
+	;stop music & fx
+	call	PLAYER_OFF
+	call	loadgame_from_tape
+
+	push	af
+
+	call	buffer2deck_status
+
+	pop		bc
+	or		b											;a or b (error1 or error2 !=0 => error)
+
+	and		a
+	jr		z,mmenu_tape_action_no_error_load
+	ld		hl,main_menu_saveload_error
+	jr		mmenu_tape_action_write_status_load
+mmenu_tape_action_no_error_load:
+	ld		hl,main_menu_saveload_loaded
+mmenu_tape_action_write_status_load:	
+	ld		de,NAMTBL + MMENU_FIRST_OPTION_START + (32*7)
+	ld		bc,6
+	call	0x005c
+
+	;start music
+	ld		a,TUNE_MMENU
+	call	start_music
+
+	ld		b,100
+mmenu_tape_action_load_delay:
+	halt	
+	djnz	mmenu_tape_action_load_delay	
+
+	call	remove_loadsave_status
+
+
+	call	shop_init_counters							;recalculates counters	
 	ret
 	
 	
@@ -160,19 +221,63 @@ mmenu_sram_action:
 	and		a			;a==0 -> save	
 	jr		nz,mmenu_sram_action_load
 	;save sram
-	
+	ld		a,[sram_found]
+	inc		a											;zero if found
+	jr		z,mmenu_sram_action_no_error_save
+	ld		hl,main_menu_saveload_nofound
+	jr		mmenu_sram_action_write_status_save
+mmenu_sram_action_no_error_save:
+	ld		hl,main_menu_saveload_saved
+mmenu_sram_action_write_status_save:	
+	ld		de,NAMTBL + MMENU_FIRST_OPTION_START + (32*7)
+	ld		bc,10
+	call	0x005c
+		
 	call	deck_status2buffer
 	call	savegame_on_sram
+	
+	
+	ld		b,100
+mmenu_sram_action_save_delay:
+	halt	
+	djnz	mmenu_sram_action_save_delay	
+
+	call	remove_loadsave_status	
 	
 	ret
 
 mmenu_sram_action_load:	
 	;load sram
-
+	ld		a,[sram_found]
+	inc		a
+	jr		nz,mmenu_sram_action_load_notfound
+	
 	call	loadgame_from_sram
 	call	buffer2deck_status
+	and		a
+	jr		nz,mmenu_sram_action_load_error
+	ld		hl,main_menu_saveload_loaded
+	jr		mmenu_sram_action_load_print_status
 
-	call	shop_init_counters							;recalcualtes counters
+mmenu_sram_action_load_notfound:
+	ld		hl,main_menu_saveload_nofound
+	jr		mmenu_sram_action_load_print_status
+mmenu_sram_action_load_error:	
+	ld		hl,main_menu_saveload_error
+	
+mmenu_sram_action_load_print_status:
+	ld		de,NAMTBL + MMENU_FIRST_OPTION_START + (32*7)
+	ld		bc,10
+	call	0x005c
+
+	ld		b,100
+mmenu_sram_action_load_delay:
+	halt	
+	djnz	mmenu_sram_action_load_delay
+	
+	call	remove_loadsave_status	
+
+	call	shop_init_counters							;recalculates counters
 
 	ret
 	

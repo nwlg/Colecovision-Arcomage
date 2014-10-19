@@ -105,9 +105,9 @@ tape_data_read_loop:
 	
 	call	0x00E4
 	jr		c,error_end
-	ld		[hl],a
 	
 	pop		hl
+	ld		[hl],a
 	inc		hl
 	pop		bc
 	djnz	tape_data_read_loop

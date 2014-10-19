@@ -117,32 +117,8 @@ drop_text:
 arcomage_id:
 	db	"ARCOMAGE"
 
-/*
-shop_filter_title:
-	db	"FILTER"
-
-shop_title_grp:
-	db	93,"ARCOMAGE",91,93,"  SHOP  ",91,96,98,98,98,98,98,98,98,98,97
-	
-shop_cards_in_deck_grp:
-	db	"CARDS  IN DECK ",94,99,99,99,95,93,0,0,0,101,96,98,98,98,97
-
-shop_cards_owned_grp:
-	db	"CARDSOWNED",94,99,99,99,95,93,0,0,0,101,96,98,98,98,97
-
-shop_coins_grp:
-	db	"COINS",94,99,99,99,95,93,0,0,0,101,96,98,98,98,97
 
 
-shop_in_text:
-	db	" IN"
-
-shop_out_text:
-	db	"OUT"
-
-shop_buy_text:
-	db	"BUY"
-*/
 
 ;TODO: it will be changed for something more graphical
 main_menu_title:
@@ -178,6 +154,15 @@ main_menu_save_load_sram:
 
 main_menu_save_load_back:
 	db	"BACK"
+
+main_menu_saveload_saved:
+	db	"SAVED     "
+main_menu_saveload_loaded:
+	db	"LOADED    "
+main_menu_saveload_error:
+	db	"ERROR     "
+main_menu_saveload_nofound:
+	db	"NOT FOUND!"
 
 
 	
