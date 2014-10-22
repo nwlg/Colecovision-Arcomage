@@ -1,3 +1,79 @@
+;----------------------
+; Quit dialog stuff
+
+quit_keyboard_polling:
+
+
+	ld		hl,KEY_DOWN
+	call	get_keyboard
+	and		a
+	jr		nz,quit_keyboard_polling_KEY_DOWN
+		
+	ld		hl,KEY_UP
+	call	get_keyboard
+	and		a
+	jr		nz,quit_keyboard_polling_KEY_UP
+
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	jr		nz,quit_keyboard_polling_KEY_SPACE
+
+	;no key was pressed , we should unset keyboard_pressed to 0
+	ld		hl,keyboard_pressed
+	xor		a
+	ld		[hl],a
+	
+	jr.		quit_keyboard_polling_end
+
+
+quit_keyboard_polling_KEY_UP:
+quit_keyboard_polling_KEY_DOWN:
+	call	keyboard_proccess_key
+	and		a
+	jr.		z,quit_keyboard_polling_end					;key still pressed , exit
+
+	;change yes(0)<->no($FF)
+	ld		a,[graphics_buffer+(9*7*2)+1]
+	cpl		
+	ld		[graphics_buffer+(9*7*2)+1],a
+	jr.		quit_keyboard_polling_end
+
+quit_keyboard_polling_KEY_SPACE:
+	call	keyboard_proccess_key
+	and		a
+	jr.		z,quit_keyboard_polling_end					;key still pressed , exit
+
+	;action
+	ld		a,[graphics_buffer+(9*7*2)+1]
+	and		a
+	jr		z,quit_keyboard_polling_QUIT
+	;continue game, exit quit menu
+	
+	pop		af										;setting up the sp register 
+	jr.		keyboard_polling_KEY_ESC_after_quit_keyboard_polling	
+	
+
+quit_keyboard_polling_QUIT:
+	;return to main menu
+	;TODO: should take it to game lost screen!
+	call	hide_cursor_sprites
+	
+	pop		af 										;mmloop ret address is in the stack
+	pop		af										;TODO:do that updating the stack pointer
+	pop		af
+	pop		af
+	jr.		main_menu_entry_point
+
+
+
+quit_keyboard_polling_end:
+	
+
+
+	ret
+
+
 ;--------------------------------------------------------------------------------------------------------------
 ;Main menu stuff
 
@@ -390,10 +466,10 @@ keyboard_polling_KEY_LEFT:
 	jr		z,keyboard_polling_KEY_LEFT_TO_5
 	dec		a
 	ld		[hl],a
-	jr		keyboard_polling_end
+	jr.		keyboard_polling_end
 keyboard_polling_KEY_LEFT_TO_5:
 	ld		[hl],5
-	jr		keyboard_polling_end
+	jr.		keyboard_polling_end
 
 keyboard_polling_KEY_DOWN:
 
@@ -484,17 +560,25 @@ keyboard_polling_KEY_ESC:
 	call	keyboard_proccess_key
 	and		a
 	jr.		z,keyboard_polling_end					;key still pressed , exit
+
+
+	;set quit option to defaul yes (0)
+	;graphics_buffer+(9*7)+1 holds this value
+	xor		a
+	ld		[graphics_buffer+(9*7*2)+1],a
 	
-	;escape action
-	;TODO: ask about exiting
-	;TODO: try to avoid this pop stuff
-	call	hide_cursor_sprites
 	
-	pop		af 										;mmloop ret address is in the stack
-	pop		af										;TODO:do that updating the stack pointer
-	pop		af
-	pop		af
-	jr.		main_menu_entry_point
+	call	display_quit_dialog
+keyboard_polling_KEY_ESC_quit_keyboard_polling:
+	call	quit_keyboard_polling
+	call	display_quit_cursor
+	jr		keyboard_polling_KEY_ESC_quit_keyboard_polling
+
+keyboard_polling_KEY_ESC_after_quit_keyboard_polling:
+
+	call	display_restore_quit
+
+	jr		keyboard_polling_end
 	
 keyboard_polling_end:
 	;update player card call

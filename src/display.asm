@@ -1,3 +1,138 @@
+display_quit_cursor:
+	;first clean previous curson position
+	ld		a,[graphics_buffer+(9*7*2)+1]
+	and		a
+	jr		nz,display_quit_cursor_clean_no
+	;clean yes
+	ld		hl,NAMTBL+ (11*32)+14+32
+	jr		display_quit_cursor_clean
+display_quit_cursor_clean_no:	
+	ld		hl,NAMTBL+ (11*32)+14
+display_quit_cursor_clean:	
+	xor		a
+	ld		bc,2
+	call	0x0056
+
+
+	ld		a,[graphics_buffer+(9*7*2)+1]
+	and 	a
+	jr		z,display_quit_cursor_at_yes
+	;no
+	ld		de,NAMTBL+ (11*32)+14+32
+	jr		display_quit_cursor_draw
+display_quit_cursor_at_yes	
+	ld		de,NAMTBL+ (11*32)+14
+display_quit_cursor_draw:
+	ld		hl,main_menu_cursor
+	ld		bc,2
+	call	0x005c
+	
+	ret
+	
+display_quit_dialog:
+	;TODO: routine1, 2 and routine3 are similar
+	;routine 1
+	;first save background in graphics_buffer
+	;9x7 bytes
+	ld		b,7
+	
+	ld		hl,NAMTBL+QUIT_DIALOG_LOCATION
+	ld		de,graphics_buffer
+display_quit_dialog_save_loop:	
+	push	bc
+	push	hl
+	push	de
+		
+	ld		bc,9
+	call	0x0059
+	
+	ld		bc,9
+	pop		hl		;de
+	add		hl,bc
+	ex		de,hl
+	
+	ld		bc,32
+	pop		hl		;hl
+	add		hl,bc
+	pop		bc	
+	djnz	display_quit_dialog_save_loop
+
+
+	;load onto graphics_buffer+(9*7) unpacked quit_screen
+	ld		hl,quit_screen
+	ld		de,graphics_buffer+(9*7)
+	call	unpack
+
+
+	;TODO: routine1, 2 and routine3 are similar
+	;routine 2
+	;display on screen
+	ld		b,7
+	ld		hl,graphics_buffer+(9*7)
+	ld		de,NAMTBL+QUIT_DIALOG_LOCATION
+display_quit_dialog_actual_loop:	
+	push	bc
+	push	hl
+	push	de
+		
+	ld		bc,9
+	call	0x005c
+	
+	halt	
+	halt	
+	halt	;beautiful delay
+
+	ld		bc,32
+	pop		hl		;de
+	add		hl,bc
+	ex		de,hl
+	
+	ld		bc,9
+	pop		hl		;hl
+	add		hl,bc
+	pop		bc	
+	djnz	display_quit_dialog_actual_loop
+
+	ret
+
+
+;graphics_buffer must hold saved 9x7 tiles background 
+display_restore_quit:
+	;TODO: routine1, 2 and routine3 are similar
+	;routine 3
+
+	ld		b,7
+	ld		hl,graphics_buffer
+	ld		de,NAMTBL+QUIT_DIALOG_LOCATION
+display_restore_quit_loop:	
+	push	bc
+	push	hl
+	push	de
+		
+	ld		bc,9
+	call	0x005c
+	
+	halt	
+	halt	
+	halt	;beautiful delay
+
+	ld		bc,32
+	pop		hl		;de
+	add		hl,bc
+	ex		de,hl
+	
+	ld		bc,9
+	pop		hl		;hl
+	add		hl,bc
+	pop		bc	
+	djnz	display_restore_quit_loop
+
+
+	ret
+
+
+
+
 remove_loadsave_status:
 	;remove status line when key is pressed
 	xor		a
@@ -2444,8 +2579,6 @@ init_save_load_menu:
 ;a = max number of items for this menu
 ;af,hl,bc,de modified	
 mmenu_display_cursor:
-	;we will use sprites rather than tiles, but this is a temporary quick solution
-	;
 	
 	;delete all posible positions
 	ld		b,a

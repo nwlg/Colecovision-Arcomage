@@ -46,6 +46,8 @@ shop_blue_card:
 shop_green_card:
 	incbin	"binary_data/shop_green_card.bin.pletter.scr"
 
+quit_screen:
+	incbin	"binary_data/quit.bin.pletter.scr"
 
 
 

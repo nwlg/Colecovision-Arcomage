@@ -112,6 +112,8 @@ MINICARD_VRAM_5		equ	MINICARD_VRAM_4 + 3
 
 MINICARD_GRAYOUT_OFFSET	equ	30;153
 
+QUIT_DIALOG_LOCATION	equ	(8*32)+12
+
 
 CURSOR_Y	equ 132		;164
 CURSOR_X_F	equ 60		;First
@@ -336,15 +338,7 @@ clean_wyz_ram:
 	ld		bc,(text_buffer) - (buffer_player)
 	ldir
 	
-	
-	;ld		hl,INTERR
-	;ld		a,255
-	;ld		d,h
-	;ld		e,l
-	;inc		de
-	;ld		bc,(ENVOLVENTE) - (INTERR)
-	;ldir
-	
+
 	ret
 
 
@@ -3030,6 +3024,7 @@ SONG_0:		;BATTLE MUSIC
 	incbin	"../music/short_battle.mus"
 SONG_1:		;MENU MUSIC
 	incbin	"../music/gothic.mus"
+	;incbin	"../music/menu_trackR.mus"	
 SONG_2:		;SHOP MUSIC
 	incbin	"../music/track1.mus"
 	include "cdata.asm"	

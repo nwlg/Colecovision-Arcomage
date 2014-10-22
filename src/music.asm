@@ -37,20 +37,55 @@ SONIDO23:	DB	208,46,0,46,59,1,0,87,7,255
 
 
 ;--------- 2 -------------
-
+;MENU
 ; Tabla de instrumentos
-TABLA_PAUTAS2: DW PAUTA_02,0,PAUTA_22,PAUTA_32
+;TABLA_PAUTAS2: DW PAUTA_02,0,PAUTA_22,PAUTA_32
 
 ; Tabla de efectos
-TABLA_SONIDOS2: DW 0
+;TABLA_SONIDOS2: DW 0
 
 ;Pautas (instrumentos)
 ;Instrumento 'Piano'
-PAUTA_02:	DB	14,0,13,0,12,0,11,0,11,0,10,0,10,0,10,0,9,0,9,0,9,0,9,0,8,0,8,0,8,0,8,0,7,0,7,0,7,0,7,0,136
+;PAUTA_02:	DB	14,0,13,0,12,0,11,0,11,0,10,0,10,0,10,0,9,0,9,0,9,0,9,0,8,0,8,0,8,0,8,0,7,0,7,0,7,0,7,0,136
 ;Instrumento 'Piano +1'
-PAUTA_22:	DB	78,0,13,0,12,0,10,0,10,0,9,0,9,0,9,0,9,0,9,0,9,0,9,0,10,0,10,0,139
+;PAUTA_22:	DB	78,0,13,0,12,0,10,0,10,0,9,0,9,0,9,0,9,0,9,0,9,0,9,0,10,0,10,0,139
 ;Instrumento 'Piano eco'
-PAUTA_32:	DB	9,0,9,0,8,0,8,0,8,0,7,0,7,0,7,0,7,0,7,0,129
+;PAUTA_32:	DB	9,0,9,0,8,0,8,0,8,0,7,0,7,0,7,0,7,0,7,0,129
+
+
+
+
+; Tabla de instrumentos
+TABLA_PAUTAS2: DW PAUTA_02,PAUTA_12,PAUTA_22,PAUTA_32,PAUTA_42,PAUTA_52,PAUTA_62
+
+; Tabla de efectos
+TABLA_SONIDOS2: DW SONIDO02,SONIDO12,SONIDO22
+
+;Pautas (instrumentos)
+;Instrumento 'Bajo'
+PAUTA_02:	DB	44,0,11,0,10,0,9,0,129
+;Instrumento 'triririn'
+PAUTA_12:	DB	8,0,74,0,11,0,43,0,10,0,72,0,8,0,40,0,8,0,132
+;Instrumento 'chip1'
+PAUTA_22:	DB	4,0,71,0,8,0,40,0,8,0,70,0,5,0,37,0,5,0,69,0,132
+;Instrumento 'onda1'
+PAUTA_32:	DB	7,0,9,0,10,0,11,0,10,0,9,0,8,0,7,0,129
+;Instrumento 'Onda2'
+PAUTA_42:	DB	5,0,6,0,7,0,7,0,5,0,5,0,129
+;Instrumento 'Chip2'
+PAUTA_52:	DB	3,0,69,0,5,0,36,0,3,0,2,0,129
+;Instrumento 'Onda3'
+PAUTA_62:	DB	43,0,12,0,12,0,12,0,12,0,11,0,11,0,11,0,11,0,10,0,10,0,10,0,10,0,11,0,11,0,11,0,11,0,144
+
+;Efectos
+;Efecto 'Kick'
+SONIDO02:	DB	252,60,0,0,87,1,255
+;Efecto 'hihat'
+SONIDO12:	DB	0,10,2,255
+;Efecto 'Snare'
+SONIDO22:	DB	208,44,0,46,57,1,0,86,7,255
+
+
 
 
 ;--------- 2 end ---------
