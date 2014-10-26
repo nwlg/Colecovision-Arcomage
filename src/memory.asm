@@ -63,12 +63,11 @@ mmenu_option:			equ	shop_flashing_flags_counter	+ 1	;1	;0-first,..
 quest_current_enemy:	equ	mmenu_option			+ 1	;1	;0-first evil mage, 1-second ....
 quest_battle:			equ	quest_current_enemy		+ 1	;1	;0-training , 1-quest battle
 
-pointer_battle_backgrnd:equ	quest_battle			+ 1; 2
-
-left_backgrnd_buffer:	equ pointer_battle_backgrnd	+ 2	;66 (11*6)
+;pointer_battle_backgrnd:equ	quest_battle			+ 1; 2
+left_backgrnd_buffer:	equ quest_battle			+ 1	;66 (11*6)
 right_backgrnd_buffer: 	equ left_backgrnd_buffer 	+ 66; 66
 
-pointer_to_buffer:		equ	right_backgrnd_buffer 	+ 66;2	;will be tmpbuffer or shop_card_deck_buffer
+pointer_to_buffer:		equ	right_backgrnd_buffer	+ 66;2	;will be tmpbuffer or shop_card_deck_buffer
 
 card_detail_buffer:		equ	pointer_to_buffer		+ 2
 tmp_buffer:				equ	pointer_to_buffer		+ 2	;300	;max 288 (shop cards)
@@ -92,10 +91,10 @@ PUNTERO_EFECTO:			equ	N_EFECTO 				+ 1		; 2 DW : PUNTERO DEL SONIDO QUE SE REPRO
 CANAL_EFECTOS:			equ	PUNTERO_EFECTO 			+ 2		;1 DB : 1:CANAL A - 2:CANAL B - OTRO:CANAL C
 
 TABLA_SONG				equ	CANAL_EFECTOS			+ 1	;2
-TABLA_PAUTAS:			equ	TABLA_SONG				+ 2	;4*2
+TABLA_PAUTAS:			equ	TABLA_SONG				+ 2	;7*2
 
 ;TABLA_SONIDOS:			ds	3*2
-saveload_buffer:		equ	TABLA_PAUTAS			+ 4*2
+saveload_buffer:		equ	TABLA_PAUTAS			+ 7*2
 text_buffer:			equ	TABLA_PAUTAS			+ 4*2
 graphics_buffer:		equ	TABLA_PAUTAS			+ 4*2	;2240;6144;0xdff;1640
 card_art_buffer:		equ	graphics_buffer			+ 2240+512;2240	;(24*8)+1
@@ -114,8 +113,10 @@ slotvar: 				equ txtscrolllin			+ 1 ;1 My Rom slot
 sram_slot_page1:		equ	slotvar 				+ 1	;1 byte
 sram_found:				equ	sram_slot_page1 		+ 1	;1 byte
 
+background_left:		equ	sram_found				+ 1	;6*6
+background_right:		equ	background_left			+ 6*6;6*6
 ;redrawing flags
-dump_flags				equ	sram_found				+ 1
+dump_flags				equ	background_right		+ 6*6;1
 ;battle
 ;0x1->left card
 ;0x2->right card

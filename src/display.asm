@@ -1886,97 +1886,108 @@ print_string0_mem_end:
 
 
 
+;populates background_left & right and set its tiles patterns and colors on the VRAM
+;a = background number
+init_background_for_new_game:
+	cp		0
+	jr		z,init_background_for_new_game_0
+	cp		1
+	jr		z,init_background_for_new_game_1
+	;background 2
+	ld		de,16
+	jr		init_background_for_new_game_unpack
+init_background_for_new_game_0:
+	ld		de,0
+	jr		init_background_for_new_game_unpack
+init_background_for_new_game_1:
+	ld		de,8
+	jr		init_background_for_new_game_unpack
+init_background_for_new_game_unpack:
+	ld		hl,battle_background1
+	add		hl,de
+
+	push	hl
+	ld		e,[hl]
+	inc		hl
+	ld		d,[hl]
+	ex		de,hl
+	ld		de,background_left
+	call	unpack
+	
+	pop		hl
+	inc		hl
+	inc		hl
+	push	hl
+	
+	ld		e,[hl]
+	inc		hl
+	ld		d,[hl]
+	ex		de,hl
+	ld		de,background_right
+	call	unpack
+	
+	;now vram tiles
+	pop		hl
+	inc		hl
+	inc		hl
+	push	hl
+	
+	ld		e,[hl]
+	inc		hl
+	ld		d,[hl]
+	ex		de,hl
+	ld		de,CHRTBL+(29*8)
+	call	DEPLET							;right to the VRAM
+	
+	;vram colors
+	pop		hl
+	inc		hl
+	inc		hl
+	
+	ld		e,[hl]
+	inc		hl
+	ld		d,[hl]
+	ex		de,hl
+	ld		de,CLRTBL+(29*8)
+	call	DEPLET							;right to the VRAM
+	
+	
+	ret
 
 
 ;a==0 left, a==1 right
-;pointer_battle_backgrnd must be already set!
-
+;
 print_battle_background:
-
 	push	af
-	;buffer cleaning
 	and		a
-	jr		z,print_battle_background_clean_left_buffer
-	ld		hl,right_backgrnd_buffer
-	jr		print_battle_background_clean_end
-print_battle_background_clean_left_buffer:
-	ld		hl,left_backgrnd_buffer
-print_battle_background_clean_end:	
+	jr		z,print_battle_background_left_buffer
+	ld		hl,background_right
+	ld		de,right_backgrnd_buffer
+	jr		print_battle_background_buffer_set
+print_battle_background_left_buffer:
+	ld		hl,background_left
+	ld		de,left_backgrnd_buffer
+print_battle_background_buffer_set:	
+	ld		bc,6*6
+	ldir
 
+	pop		af
+	and		a
+	jr		z,print_battle_background_left_buffer_clean
+	;right clean
+	ld		hl,right_backgrnd_buffer+36
+	jr		print_battle_background_buffer_clean_set
+print_battle_background_left_buffer_clean:
+	ld		hl,left_backgrnd_buffer+36
+print_battle_background_buffer_clean_set:
 	xor		a
 	ld		[hl],a
 	ld		d,h
 	ld		e,l
 	inc		de
-	ld		bc,65
-	ldir
-	pop	af
-
-
-
-	ld		hl,[pointer_battle_backgrnd]
-	push	hl
-	
-	push	af
-	and		a
-	jr		z,print_battle_background_left
-	;right
-	ld		de,right_backgrnd_buffer+36-6
-	ld		hl,battle_background1+5
-	
-	jr		print_battle_background_lower_line
-	
-print_battle_background_left:
-	ld		de,left_backgrnd_buffer+36-6
-	ld		hl,battle_background1+5+6
-	
-
-print_battle_background_lower_line:	
-	ld		bc,6
+	ld		bc,66-36-1
 	ldir
 	
-	pop		af
-	and		a
-	jr		z,print_battle_background_left_2
-	;right
-	ld		hl,right_backgrnd_buffer
-	jr		print_battle_background_main
-	
-print_battle_background_left_2:
-	ld		hl,left_backgrnd_buffer
-
-print_battle_background_main:
-	
-	pop		de						;pointer to src
-	ld		b,5
-
-print_battle_background_main_loop:
-	push	bc
-	
-	ex		de,hl
-	
-	ld		a,[hl]					;getting from src
-	
-	ex		de,hl					;hl now dest, de src
-		
-	push	de						;saving src
-	
-	ld		[hl],a
-	ld		d,h
-	ld		e,l
-	inc		de
-	ld		bc,5
-	ldir
-
-	inc		hl						;set dst pointer for next loop
-
-	pop		de
-	inc		de						;src=src +1
-	
-	pop		bc
-	djnz	print_battle_background_main_loop
-
-
 	ret
 
 
@@ -2061,58 +2072,6 @@ print_towers_walls_on_background_after_cwall:
 
 	ret
 
-
-/*
-;a = how much high
-;de = lowest position in pattern table
-;tmp_buffer = 2 bytes with the drawing per floor
-print_tower_or_wall:
-	ld		hl,tmp_buffer3+2
-	ld		[hl],a
-
-	ld		a,0
-print_tower_or_wall_loop:	
-	push	af
-	ld		hl,tmp_buffer3+2
-	cp		[hl]
-	jr		z,print_tower_or_wall_buffer_to_delete
-print_tower_or_wall_buffer_to_delete_end:	
-	push	de
-	ld		hl,tmp_buffer3
-	ld		bc,2
-	call 	0x005c
-
-	ld		hl,32
-	push	hl
-	pop		de
-
-	pop		hl			;hl=pattern table pos, de=32
-
-	scf
-	ccf					;carry flag = 0
-	sbc		hl,de
-	push	hl
-	pop		de			;de=de-32
-
-	pop		af			;get counter
-	inc		a	
-	cp		10		
-	jr		nz,print_tower_or_wall_loop
-	jr		print_tower_or_wall_end
-
-
-
-print_tower_or_wall_buffer_to_delete:
-	ld		hl,tmp_buffer3
-	ld		[hl],0
-	inc		hl
-	ld		[hl],0
-	jr		print_tower_or_wall_buffer_to_delete_end
-
-print_tower_or_wall_end:
-	ret
-
-*/
 
 
 

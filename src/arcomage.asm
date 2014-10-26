@@ -834,6 +834,8 @@ story_mode_setup:
 	ld		a,[de]
 	ld		h,a								;hl=ptr
 	
+	ld		a,[hl]							;background number
+	inc		hl
 	ld		[enemy_current_deck_pointer],hl
 
 	call	battle_common_setup
@@ -850,7 +852,7 @@ battle_training_setup:
 	xor		a
 	ld		[quest_battle],a
 	
-	ld		hl,0x0203								;between 0 to 2
+	ld		hl,0x0303								;between 0 to 2
 	call	rand_max
 	;a=a*2											;ptr are 2 bytes long
 	add		a	
@@ -888,8 +890,8 @@ battle_training_setup_set_enemy_deck:
 	ld		d,[hl]
 	ex		de,hl									;hl address to deck
 
-	;ld		hl,training_enemy_deck_1
-
+	ld		a,[hl]									;background number
+	inc		hl
 	ld		[enemy_current_deck_pointer],hl
 	
 	
@@ -901,8 +903,9 @@ battle_training_setup_set_enemy_deck:
 	
 	
 	
-	
+;a background number	
 battle_common_setup:
+	push	af
 	call	DISSCR
 	
 	call	PLAYER_OFF
@@ -930,7 +933,9 @@ battle_common_setup:
 	
 	call	load_battle_screen
 	
-
+	pop		af										;a background number
+	call	init_background_for_new_game
+	
 	;first time it's displayed
 	;update player card call
 	ld		hl,cursor_data+1			;draw card TODO: make sub
@@ -1008,8 +1013,8 @@ battle_main_loop_turn_check_end:
 	call	check_if_battle_ends
 
 ;TODO: tower/wall/background must be changed ... just calculated when it's needed, rewriten all the time
-	ld		hl,battle_background1
-	ld		[pointer_battle_backgrnd],hl
+	;ld		hl,battle_background1
+	;ld		[pointer_battle_backgrnd],hl
 	ld		a,0
 	call	print_battle_background
 	ld		a,1
@@ -3023,8 +3028,8 @@ init_vars:
 SONG_0:		;BATTLE MUSIC
 	incbin	"../music/short_battle.mus"
 SONG_1:		;MENU MUSIC
-	incbin	"../music/gothic.mus"
-	;incbin	"../music/menu_trackR.mus"	
+	;incbin	"../music/gothic.mus"
+	incbin	"../music/menu_track.mus"	
 SONG_2:		;SHOP MUSIC
 	incbin	"../music/track1.mus"
 	include "cdata.asm"	

@@ -50,6 +50,43 @@ quit_screen:
 	incbin	"binary_data/quit.bin.pletter.scr"
 
 
+background_tileset1_patterns:
+	incbin	"binary_data/background_tileset1.bin.pletter.til"
+background_tileset1_colors:
+	incbin	"binary_data/background_tileset1.bin.pletter.col"
+
+background_tileset2_patterns:
+	incbin	"binary_data/background_tileset2.bin.pletter.til"
+background_tileset2_colors:
+	incbin	"binary_data/background_tileset2.bin.pletter.col"
+
+background_tileset3_patterns:
+	incbin	"binary_data/background_tileset3.bin.pletter.til"
+background_tileset3_colors:
+	incbin	"binary_data/background_tileset3.bin.pletter.col"
+
+
+
+background_tileset1_names_left:
+	incbin	"binary_data/background_tileset1_names_left.bin.pletter.scr"
+background_tileset1_names_right:
+	incbin	"binary_data/background_tileset1_names_right.bin.pletter.scr"
+
+background_tileset2_names_left:
+	incbin	"binary_data/background_tileset2_names_left.bin.pletter.scr"
+background_tileset2_names_right:
+	incbin	"binary_data/background_tileset2_names_right.bin.pletter.scr"
+
+background_tileset3_names_left:
+	incbin	"binary_data/background_tileset3_names_left.bin.pletter.scr"
+background_tileset3_names_right:
+	incbin	"binary_data/background_tileset3_names_right.bin.pletter.scr"
+
+
+
+
+
+
 
 minicard_brown:
 	db	180,181,182, 183,184,185, 183,186,185, 187,188,189
@@ -206,7 +243,7 @@ quest_enemy_list_ptr:
 enemy1_name:
 	db	"RAGUN",0
 enemy1_deck:	
-	db	30								;number of cards
+	db	0,30								;number of cards
 	db	0,1,2,3,4,5,6,7,8,9, 37,38,39,40,41,42,43,44,45,46, 69,70,71,72,73,74,75,76,77,78
 	;db	2
 	;db	38,39;36,61,;,8;72,37,1
@@ -216,13 +253,13 @@ enemy1_deck:
 enemy2_name:
 	db	"BAAHL",0
 enemy2_deck:
-	db	30								;number of cards
+	db	1,30								;number of cards
 	db	10,11,12,13,14,15,16,17,18,19, 47,48,49,50,51,52,53,54,55,56, 79,80,81,82,83,84,85,86,87,88
 	
 enemy3_name:
 	db	"ELOHIM",0
 enemy3_deck:	
-	db	30								;number of cards
+	db	2,30								;number of cards
 	db	20,21,22,23,24,25,26,27,28,29, 57,58,59,60,61,62,63,64,65,66, 89,90,91,92,93,94,95,96,97,98
 	
 	
@@ -251,19 +288,19 @@ training_enemy_l4_list_ptr:								;l4	81-
 
 	
 training_enemy_deck_1:
-	db	30								;number of cards
+	db	0,30								;background number, number of cards
 	db	0 , 1, 2, 3, 4, 5, 6, 7, 8, 9 
 	db	37,38,39,40,41,42,43,44,45,46 
 	db	69,70,71,72,73,74,75,76,77,78
 
 training_enemy_deck_2
-	db	30								;number of cards
+	db	1,30								;background number, number of cards
 	db	10,11,12,13,14,15,16,17,18,19 
 	db	47,48,49,50,51,52,53,54,55,56 
 	db	79,80,81,82,83,84,85,86,87,88
 
 training_enemy_deck_3
-	db	30								;number of cards
+	db	2,30								;background number, number of cards
 	db	20,21,22,23,24,25,26,27,28,29 
 	db	57,58,59,60,61,62,63,64,65,66 
 	db	89,90,91,92,93,94,95,96,97,98
@@ -284,11 +321,22 @@ sprt_drop:
 		
 		
 battle_background1:
-	db	29,30,32,33,34
-	;right lower line
-	db	36,35,36,37,37,37
-	;left lower line
-	db	36,37,37,35,36,35
+	dw	background_tileset1_names_left
+	dw	background_tileset1_names_right
+	dw	background_tileset1_patterns
+	dw	background_tileset1_colors
+
+battle_background2:
+	dw	background_tileset2_names_left
+	dw	background_tileset2_names_right
+	dw	background_tileset2_patterns
+	dw	background_tileset2_colors
+
+battle_background3:
+	dw	background_tileset3_names_left
+	dw	background_tileset3_names_right
+	dw	background_tileset3_patterns
+	dw	background_tileset3_colors
 
 
 		
