@@ -2466,7 +2466,7 @@ main_menu_display_options:
 	
 	ld		hl,main_menu_option2_txt			
 	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*4)
-	ld		bc,10
+	ld		bc,8
 	call	0x005c
 	
 	ld		hl,main_menu_option3_txt			

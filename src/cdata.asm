@@ -174,11 +174,11 @@ main_menu_cursor:
 	db	41,42
 	
 main_menu_option0_txt:
-	db	"STORY MODE"
+	db	"QUEST MODE"
 main_menu_option1_txt:
 	db  "SHOP"
 main_menu_option2_txt:
-	db	"QUICK GAME"
+	db	"TRAINING"
 main_menu_option3_txt:
 	db	"SAVE"
 main_menu_option4_txt:

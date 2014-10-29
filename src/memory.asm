@@ -1,6 +1,6 @@
 mem_label_start:		equ	0xc000
 cards_regs:				equ mem_label_start
-player_tower_height:	equ	cards_regs				+ 6544
+player_tower_height:	equ	cards_regs				+ 6669;6544
 
 number_menu_options:	equ	player_tower_height		+ 1
 player_wall_height:		equ	player_tower_height		+ 1

@@ -199,7 +199,7 @@ cards_regs:
 	db  0x00,0x81,0x00,0x00,0x00,0x00
 	dw  card_var_length_17
 	dw  card_var_length_17t
-	dw  card_graph2
+	dw  card_graph17
 
 	;card 18
 	db  0x00,0x01,0xB5,0x06
@@ -217,7 +217,7 @@ cards_regs:
 	db  0x81,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_19
 	dw  card_var_length_19t
-	dw  card_graph2
+	dw  card_graph19
 
 	;card 20
 	db  0x00,0x01,0x97,0x08
@@ -253,7 +253,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_23
 	dw  card_var_length_23t
-	dw  card_graph2
+	dw  card_graph23
 
 	;card 24
 	db  0x00,0x01,0x86,0x0D
@@ -289,7 +289,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_27
 	dw  card_var_length_27t
-	dw  card_graph2
+	dw  card_graph27
 
 	;card 28
 	db  0x00,0x01+64+128,0xB3,0x18
@@ -307,7 +307,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_29
 	dw  card_var_length_29t
-	dw  card_graph2
+	dw  card_graph29
 
 	;card 30
 	db  0x00,0x01+64+128,0x8F,0x01
@@ -352,7 +352,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_34
 	dw  card_var_length_34t
-	dw  card_graph1
+	dw  card_graph34
 
 	;card 35
 	db  0x00,0x0A+64+128,0xBE,0x01
@@ -649,7 +649,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_67
 	dw  card_var_length_67t
-	dw  card_graph2
+	dw  card_graph67
 
 	;card 68
 	db  0x00,0x02,0xC6,0x12
@@ -784,7 +784,7 @@ cards_regs:
 	db  0x00,0x00,0x01,0x01,0x00,0x00
 	dw  card_var_length_82
 	dw  card_var_length_82t
-	dw  card_graph1
+	dw  card_graph82
 
 	;card 83
 	db  0x00,0x04+64+128,0xBD,0x05
@@ -838,7 +838,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_88
 	dw  card_var_length_88t
-	dw  card_graph1
+	dw  card_graph88
 
 	;card 89
 	db  0x00,0x04+32,0x80,0x0B
@@ -901,7 +901,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x81,0x00,0x00
 	dw  card_var_length_95
 	dw  card_var_length_95t
-	dw  card_graph2
+	dw  card_graph95
 
 	;card 96
 	db  0x00,0x04,0xDC,0x19
@@ -966,208 +966,207 @@ cards_regs:
 	dw  card_var_length_102t
 	dw  card_graph1
 
-card_var_length_1:     db "BRICK   SHORTAGE",0
+card_var_length_1:     db " BRICK  SHORTAGE",0
 card_var_length_1t:    db "ALL     PLAYERS LOSE 8  BRICKS",0
-card_var_length_2:     db "LUCKY   CACHE",0
-card_var_length_2t:    db "+2      BRICKS  +2 GEMS PLAY    AGAIN",0
+card_var_length_2:     db " LUCKY   CACHE",0
+card_var_length_2t:    db "+2      BRICKS  +2 GEMS.PLAY    AGAIN",0
 card_var_length_3:     db "FRIENDLYTERRAIN",0
-card_var_length_3t:    db "+1 WALL PLAY    AGAIN",0
-card_var_length_4:     db "MINERS",0
+card_var_length_3t:    db "+1 WALL.PLAY    AGAIN",0
+card_var_length_4:     db " MINERS",0
 card_var_length_4t:    db "+1      QUARRY",0
-card_var_length_5:     db "MOTHER  LODE",0
-card_var_length_5t:    db "IF QUARRY<EQUARRY +2QUARRY ELSE +1QUARRY",0
-card_var_length_6:     db "DWARVEN MINERS",0
-card_var_length_6t:    db "+4 WALL +1 QUARRY",0
-card_var_length_7:     db "WORK    OVERTIME",0
+card_var_length_5:     db " MOTHER   LODE",0
+card_var_length_5t:    db "IF QUAR.< EQUAR.+2 QUAR.ELSE +1 QUARRY",0
+card_var_length_6:     db "DWARVEN  MINERS",0
+card_var_length_6t:    db "+4 WALL +1      QUARRY",0
+card_var_length_7:     db "  WORK  OVERTIME",0
 card_var_length_7t:    db "+6 WALL YOU LOSE6 GEMS",0
-card_var_length_8:     db "COPPING TECH",0
-card_var_length_8t:    db "IF QUARRY<EQUARRY QUARRY=ENEMY QUARRY",0
-card_var_length_9:     db "BASIC   WALL",0
+card_var_length_8:     db "COPPING   TECH",0
+card_var_length_8t:    db "IF QUAR.< EQUAR.QUARRY =ENEMY   QUARRY",0
+card_var_length_9:     db " BASIC    WALL",0
 card_var_length_9t:    db "+3 WALL",0
-card_var_length_10:     db "STURDY  WALL",0
+card_var_length_10:     db " STURDY   WALL",0
 card_var_length_10t:    db "+4 WALL",0
-card_var_length_11:     db "INNO    VATION",0
+card_var_length_11:     db "  INNO-  VATION",0
 card_var_length_11t:    db "+1 ALL  PLAYERS QUARRY. YOU GAIN4 GEMS",0
-card_var_length_12:     db "FOUNDATIONS",0
-card_var_length_12t:    db "IF WALL=0 +6 WALL ELSE +3 WALL",0
+card_var_length_12:     db " FUNDA-  TIONS",0
+card_var_length_12t:    db "IF WALL = 0 THEN+4 WALL ELSE    +3 WALL",0
 card_var_length_13:     db "TREMORS",0
 card_var_length_13t:    db "ALL WALLTAKE 5  DAMAGE",0
-card_var_length_14:     db "SECRET  ROOM",0
+card_var_length_14:     db " SECRET   ROOM",0
 card_var_length_14t:    db "+1 MAGICPLAY    AGAIN",0
-card_var_length_15:     db "EARTH   QUAKE",0
+card_var_length_15:     db " EARTH   QUAKE",0
 card_var_length_15t:    db "-1 ALL  PLAYERS QUARRIES",0
-card_var_length_16:     db "BIG     WALL",0
+card_var_length_16:     db "  BIG     WALL",0
 card_var_length_16t:    db "+6 WALL",0
 card_var_length_17:     db "COLLAPSE",0
 card_var_length_17t:    db "-1 ENEMYQUARRY",0
-card_var_length_18:     db "NEW E-  QUIPMENT",0
+card_var_length_18:     db " NEW E- QUIPMENT",0
 card_var_length_18t:    db "+2      QUARRY",0
-card_var_length_19:     db "STRIP   MINE",0
+card_var_length_19:     db "  STRIP   MINE",0
 card_var_length_19t:    db "-1      QUARRY  +10 WALLYOU GAIN10 GEMS",0
 card_var_length_20:     db "REINFOR-CED WALL",0
 card_var_length_20t:    db "+8 WALL",0
-card_var_length_21:     db "PORTI-  CULUS",0
+card_var_length_21:     db " PORTI-  CULUS",0
 card_var_length_21t:    db "+5 WALL +1      DUNGEON",0
-card_var_length_22:     db "CRYSTAL ROCKS",0
+card_var_length_22:     db "CRYSTAL  ROCKS",0
 card_var_length_22t:    db "+7 WALL +7 GEMS",0
-card_var_length_23:     db "HARMONIC ORE",0
+card_var_length_23:     db "HARMONIC  ORE",0
 card_var_length_23t:    db "+6 WALL +3 WALL",0
-card_var_length_24:     db "MONGO   WALL",0
+card_var_length_24:     db " MONGO    WALL",0
 card_var_length_24t:    db "+12 WALL",0
 card_var_length_25:     db "FOCUSED DESIGNS",0
 card_var_length_25t:    db "+8 WALL +5 TOWER",0
-card_var_length_26:     db "GREAT   WALL",0
+card_var_length_26:     db " GREAT    WALL",0
 card_var_length_26t:    db "+15 WALL",0
-card_var_length_27:     db "ROCK    LAUNCHER",0
+card_var_length_27:     db "  ROCK  LAUNCHER",0
 card_var_length_27t:    db "+6 WALL 10      DAMAGE  ENEMY",0
-card_var_length_28:     db "DRAGONS HEARTH",0
+card_var_length_28:     db "DRAGONS  HEARTH",0
 card_var_length_28t:    db "+20 WALL+8 TOWER",0
-card_var_length_29:     db "FORCE   LABOR",0
-card_var_length_29t:    db "+9 WALL LOSE 5  FOES",0
-card_var_length_30:     db "ROCK    GARDEN",0
-card_var_length_30t:    db "+1 WALL +1 TOWER+2 FOES",0
-card_var_length_31:     db "FLOOD   WATER",0
-card_var_length_31t:    db "PLAYER  LOWEST  WALL -1 DUNGEON -2 TOWER",0
+card_var_length_29:     db " FORCE   LABOR",0
+card_var_length_29t:    db "+9 WALL LOSE 5  ARMY",0
+card_var_length_30:     db "  ROCK   GARDEN",0
+card_var_length_30t:    db "+1 WALL +1 TOWER+2 ARMY",0
+card_var_length_31:     db " FLOOD   WATER",0
+card_var_length_31t:    db "PLAYER WLOWEST  WALL=>-1DUNGEON -2 TOWER",0
 card_var_length_32:     db "BARRACKS",0
-card_var_length_32t:    db "+6 FOES +8 WALL IF DUNG <EDUNG  +1DUNG",0
-card_var_length_33:     db "BATTLE- MENTS",0
+card_var_length_32t:    db "+6 ARMY +8 WALL IF DUNG.< EDUNG.+1 DUNG.",0
+card_var_length_33:     db " BATTLE- MENTS",0
 card_var_length_33t:    db "+7 WALL 6 DAMAGETO ENEMY",0
-card_var_length_34:     db "SHIFT",0
-card_var_length_34t:    db "SWITCH  YOU WALL WITH   ENEMY   WALL",0
-card_var_length_35:     db "QUARTZ",0
+card_var_length_34:     db " SHIFT",0
+card_var_length_34t:    db "SWITCH  WALLS",0
+card_var_length_35:     db " QUARTZ",0
 card_var_length_35t:    db "+1 TOWERPLAY    AGAIN",0
-card_var_length_36:     db "SMOKY   QUARTZ",0
-card_var_length_36t:    db "1 DAMAGEENEMY   TOWER   PLAY    AGAIN",0
+card_var_length_36:     db " SMOKY   QUARTZ",0
+card_var_length_36t:    db "1 DAMAGEENEMY   TOWER.  PLAY    AGAIN",0
 card_var_length_37:     db "AMETHYST",0
 card_var_length_37t:    db "+3 TO   TOWER",0
-card_var_length_38:     db "SPELL   WEAVERS",0
+card_var_length_38:     db " SPELL  WEAVERS",0
 card_var_length_38t:    db "+1 MAGIC",0
-card_var_length_39:     db "PRISM",0
-card_var_length_39t:    db "DRAW CARD DISCARD CARD.PLAY AGAIN",0
-card_var_length_40:     db "LODE-   STONE",0
+card_var_length_39:     db " PRISM",0
+card_var_length_39t:    db "DRAW ANDDISCARD A CARD. PLAY    AGAIN",0
+card_var_length_40:     db "  LODE-  STONE",0
 card_var_length_40t:    db "+3 TOWERFORCED  TO PLAY THIS    CARD",0
-card_var_length_41:     db "SOLAR   FLARE",0
-card_var_length_41t:    db "+2 TOWER2 DAMAGEENEMY   TOWER",0
-card_var_length_42:     db "CRYSTAL MATRIX",0
+card_var_length_41:     db " SOLAR   FLARE",0
+card_var_length_41t:    db "+2 TOWER2 DAMAGETO ENEMYTOWER",0
+card_var_length_42:     db "CRYSTAL  MATRIX",0
 card_var_length_42t:    db "+1 MAGIC+3 TOWER+1 ENEMYTOWER",0
-card_var_length_43:     db "GEMSTONEFLAW",0
-card_var_length_43t:    db "3 DAMAGEENEMY   TOWER",0
-card_var_length_44:     db "RUBY",0
+card_var_length_43:     db "GEMSTONE  FLAW",0
+card_var_length_43t:    db "3 DAMAGETO ENEMYTOWER",0
+card_var_length_44:     db "  RUBY",0
 card_var_length_44t:    db "+5 TOWER",0
-card_var_length_45:     db "GEM     SPEAR",0
-card_var_length_45t:    db "5 DAMAGE ENEMY  TOWER",0
-card_var_length_46:     db "POWER   BURN",0
-card_var_length_46t:    db "5 DAMAGEYOUR    TOWER   +2 MAGIC",0
-card_var_length_47:     db "HARMONICVIBE",0
+card_var_length_45:     db "  GEM    SPEAR",0
+card_var_length_45t:    db "5 DAMAGETO ENEMYTOWER",0
+card_var_length_46:     db " POWER    BURN",0
+card_var_length_46t:    db "5 DAMAGETO YOUR TOWER   +2 MAGIC",0
+card_var_length_47:     db "HARMONIC  VIBE",0
 card_var_length_47t:    db "+1 MAGIC+3 TOWER+3 WALL",0
-card_var_length_48:     db "PARITY",0
-card_var_length_48t:    db "ALL PLAYERS MAGIC = HIGHEST PLAYER MAGIC",0
+card_var_length_48:     db " PARITY",0
+card_var_length_48t:    db "PLAYERS MAGIC = HIGHEST PLAYER  MAGIC",0
 card_var_length_49:     db "EMERALD",0
 card_var_length_49t:    db "+8 TOWER",0
 card_var_length_50:     db "PEARL OF WISDOM",0
 card_var_length_50t:    db "+5 TOWER+1 MAGIC",0
-card_var_length_51:     db "SHAT-   TERER",0
-card_var_length_51t:    db "-1 MAGIC9 DAMAGEENEMY   TOWER",0
-card_var_length_52:     db "CRUMBLE STONE",0
+card_var_length_51:     db "  SHAT-  TERER",0
+card_var_length_51t:    db "-1 MAGIC9 DAMAGETO ENEMYTOWER",0
+card_var_length_52:     db "CRUMBLE  STONE",0
 card_var_length_52t:    db "+5 TOWERENEMY   LOSES   6 BRICKS",0
 card_var_length_53:     db "SAPPHIRE",0
 card_var_length_53t:    db "+11     TOWER",0
 card_var_length_54:     db "DISCORD",0
-card_var_length_54t:    db "7DMG ALLTOWERS  ALL     PLAYERS MAGIC -1",0
-card_var_length_55:     db "FIRE    RUBY",0
-card_var_length_55t:    db "+6 TOWER4 DAMAGE ENEMY  TOWER",0
-card_var_length_56:     db "QUARRYS HELP",0
+card_var_length_54t:    db "7 DAMAGETO ALL  TOWERS  PLAYERS MAGIC -1",0
+card_var_length_55:     db "  FIRE    RUBY",0
+card_var_length_55t:    db "+6 TOWER4 DAMAGETO ENEMYTOWER",0
+card_var_length_56:     db "QUARRYS   HELP",0
 card_var_length_56t:    db "+6 TOWERLOSE    10      BRICKS",0
-card_var_length_57:     db "CRYSTAL SHIELD",0
-card_var_length_57t:    db "+8 TOWER +3 WALL",0
-card_var_length_58:     db "EMPATHY GEM",0
+card_var_length_57:     db "CRYSTAL  SHIELD",0
+card_var_length_57t:    db "+8 TOWER+3 WALL",0
+card_var_length_58:     db "EMPATHY   GEM",0
 card_var_length_58t:    db "+8 TOWER+1      DUNGEON",0
 card_var_length_59:     db "DIAMOND",0
 card_var_length_59t:    db "+15     TOWER",0
 card_var_length_60:     db "SANTUARY",0
-card_var_length_60t:    db "+10     TOWER   +5 WALL +5 FOES",0
-card_var_length_61:     db "LAVA    JEWEL",0
-card_var_length_61t:    db "+12     TOWER   6 DAMAGEENEMY",0
-card_var_length_62:     db "DRAGONS EYE",0
+card_var_length_60t:    db "+10     TOWER   +5 WALL +5 ARMY",0
+card_var_length_61:     db "  LAVA   JEWEL",0
+card_var_length_61t:    db "+12     TOWER   6 DAMAGETO ENEMY",0
+card_var_length_62:     db "DRAGONS   EYE",0
 card_var_length_62t:    db "+20     TOWER",0
-card_var_length_63:     db "CRYSTALIZE",0
+card_var_length_63:     db "CRYSTAL-  IZE",0
 card_var_length_63t:    db "+11     TOWER   -6 WALL",0
-card_var_length_64:     db "BAG OF BUBBLES",0
-card_var_length_64t:    db "IF TOWER<ETOWER +2TOWER ELSE +1TOWER",0
+card_var_length_64:     db " BAG OF BUBBLES",0
+card_var_length_64t:    db "IF TOWER< ETOWER+2 TOWERELSE    +1 TOWER",0
 card_var_length_65:     db "RAINBOW",0
 card_var_length_65t:    db "+1 TOWERALL     PLAYERS GAIN    3 GEMS",0
-card_var_length_66:     db "APPREN- TICE",0
-card_var_length_66t:    db "+4 TOWERLOSE    3 FOES  2 DAMAGEETOWER",0
-card_var_length_67:     db "LIGHTNING SHARD",0
-card_var_length_67t:    db "IFTOWER>EWALL 8DAMG ETOWER ELSE 8DAMAGE",0
-card_var_length_68:     db "PHASE   JEWEL",0
-card_var_length_68t:    db "+13     TOWER   +6 FOES +6      BRICKS",0
-card_var_length_69:     db "MADCOW- DISEASE",0
-card_var_length_69t:    db "ALL     PLAYERS LOSE    6 FOES",0
-card_var_length_70:     db "FAERIE",0
+card_var_length_66:     db " APPREN-  TICE",0
+card_var_length_66t:    db "+4 TOWERLOSE    3 ARMY  2 DAMAGEETOWER",0
+card_var_length_67:     db "LIGHTNG. SHARD",0
+card_var_length_67t:    db "8 DAMAGEIF TOWER> EWALL DAMG. TOETOWER",0
+card_var_length_68:     db " PHASE    JEWEL",0
+card_var_length_68t:    db "+13     TOWER   +6 ARMY +6      BRICKS",0
+card_var_length_69:     db " MADCOW-DISEASE",0
+card_var_length_69t:    db "ALL     PLAYERS LOSE    6 ARMY",0
+card_var_length_70:     db " FAERIE",0
 card_var_length_70t:    db "2 DAMAGEPLAY    AGAIN",0
-card_var_length_71:     db "MOODY   GOGLINS",0
+card_var_length_71:     db " MOODY   GOBLINS",0
 card_var_length_71t:    db "4 DAMAGEYOU LOSE3 GEMS",0
 card_var_length_72:     db "MINOTAUR",0
 card_var_length_72t:    db "+1      DUNGEON",0
-card_var_length_73:     db "ELVEN SCOUT",0
-card_var_length_73t:    db "DRAW CARD.DROP CARD.PLAY AGAIN",0
-card_var_length_74:     db "GOBLIN  MOB",0
+card_var_length_73:     db " ELVEN    SCOUT",0
+card_var_length_73t:    db "DRAW ANDDROP A  CARD.   PLAY    AGAIN",0
+card_var_length_74:     db " GOBLIN   MOB",0
 card_var_length_74t:    db "6 DAMAGEYOU TAKE3 DAMAGE",0
-card_var_length_75:     db "GOBLIN  ARCHERS",0
+card_var_length_75:     db " GOBLIN ARCHERS",0
 card_var_length_75t:    db "3 DAMAGEENEMY   TOWER   YOU TAKE1 DAMAGE",0
-card_var_length_76:     db "SHADOW  FAERIE",0
-card_var_length_76t:    db "2 DAMAGEENEMY   TOWER   PLAY    AGAIN",0
-card_var_length_77:     db "ORC",0
+card_var_length_76:     db " SHADOW  FAERIE",0
+card_var_length_76t:    db "2 DAMAGEENEMY   TOWER.  PLAY    AGAIN",0
+card_var_length_77:     db "  ORC",0
 card_var_length_77t:    db "5 DAMAGE",0
 card_var_length_78:     db "DWARVES",0
 card_var_length_78t:    db "4 DAMAGE+3 WALL",0
-card_var_length_79:     db "LITTLE  SNAKES",0
+card_var_length_79:     db " LITTLE  SNAKES",0
 card_var_length_79t:    db "4 DAMAGETO ENEMYTOWER",0
-card_var_length_80:     db "TROLL   TRAINER",0
+card_var_length_80:     db "  TROLL TRAINER",0
 card_var_length_80t:    db "+2      DUNGEON",0
-card_var_length_81:     db "TOWER   GREMLIN",0
+card_var_length_81:     db " TOWER   GREMLIN",0
 card_var_length_81t:    db "2 DAMAGE+4 WALL +2 TOWER",0
-card_var_length_82:     db "FULL    MOON",0
-card_var_length_82t:    db "+1 ALL  PLAYERS DUNGEONSGAIN    3 FOES",0
+card_var_length_82:     db "  FULL    MOON",0
+card_var_length_82t:    db "+1 ALL  PLAYERS DUNGEONSYOU GAIN3 ARMY",0
 card_var_length_83:     db "SLASHER",0
 card_var_length_83t:    db "6 DAMAGE",0
-card_var_length_84:     db "OGRE",0
+card_var_length_84:     db "  OGRE",0
 card_var_length_84t:    db "7 DAMAGE",0
-card_var_length_85:     db "RABID   SHEEP",0
-card_var_length_85t:    db "6 DAMAGEENEMY   LOSES   3 FOES",0
-card_var_length_86:     db "IMP",0
-card_var_length_86t:    db "6 DAMAGEALL LOSE5 BRICKSGEMS    FOES",0
+card_var_length_85:     db " RABID   SHEEP",0
+card_var_length_85t:    db "6 DAMAGEENEMY   LOSES   3 ARMY",0
+card_var_length_86:     db "  IMP",0
+card_var_length_86t:    db "6 DAMAGEALL LOSE5 BRICKS5 GEMS  5 ARMY",0
 card_var_length_87:     db "SPIZZER",0
-card_var_length_87t:    db "IF EWALL=0 10 DAMAGE ELSE 6 DAMAGE",0
+card_var_length_87t:    db "IF EWALL= 0 THEN10 DAMG.ELSE    6 DAMAGE",0
 card_var_length_88:     db "WEREWOLF",0
 card_var_length_88t:    db "9 DAMAGE",0
-card_var_length_89:     db "CORROSIONCLOUD",0
-card_var_length_89t:    db "IF EWALL>0 10 DAMAGE ELSE 7 DAMAGE",0
+card_var_length_89:     db "CORROSI-ON CLOUD",0
+card_var_length_89t:    db "IF EWALL> 0 THEN10 DAMG.ELSE    7 DAMAGE",0
 card_var_length_90:     db "UNICORN",0
-card_var_length_90t:    db "IF MAGIC>EMAGIC 12 DAMAGE ELSE 8 DAMAGE",0
-card_var_length_91:     db "ELVEN ARCHERS",0
-card_var_length_91t:    db "IF WALL>EWALL 6 DAMG ETOWER ELSE 6 DAMG",0
+card_var_length_90t:    db "IF MAGIC> EMAGIC12 DAMG.ELSE    8 DAMAGE",0
+card_var_length_91:     db " ELVEN  ARCHERS",0
+card_var_length_91t:    db "IF EWALL< WALL 6DMG ETO-WER ELSE6 DAMAGE",0
 card_var_length_92:     db "SUCCUBUS",0
-card_var_length_92t:    db "5 DAMAGEETOWER  ENEMY   LOSES   8 FOES",0
-card_var_length_93:     db "THIEF",0
-card_var_length_93t:    db "-10EGEMS-5BRICKSGAIN 1/2AMOUNT  ROUNDUP",0
-card_var_length_94:     db "STONE   GIANT",0
+card_var_length_92t:    db "5 DAMAGETO ENEMYTOWER   -8 ENEMYARMY",0
+card_var_length_93:     db " THIEF",0
+card_var_length_93t:    db "-10 GEMS-5 BRICKYOU GAINTHE HALFROUNDED",0
+card_var_length_94:     db " STONE    GIANT",0
 card_var_length_94t:    db "10      DAMAGE  +4 WALL",0
 card_var_length_95:     db "VAMPIRE",0
-card_var_length_95t:    db "10DAMAGEENEMY   LOSES 5 FOES -1 EDUNGEON",0
-card_var_length_96:     db "DRAGON",0
-card_var_length_96t:    db "20DAMAGEENEMY   LOSES 10GEMS -1 EDUNGEON",0
+card_var_length_95t:    db "10 DAMG.ENEMY   LOSES 5 ARMY. -1EDUNGEON",0
+card_var_length_96:     db " DRAGON",0
+card_var_length_96t:    db "20 DAMG.ENEMY   LOSES 10GEMS. -1EDUNGEON",0
 card_var_length_97:     db "SPEARMAN",0
-card_var_length_97t:    db "IF WALL>EWALL 3 DAMAGE ELSE 2 DAMAGE",0
-card_var_length_98:     db "GNOME",0
+card_var_length_97t:    db "IF WALL > EWALL 3 DAMAGEELSE    2 DAMAGE",0
+card_var_length_98:     db " GNOME",0
 card_var_length_98t:    db "3 DAMAGE+1 GEM",0
-card_var_length_99:     db "BERSER- KER",0
+card_var_length_99:     db " BERSER-  KER",0
 card_var_length_99t:    db "8 DAMAGE3 DAMAGETO YOUR TOWER",0
 card_var_length_100:     db "WARLORD",0
-card_var_length_100t:    db "13      DAMAGE  YOU LOSE3 GEMS",0
-card_var_length_101:     db "PEGASUS LANCER",0
+card_var_length_100t:    db "13      DAMAGE. YOU LOSE3 GEMS",0
+card_var_length_101:     db "PEGASUS  LANCER",0
 card_var_length_101t:    db "12      DAMAGE  TO ENEMYTOWER",0
-card_var_length_102:     db "ROCK    STOMPERS",0
+card_var_length_102:     db "  ROCK  STOMPERS",0
 card_var_length_102t:    db "8 DAMAGE-1 ENEMYQUARRY",0
-

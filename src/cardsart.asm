@@ -120,12 +120,28 @@ card_color16:
 
 
 
+card_graph17:
+	dw	card_color17
+card_tiles17:
+	incbin "binary_data/collapse.bin.pletter.til"
+card_color17:
+	incbin "binary_data/collapse.bin.pletter.col"
+
+
 card_graph18:
 	dw	card_color18
 card_tiles18:
 	incbin "binary_data/newequipment.bin.pletter.til"
 card_color18:
 	incbin "binary_data/newequipment.bin.pletter.col"
+
+
+card_graph19:
+	dw	card_color19
+card_tiles19:
+	incbin "binary_data/stripmine.bin.pletter.til"
+card_color19:
+	incbin "binary_data/stripmine.bin.pletter.col"
 
 
 
@@ -152,6 +168,14 @@ card_tiles22:
 	incbin "binary_data/crystalrocks.bin.pletter.til"
 card_color22:
 	incbin "binary_data/crystalrocks.bin.pletter.col"
+
+
+card_graph23:
+	dw	card_color23
+card_tiles23:
+	incbin "binary_data/harmonicore.bin.pletter.til"
+card_color23:
+	incbin "binary_data/harmonicore.bin.pletter.col"
 
 
 card_graph24:
@@ -181,12 +205,28 @@ card_color26:
 
 
 
+card_graph27:
+	dw	card_color27
+card_tiles27:
+	incbin "binary_data/rocklauncher.bin.pletter.til"
+card_color27:
+	incbin "binary_data/rocklauncher.bin.pletter.col"
+
+
 card_graph28:
 	dw	card_color28
 card_tiles28:
 	incbin "binary_data/dragonsheart.bin.pletter.til"
 card_color28:
 	incbin "binary_data/dragonsheart.bin.pletter.col"
+
+
+card_graph29:
+	dw	card_color29
+card_tiles29:
+	incbin "binary_data/forcedlabor.bin.pletter.til"
+card_color29:
+	incbin "binary_data/forcedlabor.bin.pletter.col"
 
 
 card_graph30:
@@ -203,6 +243,14 @@ card_tiles31:
 	incbin "binary_data/floodwater.bin.pletter.til"
 card_color31:
 	incbin "binary_data/floodwater.bin.pletter.col"
+
+
+card_graph34:
+	dw	card_color34
+card_tiles34:
+	incbin "binary_data/shift.bin.pletter.til"
+card_color34:
+	incbin "binary_data/shift.bin.pletter.col"
 
 
 card_graph35:
@@ -307,6 +355,15 @@ card_tiles65:
 	incbin "binary_data/rainbow.bin.pletter.til"
 card_color65:
 	incbin "binary_data/rainbow.bin.pletter.col"
+
+
+card_graph67:
+	dw	card_color67
+card_tiles67:
+	incbin "binary_data/lightningshard.bin.pletter.til"
+card_color67:
+	incbin "binary_data/lightningshard.bin.pletter.col"
+
 	
 
 card_graph72:
@@ -325,6 +382,15 @@ card_color76:
 	incbin "binary_data/shadowfaerie.bin.pletter.col"
 
 
+
+card_graph82:
+	dw	card_color82
+card_tiles82:
+	incbin "binary_data/fullmoon.bin.pletter.til"
+card_color82:
+	incbin "binary_data/fullmoon.bin.pletter.col"
+
+
 card_graph86:
 	dw	card_color86
 card_tiles86:
@@ -339,3 +405,19 @@ card_tiles87:
 	incbin "binary_data/spizzer.bin.pletter.til"
 card_color87:
 	incbin "binary_data/spizzer.bin.pletter.col"
+	
+card_graph88:
+	dw	card_color88
+card_tiles88:
+	incbin "binary_data/werewolf.bin.pletter.til"
+card_color88:
+	incbin "binary_data/werewolf.bin.pletter.col"
+	
+card_graph95:
+	dw	card_color95
+card_tiles95:
+	incbin "binary_data/vampire.bin.pletter.til"
+card_color95:
+	incbin "binary_data/vampire.bin.pletter.col"
+	
+	
