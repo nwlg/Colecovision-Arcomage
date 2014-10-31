@@ -112,8 +112,10 @@ txtscrolllin:			equ	font_buffer				+ 56*8	;1
 slotvar: 				equ txtscrolllin			+ 1 ;1 My Rom slot
 sram_slot_page1:		equ	slotvar 				+ 1	;1 byte
 sram_found:				equ	sram_slot_page1 		+ 1	;1 byte
+ram_cfg:				equ	sram_found				+ 1 ;2 byte
+rom_cfg:				equ	ram_cfg					+ 2 ;2 byte
 
-background_left:		equ	sram_found				+ 1	;6*6
+background_left:		equ	rom_cfg					+ 2	;6*6
 background_right:		equ	background_left			+ 6*6;6*6
 ;redrawing flags
 dump_flags				equ	background_right		+ 6*6;1

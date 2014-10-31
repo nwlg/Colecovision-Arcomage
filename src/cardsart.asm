@@ -84,6 +84,13 @@ card_color10:
 	incbin "binary_data/sturdywall.bin.pletter.col"
 
 
+card_graph11:
+	dw	card_color11
+card_tiles11:
+	incbin "binary_data/innovations.bin.pletter.til"
+card_color11:
+	incbin "binary_data/innovations.bin.pletter.col"
+
 
 card_graph12:
 	dw	card_color12
@@ -91,6 +98,14 @@ card_tiles12:
 	incbin "binary_data/foundations.bin.pletter.til"
 card_color12:
 	incbin "binary_data/foundations.bin.pletter.col"
+
+
+card_graph13:
+	dw	card_color13
+card_tiles13:
+	incbin "binary_data/tremors.bin.pletter.til"
+card_color13:
+	incbin "binary_data/tremors.bin.pletter.col"
 
 
 card_graph14:
@@ -412,6 +427,17 @@ card_tiles88:
 	incbin "binary_data/werewolf.bin.pletter.til"
 card_color88:
 	incbin "binary_data/werewolf.bin.pletter.col"
+
+
+
+card_graph92:
+	dw	card_color92
+card_tiles92:
+	incbin "binary_data/succubus.bin.pletter.til"
+card_color92:
+	incbin "binary_data/succubus.bin.pletter.col"
+
+
 	
 card_graph95:
 	dw	card_color95

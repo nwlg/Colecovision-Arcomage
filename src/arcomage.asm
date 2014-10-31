@@ -286,6 +286,8 @@ BEGIN:
 
 	call	sram_detection
 
+	call	setup_page3_activation
+
 	call 	screen2x16
 	
 	call	display_title_screen
@@ -3015,7 +3017,7 @@ init_vars:
 	include	"saveloadgame.asm"
 	include	"tape.asm"
 
-	include	"arcomagerom48k.asm"
+	include	"arcomagerom64k.asm"
 	include	"unpack.asm"
 	include	"WYZPROPLAY47aMSX.asm"
 	include	"sfx.asm"
@@ -3046,5 +3048,13 @@ cards_regs_packed:
 
 	;page 3
 	org	0xc000
+
+title_screen_tiles:
+	incbin	"binary_data/title_screen.bin.til"
+
+title_screen_colors:
+	incbin	"binary_data/title_screen.bin.col"
+
+	ds      10000h-$,0FFh       ; Filled up 16KB	
 	
 	include	"memory.asm"

@@ -380,14 +380,74 @@ battle_update_card_font_color_leftorrightcardalreadyset:
 
 display_title_screen:
 
+	ld		hl,display_title_screen_loop
+	push	hl								;ret value
+
+	call	activate_rom_page3
 	ld		hl,title_screen_tiles
 	ld		de,CHRTBL
-	call	DEPLET
+	ld		bc,6144
+;////////////////
+	ex      de,hl
+	;di
+	ld      a,l
+	out     (VDP_ADDR),a
+	ld      a,h
+	and     $3F
+	or      $40
+	out     (VDP_ADDR),a
+	;ei                
+	ex      de,hl
+	dec     bc
+	inc     c
+	ld      a,b
+	ld      b,c
+	inc     a
+	ld      c,VDP_DATA
+myldirvm_lp1:
+	;otir	;beware ... every outi takes 23 t-states , but every in or out access on MSX1 VDP must take 29 t-states apart
+	outi					; this two lines
+	jp		nz,myldirvm_lp1	; will make the work
+	dec     a
+	jr      nz,myldirvm_lp1
+
+	ex      de,hl
+;//////////////
+				;//call	DEPLET
 
 	ld		hl,title_screen_colors
 	ld		de,CLRTBL
-	call	DEPLET
+	ld		bc,6144
+;////////////////
+	ex      de,hl
+	;di
+	ld      a,l
+	out     (VDP_ADDR),a
+	ld      a,h
+	and     $3F
+	or      $40
+	out     (VDP_ADDR),a
+	;ei                
+	ex      de,hl
+	dec     bc
+	inc     c
+	ld      a,b
+	ld      b,c
+	inc     a
+	ld      c,VDP_DATA
+myldirvm_lp2:
+	;otir	;beware ... every outi takes 23 t-states , but every in or out access on MSX1 VDP must take 29 t-states apart
+	outi					; this two lines
+	jp		nz,myldirvm_lp2	; will make the work
+	dec     a
+	jr      nz,myldirvm_lp2
 
+	ex      de,hl
+;//////////////
+	;//call	DEPLET
+	jp		restore_ram_page3
+	
+	
 	
 display_title_screen_loop:	
 	halt	

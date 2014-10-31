@@ -146,3 +146,80 @@ setslotpage0_end:
 
 
 ;original from Ramones END
+
+
+
+; 64KB stuff
+
+setup_page3_activation:
+; current RAM status (page 3) .. TO RETURN
+; 0xa8 por value, 0xfffff value     ... saved
+	in		a,[0xa8]
+	ld		b,a
+	ld		a,[0xffff]
+	cpl
+	ld		c,a							;bc holds return stuff
+	ld		[ram_cfg],bc
+
+; change to ROM page 3
+; check current on page 1
+; replicate to a8 and to FFFFF
+; 
+; 
+	ld		a,[slotvar]
+[6]	sla		a
+	ld		b,a
+	ld		a,[slotvar]
+	rlca							;if c set, subslots!
+	;jr		nc,done
+	and		0x18					;00011000
+[3]	sla		a
+	ld		c,a
+;done:
+	in		a,[0xa8]
+	and		0x3f
+	or		b
+	ld		b,a						;ready slot!
+	ld		a,[0xffff]
+	cpl
+	and		0x3f
+	or		c
+	ld		c,a						;ready subslot
+	ld		[rom_cfg],bc
+
+	ret
+
+
+
+activate_rom_page3:
+	di
+	pop		hl
+	exx
+	ld		bc,[ram_cfg]			;to return later
+	exx
+
+	ld		bc,[rom_cfg]
+	ld		a,b
+	out		(0xa8),a				;primary slot
+	
+	ld		a,c
+	ld		[0xffff],a				;secondary slot
+
+	jp		(hl)
+
+
+
+
+
+restore_ram_page3:
+	exx
+	ld		a,b
+	out		(0xa8),a				;primary slot
+	
+	ld		a,c
+	ld		[0xffff],a				;secondary slot
+
+	ei
+
+	ret
+

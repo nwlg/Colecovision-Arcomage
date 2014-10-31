@@ -15,13 +15,13 @@ battle_patterns_colors:
 
 battle_screen:
 	incbin	"binary_data/battle_screen.bin.pletter.scr"
-
+/*
 title_screen_tiles:
 	incbin	"binary_data/title_screen.bin.pletter.til"
 
 title_screen_colors:
 	incbin	"binary_data/title_screen.bin.pletter.col"
-
+*/
 left_blank_card:
 	incbin	"binary_data/blank_left_card.bin.pletter.scr"
 
