@@ -325,10 +325,22 @@ scroll_font_1_line_loop:
 
 scroll_text_load_ASCII:
 	;first load game graphics to retrieve font
+	
+	ld		hl,scroll_text_load_ASCII_after_loading_patterns
+	push	hl								;ret value
+
+	call	activate_rom_page3
+
+	ld		bc,scroll_text_load_ASCII_ret_address_1
 	ld		hl,battle_patterns
 	ld		de,CHRTBL
-	call	DEPLET
+	jp		unpack_rle_2_vram
 
+scroll_text_load_ASCII_ret_address_1:
+	jp		restore_ram_page3	
+	
+	
+scroll_text_load_ASCII_after_loading_patterns:	
 	
 	xor		a
 	ld		hl,CHRTBL+(62*8) + (256*8)
@@ -339,7 +351,6 @@ scroll_text_load_ASCII:
 	ld		hl,CHRTBL+(62*8) + (256*8)*2
 	ld		bc,16
 	call	0x0056
-
 
 
 	ld		hl,CHRTBL+(65*8) + (256*8)

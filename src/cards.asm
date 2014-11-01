@@ -667,7 +667,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_69
 	dw  card_var_length_69t
-	dw  card_graph2
+	dw  card_graph69
 
 	;card 70
 	db  0x00,0x0C+64+128,0x64,0x01
@@ -856,7 +856,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_90
 	dw  card_var_length_90t
-	dw  card_graph1
+	dw  card_graph90
 
 	;card 91
 	db  0x00,0x04+32+64+128,0x80,0x0A

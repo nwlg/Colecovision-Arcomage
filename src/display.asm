@@ -384,70 +384,22 @@ display_title_screen:
 	push	hl								;ret value
 
 	call	activate_rom_page3
+
+	ld		bc,ret_address_1
 	ld		hl,title_screen_tiles
 	ld		de,CHRTBL
-	ld		bc,6144
-;////////////////
-	ex      de,hl
-	;di
-	ld      a,l
-	out     (VDP_ADDR),a
-	ld      a,h
-	and     $3F
-	or      $40
-	out     (VDP_ADDR),a
-	;ei                
-	ex      de,hl
-	dec     bc
-	inc     c
-	ld      a,b
-	ld      b,c
-	inc     a
-	ld      c,VDP_DATA
-myldirvm_lp1:
-	;otir	;beware ... every outi takes 23 t-states , but every in or out access on MSX1 VDP must take 29 t-states apart
-	outi					; this two lines
-	jp		nz,myldirvm_lp1	; will make the work
-	dec     a
-	jr      nz,myldirvm_lp1
+	jp		unpack_rle_2_vram
 
-	ex      de,hl
-;//////////////
-				;//call	DEPLET
+ret_address_1:
 
+	ld		bc,ret_address_2
 	ld		hl,title_screen_colors
 	ld		de,CLRTBL
-	ld		bc,6144
-;////////////////
-	ex      de,hl
-	;di
-	ld      a,l
-	out     (VDP_ADDR),a
-	ld      a,h
-	and     $3F
-	or      $40
-	out     (VDP_ADDR),a
-	;ei                
-	ex      de,hl
-	dec     bc
-	inc     c
-	ld      a,b
-	ld      b,c
-	inc     a
-	ld      c,VDP_DATA
-myldirvm_lp2:
-	;otir	;beware ... every outi takes 23 t-states , but every in or out access on MSX1 VDP must take 29 t-states apart
-	outi					; this two lines
-	jp		nz,myldirvm_lp2	; will make the work
-	dec     a
-	jr      nz,myldirvm_lp2
+	jp		unpack_rle_2_vram
 
-	ex      de,hl
-;//////////////
-	;//call	DEPLET
+ret_address_2:
 	jp		restore_ram_page3
-	
-	
+
 	
 display_title_screen_loop:	
 	halt	
@@ -854,60 +806,36 @@ print_filter_color_loop:
 
 
 
-;TODO: load_battle_patterns	& shop_load_patterns are common
+
 shop_load_patterns:
+/*
 	ld		hl,shop_patterns
 	ld		de,CHRTBL
 	call	DEPLET
-	
-/*
+	*/
+
+	ld		hl,shop_load_patterns_after_tiles
+	push	hl								;ret value
+
+	call	activate_rom_page3
+
+	ld		bc,shop_load_patterns_ret_address_1
 	ld		hl,shop_patterns
-	ld		de,graphics_buffer
-	call	unpack
+	ld		de,CHRTBL
+	jp		unpack_rle_2_vram
+
+shop_load_patterns_ret_address_1:
+
+	jp		restore_ram_page3
 
 
-	ld 		hl,graphics_buffer
-	ld 		de,CHRTBL
-	ld 		bc,2048 
-	call 	0x005c		;copy to video memory
-
-	ld 		hl,graphics_buffer+256*8
-	ld 		de,CHRTBL+256*8
-	ld 		bc,2048
-	call 	0x005c		;copy to video memory
-
-	ld 		hl,graphics_buffer+2*256*8
-	ld 		de,CHRTBL+2*256*8
-	ld 		bc,2048;1640
-	call 	0x005c		;copy to video memory
-*/
-
+shop_load_patterns_after_tiles:
 ;colors
 	ld		hl,shop_patterns_colors
 	ld		de,CLRTBL
 	call	DEPLET
 
 
-/*
-	ld		hl,shop_patterns_colors
-	ld		de,graphics_buffer
-	call	unpack
-
-	ld 		hl,graphics_buffer
-	ld 		de,CLRTBL
-	ld 		bc,2048 
-	call 	0x005c		;copy to video memory
-
-	ld 		hl,graphics_buffer+256*8
-	ld 		de,CLRTBL+256*8
-	ld 		bc,2048
-	call 	0x005c		;copy to video memory
-
-	ld 		hl,graphics_buffer+2*256*8
-	ld 		de,CLRTBL+2*256*8
-	ld 		bc,2048
-	call 	0x005c		;copy to video memory
-*/
 	ret
 
 
@@ -2760,15 +2688,29 @@ load_sprites:
 
 
 load_battle_patterns:
+
+	ld		hl,load_battle_patterns_end
+	push	hl								;ret value
+
+	call	activate_rom_page3
+
+	ld		bc,load_battle_patterns_ret_address_1
 	ld		hl,battle_patterns
 	ld		de,CHRTBL
-	call	DEPLET
+	jp		unpack_rle_2_vram
 
+load_battle_patterns_ret_address_1:
 
-;colors
+	ld		bc,load_battle_patterns_ret_address_2
 	ld		hl,battle_patterns_colors
 	ld		de,CLRTBL
-	call	DEPLET
+	jp		unpack_rle_2_vram
+
+load_battle_patterns_ret_address_2:
+	jp		restore_ram_page3
+
+
+load_battle_patterns_end:
 
 	ret
 

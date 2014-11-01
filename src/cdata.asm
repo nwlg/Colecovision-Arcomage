@@ -6,13 +6,13 @@ logo_patterns_colors:
 
 logo_scr:
 	incbin	"binary_data/logo.bin.pletter.scr"
-
+/*
 battle_patterns:
 	incbin	"binary_data/battle_tiles.bin.pletter.til"
 
 battle_patterns_colors:
 	incbin	"binary_data/battle_tiles.bin.pletter.col"
-
+*/
 battle_screen:
 	incbin	"binary_data/battle_screen.bin.pletter.scr"
 /*
@@ -27,10 +27,10 @@ left_blank_card:
 
 right_blank_card:
 	incbin	"binary_data/blank_right_card.bin.pletter.scr"
-	
+/*	
 shop_patterns:	
 	incbin	"binary_data/shop_tiles.bin.pletter.til"
-
+*/
 shop_patterns_colors:
 	incbin	"binary_data/shop_tiles.bin.pletter.col"
 	

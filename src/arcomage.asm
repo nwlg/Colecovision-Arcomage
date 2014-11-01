@@ -3050,11 +3050,21 @@ cards_regs_packed:
 	org	0xc000
 
 title_screen_tiles:
-	incbin	"binary_data/title_screen.bin.til"
+	incbin	"binary_data/title_screen.bin.til.rle"
 
 title_screen_colors:
-	incbin	"binary_data/title_screen.bin.col"
+	incbin	"binary_data/title_screen.bin.col.rle"
 
+battle_patterns:
+	incbin	"binary_data/battle_tiles.bin.til.rle"
+
+battle_patterns_colors:
+	incbin	"binary_data/battle_tiles.bin.col.rle"
+	
+shop_patterns:	
+	incbin	"binary_data/shop_tiles.bin.til.rle"
+
+	
 	ds      10000h-$,0FFh       ; Filled up 16KB	
 	
 	include	"memory.asm"

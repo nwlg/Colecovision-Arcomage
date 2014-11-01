@@ -355,290 +355,60 @@ modes2:
 	dw mode62
 	dw mode72
 
-/*
 
-	di
-; VRAM address setup
-	ld a,e
-	;---
-	nop
-	nop
-	;---
 
-	out (099h),a
-	;---
-	nop
-	nop
-	;---
-	ld a,d
-	or 040h
-	out (099h),a
-	;---
-	nop
-	nop
-	;---
-; Initialization
-	ld a,[hl]
-	inc hl
-	exx
-	ld de,0
-	add a,a
-	inc a
-	rl e
-	add a,a
-	rl e
-	add a,a
-	rl e
-	rl e
-	ld hl,modes2
-	add hl,de
-	ld e,[hl]
-	ld ixl,e
-	inc hl
-	ld e,[hl]
-	ld ixh,e
-	ld e,1
-	exx
-	ld iy,loop2
-; Main depack loop
-literal2: ld c,098h
-	outi
-	;---
-	nop
-	nop
-	;---
-	
-	inc de
-loop2: add a,a
-	//call z,getbit2
-	jr nz,cont_1
-	ld a,[hl]
-	inc hl
-	rla	
-cont_1:
-	jr nc,literal2
-; Compressed data
-	exx
-	ld h,d
-	ld l,e
-getlen2: add a,a
-	//call z,getbitexx2
-	jr nz,cont_9
-	exx
-	ld a,[hl]
-	inc hl
-	exx
-	rla	
-cont_9:	
-	jr nc,lenok2
-lus2: add a,a
-	//call z,getbitexx2
-	jr nz,cont_10
-	exx
-	ld a,[hl]
-	inc hl
-	exx
-	rla		
-cont_10:	
-	adc hl,hl
-	ret c
-	add a,a
-	//call z,getbitexx2
-	jr nz,cont_11
-	exx
-	ld a,[hl]
-	inc hl
-	exx
-	rla		
-cont_11:	
-	jr nc,lenok2
-	add a,a
-	//call z,getbitexx2
-	jr nz,cont_12
-	exx
-	ld a,[hl]
-	inc hl
-	exx
-	rla		
-cont_12:
-	adc hl,hl
-	jp c,Depack_out2
-	add a,a
-	//call z,getbitexx2
-	jr nz,cont_13
-	exx
-	ld a,[hl]
-	inc hl
-	exx
-	rla		
-cont_13:
-	jp c,lus2
-lenok2: inc hl
-	exx
-	ld c,[hl]
-	inc hl
-	ld b,0
-	bit 7,c
-	jp z,offsok2
-	jp ix
-mode72: add a,a
-	//call z,getbit2
-	jr nz,cont_2
-	ld a,[hl]
-	inc hl
-	rla
-cont_2:	
-	rl b
-mode62: add a,a
-	//call z,getbit2
-	jr nz,cont_3	
-	ld a,[hl]
-	inc hl
-	rla
-cont_3:	
-	rl b
-mode52: add a,a
-	//call z,getbit2
-	jr nz,cont_4	
-	ld a,[hl]
-	inc hl
-	rla
-cont_4:	
-	rl b
-mode42: add a,a
-	//call z,getbit2
-	jr nz,cont_5
-	ld a,[hl]
-	inc hl
-	rla
-cont_5	
-	rl b
-mode32: add a,a
-	//call z,getbit2
-	jr nz,cont_6
-	ld a,[hl]
-	inc hl
-	rla
-cont_6:	
-	rl b
-mode22: add a,a
-	//call z,getbit2
-	jr nz,cont_7
-	ld a,[hl]
-	inc hl
-	rla
-cont_7:	
-	rl b
-	add a,a
-	//call z,getbit2
-	jr nz,cont_8
-	ld a,[hl]
-	inc hl
-	rla
-cont_8:	
-	jr nc,offsok2
-	or a
-	inc b
-	res 7,c
-offsok2: inc bc
-	push hl
-	exx
-	push hl
-	exx
-	ld l,e
-	ld h,d
-	sbc hl,bc
-	pop bc
-	push af
-__loop2:
-	ld a,l
-	;---
-	nop
-	nop
-	;---
 
-	out (099h),a
-	;---
-	nop
-	nop
-	;---
-	
-	ld a,h
-	nop ; VDP timing
-	out (099h),a
-	nop ; VDP timing
-	;---
-	nop
-	nop
-	;---
-	
-	in a,(098h)
-	;---
-	nop
-	nop
-	;---
-	
-	ex af,af'
-	ld a,e
-	nop ; VDP timing
-	;---
-	nop
-	nop
-	;---
-	
-	out (099h),a
-	;---
-	nop
-	nop
-	;---
 
-	ld a,d
-	or 040h
-	out (099h),a
-		;---
-	nop
-	nop
-	;---
+;HL ROM/RAM src
+;DE VRAM dest
+;BC return address
+;interrupts must be disabled
+unpack_rle_2_vram:
+                ;setup vdp for transfer
+				ex      de,hl
+                ld      a,l
+                out     (VDP_ADDR),a
+                ld      a,h
+                and     $3F
+                or      $40
+                out     (VDP_ADDR),a
+				ex      de,hl				;hl intact
+							
+				ld		d,b
+				ld		e,c					;de will hold return address
+							
+				;unpacking
+				ld		a,[hl]
+				ld		c,a					;counter token it's on c
+unpack_rle_2_vram_loop:
+				inc		hl
+				ld		a,[hl]
+				cp		c
+				jr		nz,unpack_rle_2_vram_not_token_found
+				;end?
+				inc		hl
+				ld		a,[hl]
+				cp		c
+				jr		z,unpack_rle_2_vram_end		;token was found twice in a row
+				inc		hl
+				ld		b,[hl]				;counter set
+unpack_rle_2_vram_token_loop:
+				out		(VDP_DATA),a
+				djnz	unpack_rle_2_vram_token_loop
+				jr		unpack_rle_2_vram_loop
+				
+unpack_rle_2_vram_not_token_found:
+				out		(VDP_DATA),a
+				jr		unpack_rle_2_vram_loop
+								
+unpack_rle_2_vram_end:
+				ld		h,d
+				ld		l,e					;restore return address saved on de
+				
+				jp		(hl)				;return
 
-	ex af,af'
-	nop ; VDP timing
-	out (098h),a
-		;---
-	nop
-	nop
-	;---
 
-	inc de
-	cpi
-	jp pe,__loop2
-	pop af
-	pop hl
-	jp iy
-getbit2: ld a,[hl]
-	inc hl
-	rla
-	ret
-getbitexx2:
-	exx
-	ld a,[hl]
-	inc hl
-	exx
-	rla
-	ret
-; Depacker exit
-Depack_out2:
-	ei
-	ret
-modes2:
-	dw offsok2
-	dw mode22
-	dw mode32
-	dw mode42
-	dw mode52
-	dw mode62
-	dw mode72
 
-*/
 
 
 ;eof

@@ -379,6 +379,15 @@ card_tiles67:
 card_color67:
 	incbin "binary_data/lightningshard.bin.pletter.col"
 
+
+
+card_graph69:
+	dw	card_color69
+card_tiles69:
+	incbin "binary_data/madcow.bin.pletter.til"
+card_color69:
+	incbin "binary_data/madcow.bin.pletter.col"
+
 	
 
 card_graph72:
@@ -427,6 +436,14 @@ card_tiles88:
 	incbin "binary_data/werewolf.bin.pletter.til"
 card_color88:
 	incbin "binary_data/werewolf.bin.pletter.col"
+
+
+card_graph90:
+	dw	card_color90
+card_tiles90:
+	incbin "binary_data/unicorn.bin.pletter.til"
+card_color90:
+	incbin "binary_data/unicorn.bin.pletter.col"
 
 
 
