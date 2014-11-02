@@ -273,6 +273,8 @@ romheader:
 	word BEGIN
 	word 0,0,0,0,0,0
 
+	include	"cardsart2.asm"
+
 
 BEGIN:
 

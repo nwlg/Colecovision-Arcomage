@@ -892,7 +892,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_94
 	dw  card_var_length_94t
-	dw  card_graph1
+	dw  card_graph94
 
 	;card 95
 	db  0x00,0x04,0xB4,0x11
@@ -1011,7 +1011,7 @@ card_var_length_21t:    db "+5 WALL +1      DUNGEON",0
 card_var_length_22:     db "CRYSTAL  ROCKS",0
 card_var_length_22t:    db "+7 WALL +7 GEMS",0
 card_var_length_23:     db "HARMONIC  ORE",0
-card_var_length_23t:    db "+6 WALL +3 WALL",0
+card_var_length_23t:    db "+6 WALL +3 TOWER",0
 card_var_length_24:     db " MONGO    WALL",0
 card_var_length_24t:    db "+12 WALL",0
 card_var_length_25:     db "FOCUSED DESIGNS",0
