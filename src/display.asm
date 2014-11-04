@@ -431,7 +431,7 @@ display_player_battle_wins:
 	
 
 
-display_player_battle_loses:
+display_player_battle_lost:
 	call	cls_screen
 	call	hide_cursor_sprites
 
@@ -443,6 +443,52 @@ display_player_battle_loses:
 	halt
 
 	ret
+
+
+
+display_player_battle_quest_lost:
+	call	cls_screen
+	call	hide_cursor_sprites
+
+	ld		hl,battle_cpu_wins_text
+	ld		de,BATTLE_PLAYER_LOSES
+	ld		bc,12
+	call	0x005c
+
+	halt
+
+	ret
+
+
+display_player_battle_quest_gameover:
+	call	cls_screen
+	call	hide_cursor_sprites
+
+	ld		hl,battle_quest_gameover
+	ld		de,BATTLE_PLAYER_LOSES
+	ld		bc,9
+	call	0x005c
+
+	halt
+
+	ret
+
+
+display_player_gameover_finalboss_defeated:
+	call	cls_screen
+	call	hide_cursor_sprites
+
+	ld		hl,battle_player_win_gameover
+	ld		de,BATTLE_PLAYER_LOSES
+	ld		bc,10
+	call	0x005c
+
+	halt
+
+	ret
+
+
+
 
 	
 

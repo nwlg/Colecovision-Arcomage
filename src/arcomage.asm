@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -572,16 +572,44 @@ add_and_check_coins_check_top_coins
 ;a=2 cpu wins
 ;a=3 player wins cos cpu deadlock
 ;a=4 cpu wins cos player deadlock
+;return
+; a=0 game not finished yet
+; a=1 game over player wins!
+; a-2 game over player defeated!
 battle_ends_resolution:	
 	cp		1
 	jr		z,battle_ends_resolution_player_wins
 	cp		3									
 	jr		z,battle_ends_resolution_player_wins
 
-	;TODO: punishment?
-	call	display_player_battle_loses
+	;battle lost
+	ld		a,[quest_battle]
+	and		a
+	jr		z,battle_ends_resolution_training_lost
+	;quest battle lost!
+	call	remove_heaviest_player_card
+	inc		a												;if a=255 game over! it will be 0! so game over!
+	jr		z,battle_ends_resolution_game_over
 	
-	jr		battle_ends_resolution_wait_keystroke
+	call	display_player_battle_quest_lost
+	call	wait_press_space
+	xor		a												;it's not game over yet
+	ret
+	
+	
+battle_ends_resolution_game_over:	
+	call	display_player_battle_quest_gameover
+	call	wait_press_space
+	ld		a,2												;it's game over
+	ret
+	
+	
+battle_ends_resolution_training_lost:	
+	call	display_player_battle_lost
+	call	wait_press_space
+	xor		a												;it's not game over yet
+	ret
+
 
 battle_ends_resolution_player_wins:
 	ld		a,[quest_battle]
@@ -589,6 +617,10 @@ battle_ends_resolution_player_wins:
 	jr		z,battle_ends_resolution_player_wins_no_quest
 	ld		a,[quest_current_enemy]
 	inc		a
+	
+	cp		10												;last enemy defeated?
+	jr		z,battle_ends_resolution_gameover_finalboss_defeated
+	
 	ld		[quest_current_enemy],a
 	sla		a
 	sla		a
@@ -603,11 +635,126 @@ battle_ends_resolution_player_wins_no_quest:
 	
 battle_ends_resolution_display:
 	call	display_player_battle_wins	
-	
-battle_ends_resolution_wait_keystroke:	
 	call	wait_press_space
+	xor		a												;it's not game over yet
+	ret
+	
+	
+battle_ends_resolution_gameover_finalboss_defeated:	
+	call	display_player_gameover_finalboss_defeated
+	call	wait_press_space
+	ld		a,1
 	
 	ret
+
+
+
+
+;This is the punishment for the player losing a game
+; and updates player_deck_status
+;returns a=removed card number
+;		 a=255 not removed, game over man!
+remove_heaviest_player_card:
+	;first check if he has at least 30 cards, if he has 30 (or less), game over! 
+	ld		a,[shop_cards_owned]
+	cp		31
+	jr		c,remove_card_from_player_deck_gameover					;Cannot remove more cards ... game over straight away!
+	;look for card to remove
+	xor		a
+	ld		[tmp_buffer3],a							;card number init
+	ld		[tmp_buffer3+1],a						;weight init
+	ld		b,MAX_CARDS_GAME+1
+	ld		hl,player_deck_status+MAX_CARDS_GAME
+remove_card_from_player_deck_loop:	
+	ld		a,[hl]	
+	bit		6,a										;it's owned bit set?
+	jr		z,remove_card_from_player_deck_loop_nextcard
+
+	ld		a,b										;card number is one less
+	dec		a
+	push	hl
+	push	bc
+	call	get_card_address						
+	pop		bc
+	inc		hl
+	inc		hl
+	ld		c,[hl]									;saving hl pointing at card weight	
+	pop		hl										;restore hl
+	ld		a,[tmp_buffer3+1]
+	cp		c										;a-c, old-new , old>=new ->ncarry, old<new ->carry
+	jr		nc,remove_card_from_player_deck_loop_nextcard
+	;update
+	ld		a,c
+	ld		[tmp_buffer3+1],a						;writing down new card candidate weight
+	ld		a,b
+	dec		a										;card number is one less
+	ld		[tmp_buffer3],a							;writing down new card candidate number
+remove_card_from_player_deck_loop_nextcard:	
+	;continue
+	dec		hl										;next playerdeckstatus
+	djnz	remove_card_from_player_deck_loop		;counter loop
+
+	;ok. here tmp_buffer3 has the card candidate to be removed
+	ld		hl,player_deck_status
+	ld		d,0
+	ld		a,[tmp_buffer3]
+	ld		e,a
+	add		hl,de									;hl points at player_deck_status to be modified
+	ld		a,[hl]
+	cpl												
+	set		6,a										;not owned
+	set		7,a										;not into battle deck
+	cpl												;a 6th and 7th bit is 0 for sure
+	ld		[hl],a									;set new value
+													;removed!
+	;update number of cards counters ; TODO:check if it's needed
+	call	shop_init_counters
+	ld		a,[shop_cards_in_deck]					;we must have 30 cards in deck at least
+	cp		30
+	jr		nc,remove_card_from_player_deck_at_least_30
+	;we have less than 30 cards in deck	(must be 29! maybe less in debug mode ;-) )
+	call	assign_indeck_one_owned_card
+	call	shop_init_counters						;refresh counters again
+	;carry on ...
+remove_card_from_player_deck_at_least_30:	
+	ld		a,[tmp_buffer3]							;just removed card number 
+	ret
+
+remove_card_from_player_deck_gameover:
+	ld		a,255									;255 means no removed (game over man!!!)
+	ret
+
+
+
+
+
+
+
+
+;looks for the first owned card not in deck making that in deck 
+assign_indeck_one_owned_card:
+	ld		b,MAX_CARDS_GAME+1
+	ld		hl,player_deck_status+MAX_CARDS_GAME
+assign_indeck_one_owned_card_loop:	
+	ld		a,[hl]
+	bit		6,a										;is it owned?
+	jr		z,assign_indeck_one_owned_card_next_card
+	;it's owned
+	bit		7,a										;is it indeck?
+	jr		nz,assign_indeck_one_owned_card_next_card	;if already indeck , next card
+	;not indeck , let's set that indeck
+	or		11000000b								
+	ld		[hl],a									;save
+	ret												;work done!
+
+assign_indeck_one_owned_card_next_card:
+	dec		hl
+	djnz	assign_indeck_one_owned_card_loop
+	ret
+
+
+
+
 
 
 

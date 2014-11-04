@@ -6,31 +6,16 @@ logo_patterns_colors:
 
 logo_scr:
 	incbin	"binary_data/logo.bin.pletter.scr"
-/*
-battle_patterns:
-	incbin	"binary_data/battle_tiles.bin.pletter.til"
 
-battle_patterns_colors:
-	incbin	"binary_data/battle_tiles.bin.pletter.col"
-*/
 battle_screen:
 	incbin	"binary_data/battle_screen.bin.pletter.scr"
-/*
-title_screen_tiles:
-	incbin	"binary_data/title_screen.bin.pletter.til"
 
-title_screen_colors:
-	incbin	"binary_data/title_screen.bin.pletter.col"
-*/
 left_blank_card:
 	incbin	"binary_data/blank_left_card.bin.pletter.scr"
 
 right_blank_card:
 	incbin	"binary_data/blank_right_card.bin.pletter.scr"
-/*	
-shop_patterns:	
-	incbin	"binary_data/shop_tiles.bin.pletter.til"
-*/
+
 shop_patterns_colors:
 	incbin	"binary_data/shop_tiles.bin.pletter.col"
 	
@@ -211,6 +196,12 @@ battle_player_wins_text:
 battle_cpu_wins_text:
 	db  "PLAYER LOSES"
 	
+battle_quest_gameover:
+	db  "GAME OVER"
+
+battle_player_win_gameover:
+	db  "QUEST DONE"
+
 	
 	
 story_mode_title_txt:
