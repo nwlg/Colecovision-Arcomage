@@ -445,8 +445,9 @@ display_player_battle_lost:
 	ret
 
 
-
+;a = card being stolen
 display_player_battle_quest_lost:
+	push	af
 	call	cls_screen
 	call	hide_cursor_sprites
 
@@ -454,6 +455,50 @@ display_player_battle_quest_lost:
 	ld		de,BATTLE_PLAYER_LOSES
 	ld		bc,12
 	call	0x005c
+
+	ld		hl,battle_quest_loses_card_1
+	ld		de,BATTLE_PLAYER_LOSES+(32*2)+2
+	ld		bc,9
+	call	0x005c
+
+	pop		af
+	call	get_card_address
+	push	hl
+	pop		iy
+	ld		h,[iy+21]
+	ld		l,[iy+20]					;hl=pointer to the title
+	
+	push	hl
+	pop		ix							;ix title text address, src
+	ld		hl,tmp_buffer3				;hl dest
+	xor		a
+	ld		[hl],a
+	ld		d,h
+	ld		e,l
+	inc		de
+	ld		bc,15
+	ldir	
+					
+	ld		hl,tmp_buffer3				;hl dest											
+	ld		a,2							;number of lines
+	ld		b,1							;bytes to skip after every line
+	ld		c,0							;font offset
+	
+	call	print_string0_mem_with_skip	;title
+	ld		hl,tmp_buffer3
+	ld		de,BATTLE_PLAYER_LOSES+(32*4)+2
+	ld		bc,8
+	call	0x005c
+	ld		hl,tmp_buffer3+8
+	ld		de,BATTLE_PLAYER_LOSES+(32*5)+1
+	ld		bc,8
+	call	0x005c
+
+	ld		hl,battle_quest_loses_card_2
+	ld		de,BATTLE_PLAYER_LOSES+(32*7)-2
+	ld		bc,15
+	call	0x005c
+
 
 	halt
 

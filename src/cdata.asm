@@ -202,8 +202,12 @@ battle_quest_gameover:
 battle_player_win_gameover:
 	db  "QUEST DONE"
 
-	
-	
+battle_quest_loses_card_1:
+	db "YOUR CARD"
+
+battle_quest_loses_card_2:
+	db "HAS BEEN STOLEN"
+
 story_mode_title_txt:
 	db	"QUEST"
 

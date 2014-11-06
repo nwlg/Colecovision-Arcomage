@@ -588,7 +588,7 @@ battle_ends_resolution:
 	jr		z,battle_ends_resolution_training_lost
 	;quest battle lost!
 	call	remove_heaviest_player_card
-	inc		a												;if a=255 game over! it will be 0! so game over!
+	cp		255												;if a=255 game over! it will be 0! so game over!
 	jr		z,battle_ends_resolution_game_over
 	
 	call	display_player_battle_quest_lost
