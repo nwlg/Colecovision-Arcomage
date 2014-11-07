@@ -522,7 +522,7 @@ check_if_battle_ends:
 	
 check_if_battle_ends_look_for_deadlocks:	
 	call	look_for_deadlocks
-	cp		0
+	or		a															;0?
 	ret		z
 
 	;a must be 3 or 4
@@ -2803,6 +2803,7 @@ discard_player_selected_card:
 	jr		z,discard_player_selected_card_drop		;don't check 'don't drop flag'
 
 	;check that flag
+	ld		a,[hl]
 	call	get_card_address															;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	
 	inc		hl				; flags address
