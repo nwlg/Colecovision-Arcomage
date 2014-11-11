@@ -118,7 +118,8 @@ QUIT_DIALOG_LOCATION	equ	(8*32)+12
 CURSOR_Y	equ 132		;164
 CURSOR_X_F	equ 60		;First
 
-
+AI_ABOUT_TO_DIE_THRESHOLD	equ	5
+AI_ABOUT_TO_DIE_WEIGHT_UPDATE	equ	15
 
 TOWER_HEIGHT_OFFSET		equ	0
 WALL_HEIGHT_OFFSET		equ	1
@@ -1578,7 +1579,7 @@ get_card_address:
 
 ;a - card number
 ;hl - base var address (player_tower_height or cpu_tower_height)
-;return a=0 false, a=1 true and [tmp_buffer+2]=weight
+;return a=0 false, a=1 true and [tmp_buffer3+2]=weight
 is_card_playable:
 	push	hl
 	pop		ix				;ix base vars address
@@ -1679,6 +1680,58 @@ look_for_first_not_forced_to_play_card_found:
 	ret
 	
 	
+	
+;This is ment just for updating [tmp_buffer3+1]
+;input
+;a card number
+;[tmp_buffer3+1] current weight
+;ret
+;[tmp_buffer3+1] updated if it's needed
+update_weight_if_builds_wallortower:
+	;checking if card a is increasing wall and/or tower
+	push	bc
+	push	de
+	push	hl
+	push	ix
+	
+	call	get_card_address
+	push	hl
+	pop		ix
+
+	;check tower
+	ld		a,[ix+4]
+	bit		7,a
+	jr		nz,update_weight_if_builds_wallortower_wall
+	;positive
+	and		a
+	jr		nz,update_weight_if_builds_wallortower_update
+	;tower negative or 0
+
+update_weight_if_builds_wallortower_wall:
+	ld		a,[ix+5]
+	bit		7,a
+	jr		nz,update_weight_if_builds_wallortower_end		;negative , no more checks
+	and		a
+	jr		z,update_weight_if_builds_wallortower_end		;cero , no more checks
+	;so , it's positive
+update_weight_if_builds_wallortower_update:
+
+	ld		a,AI_ABOUT_TO_DIE_WEIGHT_UPDATE
+	ld		hl,tmp_buffer3+2
+	ld		b,255
+	ld		c,0
+	call	add_integer_value
+	;done
+update_weight_if_builds_wallortower_end:	
+	pop		ix
+	pop		hl
+	pop		de
+	pop		bc
+	
+
+	ret
+	
+	
 
 ;look for heaviest playable card (have enough resources to play that) from cpu hand
 ;using tmp_buffer (card pos) and tmp_buffer+1 (weight) (initially 0,0 ) chosen card to play 
@@ -1689,7 +1742,7 @@ look_for_first_not_forced_to_play_card_found:
 ; 1 - Those cards which are increasing magic/quarry/dungeon must be discarded with highest priority if magic/quarry/dungeon are 9 
 ; 2 - 'Shift' card if selected but card player wall is lower than enemy wall must be discarded and not played  
 ; 3 - If wizard wall+tower <=5 (or any other threshold) (=> about to die) when analizing weights (for those cards which are playable), building cards (increase wall/tower) will add a weight bonus just for that ai call,
-; so they will be more likely to be played
+; so they will be more likely to be played. Flag calculated and stored at [tmp_buffer3+5]
 ;
 ;
 ai_medium_play_card:
@@ -1719,24 +1772,53 @@ ai_medium_play_card_not_forced_to_discard:
 	ld		[ix+1],0				;tmp_buffer, tmp_buffer+1
 	ld		[ix+2],0
 	
+	;get ready for special condition 3. Let's recon if enemywall+enemytower <= AI_ABOUT_TO_DIE_THRESHOLD (about to die)
+	ld		a,[cpu_tower_height]
+	ld		b,a
+	ld		a,[cpu_wall_height]
+	add		b	
+	cp		AI_ABOUT_TO_DIE_THRESHOLD		;current summatory - AI_ABOUT_TO_DIE_THRESHOLD 
+	jr		c,ai_medium_play_card_cond3_set
+	xor		a								;unset
+	jr		ai_medium_play_card_cond3_write_flag
+ai_medium_play_card_cond3_set:
+	ld		a,1								;set
+ai_medium_play_card_cond3_write_flag:
+	ld		[tmp_buffer3+5],a				;special condition 3 flag set
+	
+		
 	ld		hl,cpu_hand+5	
 	ld		b,6						;loop 6 times				
 	
 ai_medium_play_card_loop:	
-	push	bc
 	ld		a,[hl]					;card number
-			
+	ld		[tmp_buffer3+4],a		;saving card number for later use
+
+	push	bc
 	push	hl						;saving hand current address in hand	
 	ld		hl,cpu_tower_height	
 	push	ix
-	call	is_card_playable		;a set, hl set , return a=0/1 [tmp_buffer+2]=weight
-	;TODO: Special condition 3?
+	call	is_card_playable		;a set, hl set , return a=0/1 [tmp_buffer+2]=weight	
 	pop		ix
 	pop		hl
 	pop		bc
 
 	and		a						;playable?
 	jr		z,ai_medium_play_card_next	;not playable ... check next card	
+
+
+
+	;if playable and special condition3
+	ld		a,[tmp_buffer3+5]
+	and		a						;a==0 => enemy is not about to die
+	jr		nz,ai_medium_play_update_weight_if_builds_wallortower
+	jr		ai_medium_play_DONT_update_weight
+ai_medium_play_update_weight_if_builds_wallortower:
+	ld		a,[tmp_buffer3+4]		;a holds cardnumber
+	call	update_weight_if_builds_wallortower					;perform the weight update if needed
+ai_medium_play_DONT_update_weight:
+	
+	
 									;playable ... let's check it's weight vs maximum weight so far [tmp_buffer+1]<[tmp_buffer+2]?	
 	ld		a,[tmp_buffer3+2]		;tmp_buffer3+2 address holds playable card weight (because of the is_card_playable call)
 	ld		c,a
@@ -1754,7 +1836,7 @@ ai_medium_play_card_newmax:
 	ld		[ix+1],c				;save weight on mem
 	;jr		ia_medium_play_card_next
 
-ai_medium_play_card_next:
+ai_medium_play_card_next:					
 	dec		hl						;next card in hand (counting down)
 	djnz	ai_medium_play_card_loop
 	
