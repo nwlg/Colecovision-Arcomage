@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -1487,7 +1487,7 @@ cpu_turn_discard:
 ;ix	src
 ;returns a=0 if zero was found, a=1 if zero wasn't found
 ;all basic registers are modified
-
+/*
 	ld		hl,shop_card_deck_buffer				;right card (cpu card) buffer dest	
 	ld		bc,(13*8)+1
 	add		hl,bc
@@ -1495,7 +1495,13 @@ cpu_turn_discard:
 	ex		de,hl
 	ld		bc,5
 	ldir
-
+*/
+;TODO: Sprites layer here
+	ld		hl,drop_text
+	ld		bc,5
+	ld		de,NAMTBL+(32*13)+17	
+	call	0x05c
+	
 	
 	;just in case ... remove play again flag. (if we are in play again status, dropping card must clear such status)
 	xor		a
@@ -1679,6 +1685,13 @@ look_for_first_not_forced_to_play_card_found:
 ;return tmp_buffer+1 !=0 => tmp_buffer=card position in hand to play (tmp_buffer+1 holds weight(useless?))
 ;		tmp_buffer+1 ==0 => tmp_buffer=card position in hand to discard
 ;
+;Special conditions:
+; 1 - Those cards which are increasing magic/quarry/dungeon must be discarded with highest priority if magic/quarry/dungeon are 9 
+; 2 - 'Shift' card if selected but card player wall is lower than enemy wall must be discarded and not played  
+; 3 - If wizard wall+tower <=5 (or any other threshold) (=> about to die) when analizing weights (for those cards which are playable), building cards (increase wall/tower) will add a weight bonus just for that ai call,
+; so they will be more likely to be played
+;
+;
 ai_medium_play_card:
 
 
@@ -1713,10 +1726,11 @@ ai_medium_play_card_loop:
 	push	bc
 	ld		a,[hl]					;card number
 			
-	push	hl						;saving hand current address	
+	push	hl						;saving hand current address in hand	
 	ld		hl,cpu_tower_height	
 	push	ix
 	call	is_card_playable		;a set, hl set , return a=0/1 [tmp_buffer+2]=weight
+	;TODO: Special condition 3?
 	pop		ix
 	pop		hl
 	pop		bc
@@ -1724,7 +1738,7 @@ ai_medium_play_card_loop:
 	and		a						;playable?
 	jr		z,ai_medium_play_card_next	;not playable ... check next card	
 									;playable ... let's check it's weight vs maximum weight so far [tmp_buffer+1]<[tmp_buffer+2]?	
-	ld		a,[tmp_buffer3+2]
+	ld		a,[tmp_buffer3+2]		;tmp_buffer3+2 address holds playable card weight (because of the is_card_playable call)
 	ld		c,a
 	ld		a,[tmp_buffer3+1]		
 	cp		c						;a<c ? [tmp_buffer+1] < [tmp_buffer+2] ? max weight < current_card_weight
@@ -1744,8 +1758,9 @@ ai_medium_play_card_next:
 	dec		hl						;next card in hand (counting down)
 	djnz	ai_medium_play_card_loop
 	
-	;tmp_buffer (card pos) and tmp_buffer+1 (weight) at this point , (0,0) means ... no playable card (so , ia must discard this card)
-	; in fact it will be (X,0) ... if tmp_buffer+1 == 0 {discard tmp_buffer will contain discard card position in hand}
+	;tmp_buffer3 (card pos) and tmp_buffer3+1 (weight) at this point , (0,0) means ... no playable card (so , ia must select a card to be discarded (logic below))
+	; actually it will be (X,0) ... if tmp_buffer3+1 == 0 {discard tmp_buffer3 will contain discard card position in hand} . (X,0) is how I am going to leave tmp_buffer3
+	; when returning from this routine
 	
 	ld		a,[tmp_buffer3+1]
 	and		a						
@@ -1754,7 +1769,7 @@ ai_medium_play_card_next:
 
 ai_medium_play_card_discard:
 	;I presume all cards are suitable to be dropped 
-	;TODO: not all cards are suitable to be dropped ... I must take into account  cannot be discarded flag
+	;Not all cards are suitable to be dropped ... I must take into account  cannot be discarded flag
 	;just looking for higher cost tmp_buffer,tmp_buffer+1 must be 0,0
 	ld		hl,cpu_hand+5	
 	ld		b,6						;loop 6 times
@@ -1798,8 +1813,61 @@ ai_medium_play_card_discard_next:
 	djnz	ai_medium_play_card_discard_loop
 	xor		a
 	ld		[tmp_buffer3+1],a		;set as discard (0 for tmp_buffer+1) ,[tmp_buffer] has the position to discard
+	
+	ret
 
 ai_medium_play_card_end:	
+	;extra validations!
+	;Special conditions 1) (please see routine header comments)
+	; checking magic/quarry/dungeon ,  cpu_dungeon_value/cpu_magic_value/cpu_quarry_value
+	; 
+	ld		a,[cpu_quarry_value]
+	cp		9							;a-9, if a>=9 nc, else (a<9) c
+	jr		nc,ai_medium_play_card_cond1_quarry
+	ld		a,[cpu_magic_value]
+	cp		9							;a-9, if a>=9 nc, else (a<9) c
+	jr		nc,ai_medium_play_card_cond1_magic	
+	ld		a,[cpu_dungeon_value]
+	cp		9							;a-9, if a>=9 nc, else (a<9) c
+	jr		nc,ai_medium_play_card_cond1_dungeon
+	ret									;condition 1 not detected
+
+ai_medium_play_card_cond1_quarry:
+	ld		a,14						;card register + 14 contains the owner quarry value
+	jr		ai_medium_play_card_cond1_flavorset
+ai_medium_play_card_cond1_magic:
+	ld		a,18
+	jr		ai_medium_play_card_cond1_flavorset
+ai_medium_play_card_cond1_dungeon:
+	ld		a,16
+ai_medium_play_card_cond1_flavorset:
+
+	push	af
+	;let's check if card selected by ai is trying to increase quarry/magic/dungeon
+	;tmp_buffer3 has card position in hand
+	ld		a,[tmp_buffer3]
+	ld		hl,cpu_hand
+	ld		b,0
+	ld		c,a
+	add		hl,bc
+	ld		a,[hl]						;a card number
+	
+	call	get_card_address
+	pop		af
+	ld		b,0
+	ld		c,a
+	add		hl,bc						;hl pointing at quarry/magic/dungeon value for the card
+										;this card should add anything to quarry/magic/dungeon, so must be 0 or negative (+128)
+	ld		a,[hl]
+	bit		7,a							;negative?
+	jr		nz,ai_medium_play_card_cond1_not_fulfilled
+	and		a							;0?
+	jr		z,ai_medium_play_card_cond1_not_fulfilled
+	;so this card it's trying to increase  quarry/magic/dungeon ... no way!... discard
+	xor		a
+	ld		[tmp_buffer3+1],a			;result will be (X,0) that means , discard!
+
+ai_medium_play_card_cond1_not_fulfilled:	
 
 	ret
 
