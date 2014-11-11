@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -1817,6 +1817,16 @@ ai_medium_play_card_discard_next:
 	ret
 
 ai_medium_play_card_end:	
+
+	ld		a,[tmp_buffer3]
+	ld		hl,cpu_hand
+	ld		b,0
+	ld		c,a
+	add		hl,bc
+	ld		a,[hl]						;a card number
+
+	ld		[tmp_buffer3+4],a			;saving card number for later use
+
 	;extra validations!
 	;Special conditions 1) (please see routine header comments)
 	; checking magic/quarry/dungeon ,  cpu_dungeon_value/cpu_magic_value/cpu_quarry_value
@@ -1830,7 +1840,7 @@ ai_medium_play_card_end:
 	ld		a,[cpu_dungeon_value]
 	cp		9							;a-9, if a>=9 nc, else (a<9) c
 	jr		nc,ai_medium_play_card_cond1_dungeon
-	ret									;condition 1 not detected
+	jr.		ai_medium_play_card_cond2	;condition 1 not detected, go to check next condition
 
 ai_medium_play_card_cond1_quarry:
 	ld		a,14						;card register + 14 contains the owner quarry value
@@ -1845,12 +1855,8 @@ ai_medium_play_card_cond1_flavorset:
 	push	af
 	;let's check if card selected by ai is trying to increase quarry/magic/dungeon
 	;tmp_buffer3 has card position in hand
-	ld		a,[tmp_buffer3]
-	ld		hl,cpu_hand
-	ld		b,0
-	ld		c,a
-	add		hl,bc
-	ld		a,[hl]						;a card number
+	
+	ld		a,[tmp_buffer3+4]
 	
 	call	get_card_address
 	pop		af
@@ -1865,12 +1871,34 @@ ai_medium_play_card_cond1_flavorset:
 	jr		z,ai_medium_play_card_cond1_not_fulfilled
 	;so this card it's trying to increase  quarry/magic/dungeon ... no way!... discard
 	xor		a
-	ld		[tmp_buffer3+1],a			;result will be (X,0) that means , discard!
+	ld		[tmp_buffer3+1],a			;result will be (X,0) that means ... discard!
+	ret									
 
-ai_medium_play_card_cond1_not_fulfilled:	
+ai_medium_play_card_cond1_not_fulfilled:
+ai_medium_play_card_cond2:
 
-	ret
+	;Special conditions 1)
+	; 2 - 'Shift' card if selected but card player wall is lower than enemy wall must be discarded and not played 
+	;shift card is 34   , player_wall_height vs cpu_wall_height
+	ld		a,[tmp_buffer3+4]			;[tmp_buffer3+4] holds card number
+	cp		33
+	ret		nz							;it's not shift card , ret
+	;check if cpu wall less than player wall
+	ld		a,[player_wall_height]
+	ld		b,a
+	ld		a,[cpu_wall_height]
+	cp		b							;cpu_wall_height - player_wall_height ? cpu wall larger -> nc, player wall larger -> c
+	ret		c							;player wall larger , cpu want to swap that! ... don't discard , use that card
 
+	;discard
+	xor		a
+	ld		[tmp_buffer3+1],a			;result will be (X,0) that means ... discard!
+	ret									
+
+	
+	
+	
+	
 	
 	
 	
