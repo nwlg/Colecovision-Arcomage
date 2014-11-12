@@ -1587,7 +1587,7 @@ is_card_playable:
 
 	ld		hl,tmp_buffer3+2
 	push	hl
-	pop		iy				;iy address to save ia_weight
+	pop		iy				;iy address to save ai_weight
 	
 	call	get_card_address
 	
@@ -1838,7 +1838,7 @@ ai_medium_play_card_newmax:
 	ld		[ix],a					;save hand position (0-5)
 	pop		bc						;restore b counter
 	ld		[ix+1],c				;save weight on mem
-	;jr		ia_medium_play_card_next
+	;jr		ai_medium_play_card_next
 
 ai_medium_play_card_next:					
 	dec		hl						;next card in hand (counting down)

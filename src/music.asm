@@ -41,14 +41,14 @@ SONIDO23:	DB	208,46,0,46,59,1,0,87,7,255
 ;MENU
 
 ; Tabla de instrumentos
-TABLA_PAUTAS2: DW PAUTA_02,PAUTA_12,PAUTA_22,PAUTA_32,PAUTA_42,PAUTA_52,PAUTA_62
+TABLA_PAUTAS2: DW PAUTA_02,PAUTA_12,PAUTA_22,PAUTA_32,PAUTA_42,PAUTA_52
 
 ; Tabla de efectos
 ;TABLA_SONIDOS2: DW SONIDO02,SONIDO12,SONIDO22
 
 ;Pautas (instrumentos)
 ;Instrumento 'Bajo'
-PAUTA_02:	DB	44,0,11,0,10,0,9,0,129
+PAUTA_02:	DB	43,0,10,0,9,0,8,0,129
 ;Instrumento 'triririn'
 PAUTA_12:	DB	8,0,74,0,11,0,43,0,10,0,72,0,8,0,40,0,8,0,132
 ;Instrumento 'chip1'
@@ -56,11 +56,10 @@ PAUTA_22:	DB	4,0,71,0,8,0,40,0,8,0,70,0,5,0,37,0,5,0,69,0,132
 ;Instrumento 'onda1'
 PAUTA_32:	DB	7,0,9,0,10,0,11,0,10,0,9,0,8,0,7,0,129
 ;Instrumento 'Onda2'
-PAUTA_42:	DB	5,0,6,0,7,0,7,0,5,0,5,0,129
+PAUTA_42:	DB	7,0,8,0,8,0,7,0,129
 ;Instrumento 'Chip2'
 PAUTA_52:	DB	3,0,69,0,5,0,36,0,3,0,2,0,129
-;Instrumento 'Onda3'
-PAUTA_62:	DB	43,0,12,0,12,0,12,0,12,0,11,0,11,0,11,0,11,0,10,0,10,0,10,0,10,0,11,0,11,0,11,0,11,0,144
+
 /*
 ;Efectos
 ;Efecto 'Kick'
