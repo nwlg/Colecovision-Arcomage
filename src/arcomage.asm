@@ -120,6 +120,7 @@ CURSOR_X_F	equ 60		;First
 
 AI_ABOUT_TO_DIE_THRESHOLD	equ	5
 AI_ABOUT_TO_DIE_WEIGHT_UPDATE	equ	15
+AI_CARD45_MIN_CPU_TOWER	equ	15
 
 TOWER_HEIGHT_OFFSET		equ	0
 WALL_HEIGHT_OFFSET		equ	1
@@ -1743,7 +1744,10 @@ update_weight_if_builds_wallortower_end:
 ; 2 - 'Shift' card if selected but card player wall is lower than enemy wall must be discarded and not played  
 ; 3 - If wizard wall+tower <=5 (or any other threshold) (=> about to die) when analizing weights (for those cards which are playable), building cards (increase wall/tower) will add a weight bonus just for that ai call,
 ; so they will be more likely to be played. Flag calculated and stored at [tmp_buffer3+5]
-;
+; 4 - Card powerburn 45, must be discarded if selected and cpu tower<15
+; 5 - Card parity 47, should be used just when cpu has lower magic than player
+; 6 - Card flood water 30, if lowest wall is playerwall will be applied else discarded
+; 7 - Card copping tech 7, check quarries, dicard if it's not convenient
 ;
 ai_medium_play_card:
 
@@ -1952,9 +1956,7 @@ ai_medium_play_card_cond1_flavorset:
 	and		a							;0?
 	jr		z,ai_medium_play_card_cond1_not_fulfilled
 	;so this card it's trying to increase  quarry/magic/dungeon ... no way!... discard
-	xor		a
-	ld		[tmp_buffer3+1],a			;result will be (X,0) that means ... discard!
-	ret									
+	jr.		ai_medium_play_card_discard_and_ret							
 
 ai_medium_play_card_cond1_not_fulfilled:
 ai_medium_play_card_cond2:
@@ -1964,7 +1966,7 @@ ai_medium_play_card_cond2:
 	;shift card is 34   , player_wall_height vs cpu_wall_height
 	ld		a,[tmp_buffer3+4]			;[tmp_buffer3+4] holds card number
 	cp		33
-	ret		nz							;it's not shift card , ret
+	jr		nz,ai_medium_play_card_cond4	;it's not shift card , check next special condition
 	;check if cpu wall less than player wall
 	ld		a,[player_wall_height]
 	ld		b,a
@@ -1972,11 +1974,77 @@ ai_medium_play_card_cond2:
 	cp		b							;cpu_wall_height - player_wall_height ? cpu wall larger -> nc, player wall larger -> c
 	ret		c							;player wall larger , cpu want to swap that! ... don't discard , use that card
 
+	jr.		ai_medium_play_card_discard_and_ret							
+
+	
+ai_medium_play_card_cond4:	
+	;a still holds card number value
+	cp		45							;card powerburn
+	jr		nz,ai_medium_play_card_cond5	;it's not powerburn card , check next special condition
+	;check cpu tower>AI_CARD45_MIN_CPU_TOWER
+	ld		a,[cpu_tower_height]
+	cp		AI_CARD45_MIN_CPU_TOWER		;cpu_tower_height - AI_CARD45_MIN_CPU_TOWER ? c->discard : nc-> play that
+	ret		nc
+	
+	jr.		ai_medium_play_card_discard_and_ret						
+	
+	
+ai_medium_play_card_cond5:		
+	;a still holds card number value
+	cp		47
+	jr		nz,ai_medium_play_card_cond6	;it's not parity , check next special condition
+	;check playermagic vs cpumagic
+	ld		a,[cpu_magic_value]
+	ld		b,a
+	ld		a,[player_magic_value]
+	cp		b							;player_magic_value - cpu_magic_value ? cpu_magic_value >= player_magic_value   ->  c nz    discard
+										;										cpu_magic_value == player_magic_value	->  nc z    discard
+										;										cpu_magic_value < player_magic_value	->  nc nz   ret! do it!
+	jr		nc,ai_medium_play_card_cond5_check2
+	jr		ai_medium_play_card_cond5_discard
+ai_medium_play_card_cond5_check2:
+	ret		nz							;nc & nz =>  cpu magic < player magic ... apply this card, don't discard	
+ai_medium_play_card_cond5_discard:	
+	jr.		ai_medium_play_card_discard_and_ret						
+
+
+ai_medium_play_card_cond6:
+	;a still holds card number value
+	cp		30
+	jr		nz,ai_medium_play_card_cond7		;it's not flood water
+	;check cpuwall vs playerwall
+	ld		a,[player_wall_height]
+	ld		b,a
+	ld		a,[cpu_wall_height]
+	cp		b
+								;cpu_wall_height - player_wall_height ? cpu wall larger -> nc, player wall larger -> c
+	jr		z,ai_medium_play_card_cond6_discard			;if equal discard
+	ret		nc							;if nc, means cpu_wall higher , we can apply flooding	
+ai_medium_play_card_cond6_discard:
+	jr.		ai_medium_play_card_discard_and_ret
+
+ai_medium_play_card_cond7:
+	;a still holds card number value
+	cp		7
+	ret		nz							;it's not copping tech
+	;check quarries
+	ld		a,[player_quarry_value]
+	ld		b,a
+	ld		a,[cpu_quarry_value]
+	cp		b							;cpu_quarry_value - player_quarry_value ? cpu_quarry_value larger -> nc
+	jr		z,ai_medium_play_card_cond7_discard
+	ret		c							;apply cos player_quarry_value is greater than cpu_quarry_value
+ai_medium_play_card_cond7_discard:
+
+
+
+ai_medium_play_card_discard_and_ret:
 	;discard
 	xor		a
 	ld		[tmp_buffer3+1],a			;result will be (X,0) that means ... discard!
-	ret									
+	ret		
 
+	
 	
 	
 	
