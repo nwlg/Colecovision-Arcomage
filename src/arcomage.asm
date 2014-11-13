@@ -1132,7 +1132,7 @@ battle_main_loop_loop:					;TODO:tidy up this labels, initalization , etc
 	
 battle_main_loop_previous_player:		
 	ld		a,[turn]
-	dec		a							;if zero flag => a was 1 => current player is cpu
+	dec		a									;if zero flag => a was 1 => current player is cpu
 	call	z,update_cpu_turn_resources
 
 
@@ -1142,7 +1142,7 @@ battle_main_loop_previous_check_end:
 	;save previous player
 	ld		[prev_turn],a
 	
-	and		a							;who's next?
+	and		a									;who's next?
 	jr		nz,battle_main_loop_cpu_turn		
 
 	call	keyboard_polling
@@ -1158,7 +1158,7 @@ battle_main_loop_cpu_turn:						;cpu turn
 	ld		[cpu_delay],a
 	jr		nz,battle_main_loop_turn_check_end	;delay (cpu logic will be apply later) (delay)
 	call	cpu_turn
-	ld		a,120							;reset delay
+	ld		a,120								;reset delay
 	ld		[cpu_delay],a
 battle_main_loop_turn_check_end:
 
@@ -1217,6 +1217,15 @@ battle_main_after_render_left_card:
 	;ld		[pointer_to_buffer],hl
 	;ld		a,RCARDART_F_TILE
 	call	display_card
+	ld		a,[dump_flags]
+	bit		3,a										;do we have to render dropped text/fx/whatever?
+	jr		z,battle_main_after_render_right_card
+	ld		hl,drop_text
+	ld		bc,5
+	ld		de,NAMTBL+(32*14)+17	
+	call	0x05c
+	
+	
 	
 battle_main_after_render_right_card:	
 	
@@ -1432,6 +1441,11 @@ cpu_turn:
 
 	call	ai_medium_play_card
 
+	;clean discard visual flag for cpu (right card)
+	ld		a,[dump_flags]
+	and		11110111b								
+	ld		[dump_flags],a
+
 
     ld		a,[tmp_buffer3]
     ld		b,0
@@ -1489,21 +1503,10 @@ cpu_turn_discard:
 ;ix	src
 ;returns a=0 if zero was found, a=1 if zero wasn't found
 ;all basic registers are modified
-/*
-	ld		hl,shop_card_deck_buffer				;right card (cpu card) buffer dest	
-	ld		bc,(13*8)+1
-	add		hl,bc
-	ld		de,drop_text
-	ex		de,hl
-	ld		bc,5
-	ldir
-*/
-;TODO: Sprites layer here
-	ld		hl,drop_text
-	ld		bc,5
-	ld		de,NAMTBL+(32*13)+17	
-	call	0x05c
-	
+
+	ld		a,[dump_flags]
+	or		00001000b								;set render dropped text/fx/whatever on right card 
+	ld		[dump_flags],a
 	
 	;just in case ... remove play again flag. (if we are in play again status, dropping card must clear such status)
 	xor		a

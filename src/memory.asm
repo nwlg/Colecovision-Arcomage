@@ -118,11 +118,12 @@ rom_cfg:				equ	ram_cfg					+ 2 ;2 byte
 background_left:		equ	rom_cfg					+ 2	;6*6
 background_right:		equ	background_left			+ 6*6;6*6
 ;redrawing flags
-dump_flags				equ	background_right		+ 6*6;1
+dump_flags:				equ	background_right		+ 6*6;1
 ;battle
 ;0x1->left card
 ;0x2->right card
 ;0x4->towers and walls
+;0x8->show discarded flag on right card
 ;shop
 ;0x1->card detail
 ;0x2->topcards
