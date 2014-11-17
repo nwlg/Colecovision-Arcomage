@@ -60,10 +60,10 @@ LOOP:		JP	LOOP
 
 ;archivo de instrumentos
 
-	include	"menu_trackShampoo.mus.asm"		
+	include	"battle_track1.mus.asm"		
 	;include	"short_battle.mus.asm"								
 						
-SONG_0:		incbin	"menu_trackShampoo.mus"	;modulo del WYZplayer
+SONG_0:		incbin	"battle_track1.mus"	;modulo del WYZplayer
 ;SONG_0:		incbin	"short_battle.mus"	;modulo del WYZplayer
 
 TABLA_SONG:     DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 

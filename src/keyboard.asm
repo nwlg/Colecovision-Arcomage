@@ -112,6 +112,8 @@ mmenu_keyboard_polling_KEY_DOWN:
 	ld		a,[number_menu_options]
 	call	mmenu_display_cursor
 	
+	;ld		a,0
+	;call	INICIA_SONIDO
 	ld		b,SFX_CURSOR_UPDOWN
 	call	INICIA_EFECTO
 	
@@ -131,6 +133,8 @@ mmenu_keyboard_polling_KEY_UP:
 	
 	ld		b,SFX_CURSOR_UPDOWN
 	call	INICIA_EFECTO
+	;ld		a,0
+	;call	INICIA_SONIDO
 
 	jr		mmenu_keyboard_polling_end
 

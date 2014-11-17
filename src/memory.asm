@@ -91,12 +91,12 @@ PUNTERO_EFECTO:			equ	N_EFECTO 				+ 1		; 2 DW : PUNTERO DEL SONIDO QUE SE REPRO
 CANAL_EFECTOS:			equ	PUNTERO_EFECTO 			+ 2		;1 DB : 1:CANAL A - 2:CANAL B - OTRO:CANAL C
 
 TABLA_SONG				equ	CANAL_EFECTOS			+ 1	;2
-TABLA_PAUTAS:			equ	TABLA_SONG				+ 2	;7*2
+TABLA_PAUTAS:			equ	TABLA_SONG				+ 2	;8*2
 
 ;TABLA_SONIDOS:			ds	3*2
-saveload_buffer:		equ	TABLA_PAUTAS			+ 7*2
-text_buffer:			equ	TABLA_PAUTAS			+ 4*2
-graphics_buffer:		equ	TABLA_PAUTAS			+ 4*2	;2240;6144;0xdff;1640
+saveload_buffer:		equ	TABLA_PAUTAS			+ 8*2
+text_buffer:			equ	TABLA_PAUTAS			+ 8*2
+graphics_buffer:		equ	TABLA_PAUTAS			+ 8*2	;2240;6144;0xdff;1640
 card_art_buffer:		equ	graphics_buffer			+ 2240+512;2240	;(24*8)+1
 card_art_buffer_color	equ	card_art_buffer			+ (24*8)+1	;(24*8)
 

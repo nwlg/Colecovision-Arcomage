@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -1076,7 +1076,7 @@ battle_common_setup:
 	call	clear_shop_card_deck_buffer	
 	
 	ld		a,TUNE_BATTLE
-	call	start_music
+	call	start_music	
 
 		
 	call	display_two_digits_counters
@@ -1751,6 +1751,8 @@ update_weight_if_builds_wallortower_end:
 ; 5 - Card parity 47, should be used just when cpu has lower magic than player
 ; 6 - Card flood water 30, if lowest wall is playerwall will be applied else discarded
 ; 7 - Card copping tech 7, check quarries, dicard if it's not convenient
+; 8 - Cards 14,16 earth quake and collapse must be discarded if player quarry is just 1
+;
 ;
 ai_medium_play_card:
 
@@ -2029,7 +2031,7 @@ ai_medium_play_card_cond6_discard:
 ai_medium_play_card_cond7:
 	;a still holds card number value
 	cp		7
-	ret		nz							;it's not copping tech
+	jr		nz,ai_medium_play_card_cond8				
 	;check quarries
 	ld		a,[player_quarry_value]
 	ld		b,a
@@ -2037,7 +2039,26 @@ ai_medium_play_card_cond7:
 	cp		b							;cpu_quarry_value - player_quarry_value ? cpu_quarry_value larger -> nc
 	jr		z,ai_medium_play_card_cond7_discard
 	ret		c							;apply cos player_quarry_value is greater than cpu_quarry_value
+
 ai_medium_play_card_cond7_discard:
+	jr.		ai_medium_play_card_discard_and_ret	
+
+
+ai_medium_play_card_cond8:
+	cp		14
+	jr		z,ai_medium_play_card_cond8_logic
+	cp		16
+	ret		nz							;it's neither 14 nor 16
+ai_medium_play_card_cond8_logic:
+	;must be discarded if playerquarry is 1
+	ld		a,[player_quarry_value]
+	dec		a
+	jr		z,ai_medium_play_card_discard_and_ret			;if z (->a was 1) discard (don't use it!)
+	ret		
+
+
+
+
 
 
 
@@ -3427,7 +3448,9 @@ init_vars:
 ;TABLA_SONG:     
 ;	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
 SONG_0:		;BATTLE MUSIC
-	incbin	"../music/short_battle.mus"
+	;incbin	"../music/short_battle.mus"
+	;incbin	"../music/battle_track1.mus"
+	incbin	"../music/battle_track1.mus"
 SONG_1:		;MENU MUSIC
 	;incbin	"../music/gothic.mus"
 	incbin	"../music/menu_track.mus"	
