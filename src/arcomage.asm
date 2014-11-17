@@ -118,6 +118,8 @@ QUIT_DIALOG_LOCATION	equ	(8*32)+12
 CURSOR_Y	equ 132		;164
 CURSOR_X_F	equ 60		;First
 
+PLAYER_ABOUT_TO_DIE_THRESHOLD	equ	6
+PLAYER_ABOUT_TO_DIE_NEARLY_THRESHOLD	equ	11
 AI_ABOUT_TO_DIE_THRESHOLD	equ	5
 AI_ABOUT_TO_DIE_WEIGHT_UPDATE	equ	15
 AI_CARD45_MIN_CPU_TOWER	equ	15
@@ -502,6 +504,60 @@ look_for_deadlocks_cannot_be_dropped_no_more_checks:
 	ret
 
 
+
+
+
+
+;updates battle background music tempo depending of the player wall+tower
+if_about_to_die:
+	;if (ptower+pwall =< 5 and about_to_die!=2) {about_to_die==2, set tempo 4) 
+	;if (ptower+pwall =< 10 and about_to_die!=1) {about_to_die==1, set tempo 5)
+	;if (ptower+pwall > 10 and about_to_die!=0) {about_to_die==0, set tempo 6)
+	ld		a,[player_wall_height]
+	ld		b,a
+	ld		a,[player_tower_height]
+	add		b
+	cp		PLAYER_ABOUT_TO_DIE_THRESHOLD
+	jr		c,if_about_to_die_set_status_abouttodie
+	cp		PLAYER_ABOUT_TO_DIE_NEARLY_THRESHOLD
+	jr		c,if_about_to_die_set_status_nearlyabouttodie
+	
+	ld		a,[about_to_die]
+	and		a
+	jr		nz,if_about_to_die_set_status_notabouttodie
+	ret
+	
+if_about_to_die_set_status_abouttodie:
+	ld		a,[about_to_die]
+	cp		2
+	ret		z
+	ld		a,2
+	ld		[about_to_die],a
+	ld		a,[SONG_0]
+	dec		a
+	dec		a
+	ld		[TEMPO],a
+	ret
+
+
+if_about_to_die_set_status_nearlyabouttodie:
+	ld		a,[about_to_die]
+	cp		1
+	ret		z
+	ld		a,1
+	ld		[about_to_die],a
+	ld		a,[SONG_0]
+	dec		a
+	ld		[TEMPO],a
+	ret
+
+	
+if_about_to_die_set_status_notabouttodie:
+	xor		a
+	ld		[about_to_die],a
+	ld		a,[SONG_0]						;first byte is default tempo
+	ld		[TEMPO],a
+	ret
 
 
 
@@ -1047,6 +1103,9 @@ battle_training_setup_set_enemy_deck:
 	inc		hl
 	ld		[enemy_current_deck_pointer],hl
 	
+	;set about_to_die
+	xor		a
+	ld		[about_to_die],a
 	
 	call	battle_common_setup	
 
@@ -1164,6 +1223,7 @@ battle_main_loop_turn_check_end:
 
 
 	call	check_if_battle_ends
+	call	if_about_to_die						;music stress
 
 ;TODO: tower/wall/background must be changed ... just calculated when it's needed, rewriten all the time
 	;ld		hl,battle_background1

@@ -40,7 +40,9 @@ cpu_delay:				equ	keyboard_pressed		+ 1
 
 card_number:			equ	cpu_delay				+ 1
 
-seed:					equ	card_number				+ 1  ;2
+about_to_die:			equ	card_number				+ 1  ;1
+
+seed:					equ	about_to_die			+ 1  ;2
 
 shop_card_list:			equ	seed					+ 2	;7	;initialy 6 , future versions 7 (better scroll)
 
