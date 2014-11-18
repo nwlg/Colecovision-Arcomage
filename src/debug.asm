@@ -1,4 +1,19 @@
 
+check_if_cheat_key_pressed:
+	ld		hl,KEY_1
+	call	get_keyboard
+	and		a
+	ret		z
+	
+	ld		a,1
+	ld		[cpu_tower_height],a
+	xor		a
+	ld		[cpu_wall_height],a						;FATALITY!!! lol!
+
+	ret
+
+
+
 debug_display_counters:	
 
 	;player selected card number
@@ -9,7 +24,7 @@ debug_display_counters:
 	add		hl,de
 	ld		a,[hl]									;selected card
 
-	ld		de,NAMTBL+(12*32)
+	ld		de,NAMTBL+(8*32)
 	call	display_debug_counter
 
 
@@ -19,12 +34,12 @@ debug_display_counters:
 ;			
 	
 	ld		a,[play_again]
-	ld		de,NAMTBL+(13*32)
+	ld		de,NAMTBL+(9*32)
 	call	display_debug_counter
 	
 
 	ld		a,[forced_to_drop]
-	ld		de,NAMTBL+(14*32)
+	ld		de,NAMTBL+(10*32)
 	call	display_debug_counter
 	
 	
@@ -33,42 +48,42 @@ debug_display_counters:
 	ld		a,[hl]
 	
 	push	hl
-	ld		de,NAMTBL+(12*32)+28
+	ld		de,NAMTBL+(8*32)+28-3
 	call	display_debug_counter
 	pop		hl
 	inc		hl
 	ld		a,[hl]
 
 	push	hl
-	ld		de,NAMTBL+(13*32)+28
+	ld		de,NAMTBL+(9*32)+28-3
 	call	display_debug_counter
 	pop		hl
 	inc		hl
 	ld		a,[hl]	
 
 	push	hl
-	ld		de,NAMTBL+(14*32)+28
+	ld		de,NAMTBL+(10*32)+28-3
 	call	display_debug_counter
 	pop		hl
 	inc		hl
 	ld		a,[hl]	
 
 	push	hl
-	ld		de,NAMTBL+(15*32)+28
+	ld		de,NAMTBL+(8*32)+28+1
 	call	display_debug_counter
 	pop		hl
 	inc		hl
 	ld		a,[hl]	
 
 	push	hl
-	ld		de,NAMTBL+(16*32)+28
+	ld		de,NAMTBL+(9*32)+28+1
 	call	display_debug_counter
 	pop		hl
 	inc		hl
 	ld		a,[hl]	
 
 	push	hl
-	ld		de,NAMTBL+(17*32)+28
+	ld		de,NAMTBL+(10*32)+28+1
 	call	display_debug_counter
 	pop		hl
 	

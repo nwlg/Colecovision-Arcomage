@@ -1,3 +1,18 @@
+;hl pointer to name text
+;de	vram location
+display_enemyname:
+	ld		b,0
+	ld		a,[hl]
+	ld		c,a							;bc string legth
+	inc		hl							;hl first character
+	call	0x005c
+
+	ret
+	
+	
+
+	
+
 display_quit_cursor:
 	;first clean previous curson position
 	ld		a,[graphics_buffer+(9*7*2)+1]

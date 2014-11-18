@@ -246,7 +246,7 @@ KEY_DOWN		equ 0x4008
 KEY_UP			equ 0x2008
 KEY_LEFT		equ 0x1008
 KEY_SPACE		equ 0x0108
-
+KEY_1			equ 0x0200
 
 
 ;------------------------
@@ -635,6 +635,52 @@ add_and_check_coins_check_top_coins
 ; a=1 game over player wins!
 ; a-2 game over player defeated!
 battle_ends_resolution:	
+	;/////////////////
+	;TODO: it must show very clear why game is finished. So far just a delay. Sound + message + press key/space/whatever?
+	push	af
+	
+	ld		b,SFX_SHOPACTION
+	call	INICIA_EFECTO
+	
+	ld		b,10
+battle_ends_resolution_delay:
+	push	bc
+	
+	ld		hl,NAMTBL+(32*10)+8
+	ld		b,0
+	ld		a,[combat_finished_txt]
+	ld		c,a
+	xor		a
+	call	0x056
+
+	halt
+	halt
+	halt
+	halt
+	halt
+	halt
+
+		
+	ld		hl,combat_finished_txt
+	ld		de,NAMTBL+(32*10)+8
+	call	display_enemyname
+	
+	halt
+	halt
+	halt
+	halt
+	halt
+	halt
+	
+	
+	pop		bc
+	djnz	battle_ends_resolution_delay
+	
+	call	wait_press_space
+	;/////////////////
+	
+	pop		af
+
 	cp		1
 	jr		z,battle_ends_resolution_player_wins
 	cp		3									
@@ -892,7 +938,6 @@ battle_check_victory_conditions_cpu_loses:
 
 
 
-
 ;Story mode routines
 
 ;simple quick routine to display quest status... TODO: let's do it with great graphics/music/sfx
@@ -908,11 +953,10 @@ display_story_mode:
 	ld		a,[quest_current_enemy]
 	cp		1
 	jr		nc,display_story_mode_1
-
+	
 	ld		hl,enemy1_name
 	ld		de,STORY_ENEMY_LIST_FIRST
-	ld		bc,5
-	call	0x005c
+	call	display_enemyname
 	
 	
 display_story_mode_1:
@@ -922,8 +966,7 @@ display_story_mode_1:
 
 	ld		hl,enemy2_name
 	ld		de,STORY_ENEMY_LIST_FIRST+(32*2)
-	ld		bc,5
-	call	0x005c
+	call	display_enemyname
 
 
 display_story_mode_2:
@@ -933,9 +976,8 @@ display_story_mode_2:
 	
 	ld		hl,enemy3_name
 	ld		de,STORY_ENEMY_LIST_FIRST+(32*4)
-	ld		bc,6
-	call	0x005c
-	
+	call	display_enemyname
+
 	
 	
 display_story_mode_3:
@@ -943,10 +985,10 @@ display_story_mode_3:
 	cp		4
 	jr		nc,display_story_mode_4
 	
-	ld		hl,enemy1_name
+	ld		hl,enemy4_name
 	ld		de,STORY_ENEMY_LIST_FIRST+(32*6)
-	ld		bc,5
-	call	0x005c
+	call	display_enemyname
+
 	
 	
 	
@@ -955,10 +997,10 @@ display_story_mode_4:
 	cp		5
 	jr		nc,display_story_mode_5
 	
-	ld		hl,enemy2_name
+	ld		hl,enemy5_name
 	ld		de,STORY_ENEMY_LIST_FIRST+(32*8)
-	ld		bc,5
-	call	0x005c
+	call	display_enemyname
+
 	
 	
 display_story_mode_5:
@@ -966,10 +1008,10 @@ display_story_mode_5:
 	cp		6
 	jr		nc,display_story_mode_6
 	
-	ld		hl,enemy3_name
+	ld		hl,enemy6_name
 	ld		de,STORY_ENEMY_LIST_FIRST+(32*10)
-	ld		bc,6
-	call	0x005c
+	call	display_enemyname
+
 	
 	
 display_story_mode_6:
@@ -977,10 +1019,10 @@ display_story_mode_6:
 	cp		7
 	jr		nc,display_story_mode_7
 	
-	ld		hl,enemy1_name
+	ld		hl,enemy7_name
 	ld		de,STORY_ENEMY_LIST_FIRST+(32*12)
-	ld		bc,5
-	call	0x005c
+	call	display_enemyname
+
 
 	
 display_story_mode_7:
@@ -988,10 +1030,10 @@ display_story_mode_7:
 	cp		8
 	jr		nc,display_story_mode_8
 	
-	ld		hl,enemy2_name
+	ld		hl,enemy8_name
 	ld		de,STORY_ENEMY_LIST_FIRST+(32*14)
-	ld		bc,5
-	call	0x005c
+	call	display_enemyname
+
 
 	
 display_story_mode_8:
@@ -999,16 +1041,16 @@ display_story_mode_8:
 	cp		9
 	jr		nc,display_story_mode_9
 	
-	ld		hl,enemy3_name
+	ld		hl,enemy9_name
 	ld		de,STORY_ENEMY_LIST_FIRST+(32*16)	
-	ld		bc,6
-	call	0x005c
+	call	display_enemyname
+
 
 display_story_mode_9:	
-	ld		hl,enemy1_name
+	ld		hl,enemy10_name
 	ld		de,STORY_ENEMY_LIST_FIRST+(32*18)
-	ld		bc,5
-	call	0x005c
+	call	display_enemyname
+
 
 	ret
 
@@ -1222,7 +1264,6 @@ battle_main_loop_cpu_turn:						;cpu turn
 battle_main_loop_turn_check_end:
 
 
-	call	check_if_battle_ends
 	call	if_about_to_die						;music stress
 
 ;TODO: tower/wall/background must be changed ... just calculated when it's needed, rewriten all the time
@@ -1299,8 +1340,11 @@ battle_main_after_render_right_card:
 													;I definitely need to refactor the battle main loop
 													;following Jon Cortazar advice 
 
+	call	check_if_battle_ends
+
 	IF DEBUG_MODE==1
 	call	debug_display_counters
+	call	check_if_cheat_key_pressed
 	ENDIF	
 
 /*
@@ -1324,7 +1368,6 @@ battle_main_loop_delay_2:
 	
 	ret
 
-	
 	
 	
 ;takes into account player_max_cards_mask
