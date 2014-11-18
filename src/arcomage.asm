@@ -575,6 +575,8 @@ check_if_battle_ends:
 	;a must be 1 or 2
 	call	battle_ends_resolution	
 	;rewards punishments etc
+	cp		2
+	jr		z,check_if_battle_ends_gameoverman
 	jr		check_if_battle_ends_finish
 	
 	
@@ -593,6 +595,15 @@ check_if_battle_ends_finish:
 	pop		af
 	pop		af
 	jr.		main_menu_entry_point
+
+
+check_if_battle_ends_gameoverman:
+	call	PLAYER_OFF
+	jr.		BEGIN
+
+
+	ret
+
 
 
 
@@ -633,7 +644,7 @@ add_and_check_coins_check_top_coins
 ;return
 ; a=0 game not finished yet
 ; a=1 game over player wins!
-; a-2 game over player defeated!
+; a=2 game over player defeated!
 battle_ends_resolution:	
 	;/////////////////
 	;TODO: it must show very clear why game is finished. So far just a delay. Sound + message + press key/space/whatever?
@@ -646,7 +657,7 @@ battle_ends_resolution:
 battle_ends_resolution_delay:
 	push	bc
 	
-	ld		hl,NAMTBL+(32*10)+8
+	ld		hl,NAMTBL+(32*10)+9
 	ld		b,0
 	ld		a,[combat_finished_txt]
 	ld		c,a
@@ -662,7 +673,7 @@ battle_ends_resolution_delay:
 
 		
 	ld		hl,combat_finished_txt
-	ld		de,NAMTBL+(32*10)+8
+	ld		de,NAMTBL+(32*10)+9
 	call	display_enemyname
 	
 	halt
