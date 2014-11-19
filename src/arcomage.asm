@@ -650,6 +650,22 @@ battle_ends_resolution:
 	;TODO: it must show very clear why game is finished. So far just a delay. Sound + message + press key/space/whatever?
 	push	af
 	
+	
+	ld		a,0
+	call	print_battle_background
+	ld		a,1
+	call	print_battle_background
+
+	call	print_towers_walls_on_background
+	
+	ld		a,0
+	call	display_battle_background_tower_and_wall
+	ld		a,1
+	call	display_battle_background_tower_and_wall
+	
+	halt								
+	
+	
 	ld		b,SFX_SHOPACTION
 	call	INICIA_EFECTO
 	

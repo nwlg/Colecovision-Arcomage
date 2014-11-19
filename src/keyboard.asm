@@ -56,7 +56,10 @@ quit_keyboard_polling_KEY_SPACE:
 
 quit_keyboard_polling_QUIT:
 	;return to main menu
-	;TODO: should take it to game lost screen!
+	xor		a
+	ld		[player_tower_height],a
+	ld		[player_wall_height],a
+	/*
 	call	hide_cursor_sprites
 	
 	pop		af 										;mmloop ret address is in the stack
@@ -64,12 +67,13 @@ quit_keyboard_polling_QUIT:
 	pop		af
 	pop		af
 	jr.		main_menu_entry_point
-
+	*/
+	pop		af										;setting up the sp register 
+	jr.		keyboard_polling_KEY_ESC_after_quit_keyboard_polling	
 
 
 quit_keyboard_polling_end:
 	
-
 
 	ret
 
