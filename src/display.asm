@@ -1582,7 +1582,7 @@ load_card_art_ram:
 	di
 	call	setrompage0
 	
-	ld		de,card_art_buffer+1
+	ld		de,card_art_buffer_color
 	call	unpack
 	
 	call	recbios
@@ -1603,7 +1603,7 @@ load_card_art_ram:
 	ld		h,[ix+1]		;			
 	ld		l,[ix]		;hl where color table begins	
 
-	ld		de,card_art_buffer_color
+	ld		de,card_art_buffer+1
 	
 	call	unpack
 	
@@ -2806,17 +2806,23 @@ load_battle_patterns:
 	jp		unpack_rle_2_vram
 
 load_battle_patterns_ret_address_1:
-
+/*
 	ld		bc,load_battle_patterns_ret_address_2
 	ld		hl,battle_patterns_colors
 	ld		de,CLRTBL
 	jp		unpack_rle_2_vram
 
 load_battle_patterns_ret_address_2:
+*/
 	jp		restore_ram_page3
-
+	
 
 load_battle_patterns_end:
+
+	ld		hl,battle_patterns_colors
+	ld		de,CLRTBL
+	call	DEPLET
+
 
 	ret
 

@@ -1173,8 +1173,10 @@ battle_training_setup_set_enemy_deck:
 	ld		[enemy_current_deck_pointer],hl
 	
 	;set about_to_die
+	push	af
 	xor		a
 	ld		[about_to_die],a
+	pop		af
 	
 	call	battle_common_setup	
 
@@ -3594,7 +3596,12 @@ cards_regs_packed:
 ;WARNING: this must be assembled into rom third page (page 2) (above 0x8000)
 	include	"pacsram.asm"
 
-	;ds		0C000h - (normal_address_assembling + (relocatable_routines_end - relocatable_routines_on_memory )), 0FFh
+
+
+battle_patterns_colors:
+	incbin	"binary_data/battle_tiles.bin.pletter.col"
+
+
 	ds      0C000h-$,0FFh       ; Filled up 16KB	
 
 
@@ -3610,8 +3617,8 @@ title_screen_colors:
 battle_patterns:
 	incbin	"binary_data/battle_tiles.bin.til.rle"
 
-battle_patterns_colors:
-	incbin	"binary_data/battle_tiles.bin.col.rle"
+;battle_patterns_colors:
+;	incbin	"binary_data/battle_tiles.bin.col.rle"
 	
 shop_patterns:	
 	incbin	"binary_data/shop_tiles.bin.til.rle"
