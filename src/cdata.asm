@@ -135,6 +135,42 @@ shop_action_out:
 	db	60,61,0,0	
 	db	62,63,68,69	
 
+
+
+tiny_mage_scr:					;23,14
+	db	249,250,251,0
+	db	252,253,254,255
+	db	249,250,251,252		;bank 3
+
+
+battle_finished_boss_gameover:
+	incbin "binary_data/battle_finished_boss_gameover.bin.pletter.scr"
+
+battle_finished_boss_lose:
+	incbin "binary_data/battle_finished_boss_lose.bin.pletter.scr"
+
+battle_finished_boss_victory:
+	incbin "binary_data/battle_finished_boss_victory.bin.pletter.scr"
+
+battle_finished_training_lose:
+	incbin "binary_data/battle_finished_training_lose.bin.pletter.scr"
+
+battle_finished_training_win:
+	incbin "binary_data/battle_finished_training_win.bin.pletter.scr"
+
+tinymagebank2_tiles:
+	incbin "binary_data/tinymagebank2.tiles.bin.pletter.til"
+
+tinymagebank2_colors:
+	incbin "binary_data/tinymagebank2.tiles.bin.pletter.col"
+
+tinymagebank3_tiles:
+	incbin "binary_data/tinymagebank3.tiles.bin.pletter.til"
+
+tinymagebank3_colors:
+	incbin "binary_data/tinymagebank3.tiles.bin.pletter.col"
+
+
 drop_text:
 	db	"-OUT-"
 

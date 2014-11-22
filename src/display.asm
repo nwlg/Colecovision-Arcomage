@@ -1,3 +1,81 @@
+load_tinymage_tiles:
+	ld		hl,tinymagebank2_tiles
+	ld		de,CHRTBL+(256*8)+(249*8)
+	call	DEPLET
+
+	ld		hl,tinymagebank2_colors
+	ld		de,CLRTBL+(256*8)+(249*8)
+	call	DEPLET
+	
+	ld		hl,tinymagebank3_tiles
+	ld		de,CHRTBL+(256*8*2)+(249*8)
+	call	DEPLET
+
+	ld		hl,tinymagebank3_colors
+	ld		de,CLRTBL+(256*8*2)+(249*8)
+	call	DEPLET
+
+	ret
+	
+
+;hl	- screen tiles to display (21x8)
+display_battle_finished_message:
+	ld		de,graphics_buffer
+	call	unpack
+	
+	ld		b,8
+	ld		de,NAMTBL + (8*32)+5
+	ld		hl,graphics_buffer
+display_battle_finished_message_loop:	
+	push	bc
+	push	hl
+	push	de
+	
+	ld		bc,21
+	call	0x005c
+	
+	pop		de
+	pop		hl
+	
+	ex		de,hl
+	ld		bc,32
+	add		hl,bc
+	ex		de,hl
+	ld		bc,21
+	add		hl,bc
+	
+	pop		bc
+	djnz	display_battle_finished_message_loop
+
+
+	ret
+
+
+;hl	- screen tiles to display (21x8) 
+display_tinymage_and_message:
+	push	hl
+	call	load_tinymage_tiles
+	pop		hl
+	call	display_battle_finished_message
+	
+	ld		hl,tiny_mage_scr
+	ld		de,NAMTBL+(14*32)+23
+	ld		bc,4
+	call	0x05c
+	
+	ld		hl,tiny_mage_scr+4
+	ld		de,NAMTBL+(15*32)+23
+	ld		bc,4
+	call	0x05c
+
+	ld		hl,tiny_mage_scr+8
+	ld		de,NAMTBL+(16*32)+23
+	ld		bc,4
+	call	0x05c
+
+	ret
+
+
 ;hl pointer to name text
 ;de	vram location
 display_enemyname:
@@ -429,18 +507,31 @@ display_title_screen_loop:
 
 
 
+display_player_battle_quest_wins:
+	call	cls_screen
+	call	hide_cursor_sprites
+
+	ld		hl,battle_finished_boss_victory
+	call	display_tinymage_and_message
+	
+	halt
+
+	ret
+
 
 display_player_battle_wins:
 	call	cls_screen
 	call	hide_cursor_sprites
-
+/*
 	ld		hl,battle_player_wins_text
 	ld		de,BATTLE_PLAYER_WINS
 	ld		bc,11
 	call	0x005c
+	*/
+	ld		hl,battle_finished_training_win
+	call	display_tinymage_and_message
 	
 	halt
-
 
 	ret
 	
@@ -450,10 +541,15 @@ display_player_battle_lost:
 	call	cls_screen
 	call	hide_cursor_sprites
 
+/*
 	ld		hl,battle_cpu_wins_text
 	ld		de,BATTLE_PLAYER_LOSES
 	ld		bc,12
 	call	0x005c
+*/
+
+	ld		hl,battle_finished_training_lose
+	call	display_tinymage_and_message
 
 	halt
 
@@ -465,7 +561,7 @@ display_player_battle_quest_lost:
 	push	af
 	call	cls_screen
 	call	hide_cursor_sprites
-
+/*
 	ld		hl,battle_cpu_wins_text
 	ld		de,BATTLE_PLAYER_LOSES
 	ld		bc,12
@@ -475,7 +571,7 @@ display_player_battle_quest_lost:
 	ld		de,BATTLE_PLAYER_LOSES+(32*2)+2
 	ld		bc,9
 	call	0x005c
-
+*/
 	pop		af
 	call	get_card_address
 	push	hl
@@ -498,6 +594,10 @@ display_player_battle_quest_lost:
 	ld		a,2							;number of lines
 	ld		b,1							;bytes to skip after every line
 	ld		c,0							;font offset
+	
+	
+	ld		hl,battle_finished_boss_lose
+	call	display_tinymage_and_message
 	
 	call	print_string0_mem_with_skip	;title
 	ld		hl,tmp_buffer3
@@ -524,6 +624,12 @@ display_player_battle_quest_gameover:
 	call	cls_screen
 	call	hide_cursor_sprites
 
+	ld		hl,battle_finished_boss_gameover
+	call	display_tinymage_and_message
+	call	wait_press_space
+
+
+	call	cls_screen
 	ld		hl,battle_quest_gameover
 	ld		de,BATTLE_PLAYER_LOSES
 	ld		bc,9

@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -758,7 +758,7 @@ battle_ends_resolution_player_wins:
 	sla		a												;quest mode 8*(quest_current_enemy+1)
 	
 	call	add_and_check_coins
-	jr		battle_ends_resolution_display
+	jr		battle_quest_ends_resolution_display
 battle_ends_resolution_player_wins_no_quest:
 	
 	ld		a,5												;training mode ... add 5
@@ -778,7 +778,12 @@ battle_ends_resolution_gameover_finalboss_defeated:
 	
 	ret
 
-
+battle_quest_ends_resolution_display
+	call   display_player_battle_quest_wins	
+	call	wait_press_space
+	xor		a
+	
+	ret
 
 
 ;This is the punishment for the player losing a game
