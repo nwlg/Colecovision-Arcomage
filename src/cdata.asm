@@ -226,23 +226,11 @@ main_menu_saveload_nofound:
 
 
 	
-battle_player_wins_text:
-	db	"PLAYER WINS"
-
-battle_cpu_wins_text:
-	db  "PLAYER LOSES"
-	
 battle_quest_gameover:
 	db  "GAME OVER"
 
 battle_player_win_gameover:
 	db  "QUEST DONE"
-
-battle_quest_loses_card_1:
-	db "YOUR CARD"
-
-battle_quest_loses_card_2:
-	db "HAS BEEN STOLEN"
 
 story_mode_title_txt:
 	db	"QUEST"

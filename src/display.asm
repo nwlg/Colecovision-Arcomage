@@ -506,31 +506,46 @@ display_title_screen_loop:
 
 
 
-
+;a = number of coins earned
 display_player_battle_quest_wins:
+	push	af
 	call	cls_screen
 	call	hide_cursor_sprites
 
 	ld		hl,battle_finished_boss_victory
 	call	display_tinymage_and_message
 	
+	pop		af
+	ld		hl,tmp_buffer3
+	call	calc_two_digits_counter_dest_hl
+	;tmp_buffer3 and tmp_buffer3+1 contains number of coins
+	ld		hl,tmp_buffer3
+	ld		de,NAMTBL+(12*32)+22
+	ld		bc,2
+	call	0x005c	
 	halt
 
 	ret
 
-
+;a contains number of coins earned
 display_player_battle_wins:
+	push	af
 	call	cls_screen
 	call	hide_cursor_sprites
-/*
-	ld		hl,battle_player_wins_text
-	ld		de,BATTLE_PLAYER_WINS
-	ld		bc,11
-	call	0x005c
-	*/
+	
 	ld		hl,battle_finished_training_win
 	call	display_tinymage_and_message
 	
+	pop		af
+	
+	ld		hl,tmp_buffer3
+	call	calc_two_digits_counter_dest_hl
+	;tmp_buffer3 and tmp_buffer3+1 contains number of coins
+	ld		hl,tmp_buffer3
+	ld		de,NAMTBL+(11*32)+23
+	ld		bc,2
+	call	0x005c
+		
 	halt
 
 	ret
@@ -561,18 +576,12 @@ display_player_battle_quest_lost:
 	push	af
 	call	cls_screen
 	call	hide_cursor_sprites
-/*
-	ld		hl,battle_cpu_wins_text
-	ld		de,BATTLE_PLAYER_LOSES
-	ld		bc,12
-	call	0x005c
 
-	ld		hl,battle_quest_loses_card_1
-	ld		de,BATTLE_PLAYER_LOSES+(32*2)+2
-	ld		bc,9
-	call	0x005c
-*/
+	ld		hl,battle_finished_boss_lose
+	call	display_tinymage_and_message
+
 	pop		af
+
 	call	get_card_address
 	push	hl
 	pop		iy
@@ -596,24 +605,15 @@ display_player_battle_quest_lost:
 	ld		c,0							;font offset
 	
 	
-	ld		hl,battle_finished_boss_lose
-	call	display_tinymage_and_message
-	
 	call	print_string0_mem_with_skip	;title
 	ld		hl,tmp_buffer3
-	ld		de,BATTLE_PLAYER_LOSES+(32*4)+2
+	ld		de,BATTLE_PLAYER_LOSES
 	ld		bc,8
 	call	0x005c
 	ld		hl,tmp_buffer3+8
-	ld		de,BATTLE_PLAYER_LOSES+(32*5)+1
+	ld		de,BATTLE_PLAYER_LOSES+32
 	ld		bc,8
 	call	0x005c
-
-	ld		hl,battle_quest_loses_card_2
-	ld		de,BATTLE_PLAYER_LOSES+(32*7)-2
-	ld		bc,15
-	call	0x005c
-
 
 	halt
 

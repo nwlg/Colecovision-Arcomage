@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -183,8 +183,7 @@ MASK_MAX_CARDS_GAME equ 01111111b
 
 ;----------------------------------------------
 ;battle
-BATTLE_PLAYER_WINS	equ	NAMTBL + (32*10)+10
-BATTLE_PLAYER_LOSES	equ	NAMTBL + (32*10)+10
+BATTLE_PLAYER_LOSES	equ	NAMTBL + (32*13)+10
 
 ;----------------------------------------------
 ;shop
@@ -753,17 +752,19 @@ battle_ends_resolution_player_wins:
 	jr		z,battle_ends_resolution_gameover_finalboss_defeated
 	
 	ld		[quest_current_enemy],a
+	inc		a
 	sla		a
 	sla		a
-	sla		a												;quest mode 8*(quest_current_enemy+1)
-	
+	sla		a												;quest mode 8*(quest_current_enemy+2)
+	push	af												;save amount to display
 	call	add_and_check_coins
+	pop		af
 	jr		battle_quest_ends_resolution_display
 battle_ends_resolution_player_wins_no_quest:
-	
-	ld		a,5												;training mode ... add 5
+	call	calc_coins_earned_training						;a return number of coins
+	push	af
 	call	add_and_check_coins
-	
+	pop		af
 battle_ends_resolution_display:
 	call	display_player_battle_wins	
 	call	wait_press_space
@@ -784,6 +785,24 @@ battle_quest_ends_resolution_display
 	xor		a
 	
 	ret
+
+
+;shop_cards_owned must be updated
+;y=x/2 - 7 
+;examples
+;30/2 - 7 = 15 - 7 = 8
+;100/2 - 7 = 50 - 7 = 43
+;40/2 - 7 =20 - 7 = 13
+;return
+;a with the valued
+calc_coins_earned_training:
+	ld		a,[shop_cards_owned]			;a=x
+	srl		a								;a=int(a/2)
+	ld		b,7
+	sub		b								;a=a-7
+	ret
+	
+	
 
 
 ;This is the punishment for the player losing a game
