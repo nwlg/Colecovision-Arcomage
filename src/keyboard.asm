@@ -624,7 +624,52 @@ keyboard_not_previously_pressed:
 
 
 
+
+
+
+
+;TODO: I can do something with this and wait_press_space
+wait_press_space_flashing_eyes:
 	
+	ld		hl,tinymage_eyes_struct+1
+	dec		[hl]
+	jr		nz,wait_press_space_flashing_eyes_skip_eyes_update1
+	ld		a,TINY_MAGE_EYES_PERIOD
+	ld		[tinymage_eyes_struct+1],a	
+	call	update_tinymage_eyes
+
+wait_press_space_flashing_eyes_skip_eyes_update1:
+	halt
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	jr		nz,wait_press_space_flashing_eyes
+	; nothing pressed now or not space
+wait_press_space_flashing_eyes_2:
+	
+	ld		hl,tinymage_eyes_struct+1
+	dec		[hl]
+	jr		nz,wait_press_space_flashing_eyes_skip_eyes_update2
+	ld		a,TINY_MAGE_EYES_PERIOD
+	ld		[tinymage_eyes_struct+1],a	
+	call	update_tinymage_eyes
+
+wait_press_space_flashing_eyes_skip_eyes_update2:	
+	
+	halt
+
+	ld		hl,KEY_SPACE
+	call	get_keyboard
+	and		a
+	jr		z,wait_press_space_flashing_eyes_2
+
+
+	call	cls_tinymage_eyes				;remove eyes
+
+	ret
+	
+
+
 	
 	
 	

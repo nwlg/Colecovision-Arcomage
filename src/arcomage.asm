@@ -115,7 +115,7 @@ MINICARD_GRAYOUT_OFFSET	equ	30;153
 QUIT_DIALOG_LOCATION	equ	(8*32)+12
 
 
-CURSOR_Y	equ 132		;164
+CURSOR_Y	equ 131		;164
 CURSOR_X_F	equ 60		;First
 
 PLAYER_ABOUT_TO_DIE_THRESHOLD	equ	6
@@ -184,6 +184,7 @@ MASK_MAX_CARDS_GAME equ 01111111b
 ;----------------------------------------------
 ;battle
 BATTLE_PLAYER_LOSES	equ	NAMTBL + (32*13)+10
+BATTLE_PLAYER_GAMEOVER_TXT_LOCATION	equ NAMTBL + (32*10)+11
 
 ;----------------------------------------------
 ;shop
@@ -236,6 +237,10 @@ CARD_TOP_TILE				equ	99
 CARD_BOTTOM_TILE			equ	98
 CARD_LEFT_TILE				equ	93
 CARD_RIGHT_TILE				equ	91
+
+
+
+TINY_MAGE_EYES_PERIOD		equ	15
 
 ;----------------------------------------------
 ;keys
@@ -634,6 +639,33 @@ add_and_check_coins_check_top_coins
 
 
 
+;ret
+;a = color number
+;updates tinymage_eyes_spr_attr
+;modifies a, bc,hl
+next_tinymage_eyes_color:
+
+	ld		a,[tinymage_eyes_struct]
+	ld		b,0
+	ld		c,a
+	
+	cp		5
+	jr		z,next_tinymage_eyes_color_set0
+	inc		a
+	jr		next_tinymage_eyes_color_after_setting_index
+next_tinymage_eyes_color_set0:
+	xor		a
+next_tinymage_eyes_color_after_setting_index:	
+	ld		[tinymage_eyes_struct],a
+	
+	ld		hl,tinymage_eyes_colors
+	add		hl,bc
+	ld		a,[hl]
+
+	ret
+
+
+
 ;show message (TODO: & art/sfx/etc) & waits keystroke
 ;TODO: something different for deadlocks????
 ;a=1 player wins
@@ -704,6 +736,23 @@ battle_ends_resolution_delay:
 	
 	call	wait_press_space
 	;/////////////////
+
+	;tinymage eyes init
+	xor		a
+	ld		[tinymage_eyes_struct],a
+	ld		a,TINY_MAGE_EYES_PERIOD
+	ld		[tinymage_eyes_struct+1],a
+	
+	ld		ix,tmp_buffer
+	ld		[ix],111				;Y
+	ld		[ix+1],192				;X
+	ld		[ix+2],24				;pattern number
+	ld		[ix+3],0				;first color		
+	ld		hl,tmp_buffer
+	ld		de,SPRATR + (6*4)
+	ld		bc,4
+	call	0x05c
+	;end tinymage eyes init
 	
 	pop		af
 
@@ -722,13 +771,14 @@ battle_ends_resolution_delay:
 	jr		z,battle_ends_resolution_game_over
 	
 	call	display_player_battle_quest_lost
-	call	wait_press_space
+	;call	wait_press_space
+	call	wait_press_space_flashing_eyes
 	xor		a												;it's not game over yet
 	ret
 	
 	
 battle_ends_resolution_game_over:	
-	call	display_player_battle_quest_gameover
+	call	display_player_battle_quest_gameover	
 	call	wait_press_space
 	ld		a,2												;it's game over
 	ret
@@ -736,7 +786,8 @@ battle_ends_resolution_game_over:
 	
 battle_ends_resolution_training_lost:	
 	call	display_player_battle_lost
-	call	wait_press_space
+	;call	wait_press_space
+	call	wait_press_space_flashing_eyes
 	xor		a												;it's not game over yet
 	ret
 
@@ -767,7 +818,8 @@ battle_ends_resolution_player_wins_no_quest:
 	pop		af
 battle_ends_resolution_display:
 	call	display_player_battle_wins	
-	call	wait_press_space
+	;call	wait_press_space
+	call	wait_press_space_flashing_eyes
 	xor		a												;it's not game over yet
 	ret
 	
@@ -781,10 +833,16 @@ battle_ends_resolution_gameover_finalboss_defeated:
 
 battle_quest_ends_resolution_display
 	call   display_player_battle_quest_wins	
-	call	wait_press_space
+	;call	wait_press_space
+	call	wait_press_space_flashing_eyes
 	xor		a
 	
 	ret
+
+
+
+
+
 
 
 ;shop_cards_owned must be updated
@@ -1254,6 +1312,8 @@ battle_common_setup:
 	ld		a,[hl]
 	ld		l,LCARDART_F_TILE
 	call	print_card	
+	
+	call	setup_cursor_sprites
 	
 	
 	ld		a,[dump_flags]

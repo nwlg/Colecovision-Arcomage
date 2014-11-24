@@ -506,6 +506,25 @@ display_title_screen_loop:
 
 
 
+
+update_tinymage_eyes:
+	call	next_tinymage_eyes_color
+	;a already set
+	ld		hl,SPRATR + (6*4)+3			;color location for tinymage eyes color
+	call	0x004D						;write one byte on VRAM
+
+	ret
+	
+
+cls_tinymage_eyes:
+	ld		a,193
+	ld		hl,SPRATR + (6*4)			;Y location for tinymage eyes 
+	call	0x004D						;write one byte on VRAM
+
+	ret	
+
+
+
 ;a = number of coins earned
 display_player_battle_quest_wins:
 	push	af
@@ -556,12 +575,6 @@ display_player_battle_lost:
 	call	cls_screen
 	call	hide_cursor_sprites
 
-/*
-	ld		hl,battle_cpu_wins_text
-	ld		de,BATTLE_PLAYER_LOSES
-	ld		bc,12
-	call	0x005c
-*/
 
 	ld		hl,battle_finished_training_lose
 	call	display_tinymage_and_message
@@ -605,7 +618,7 @@ display_player_battle_quest_lost:
 	ld		c,0							;font offset
 	
 	
-	call	print_string0_mem_with_skip	;title
+	call	print_string0_mem_with_skip	;card name
 	ld		hl,tmp_buffer3
 	ld		de,BATTLE_PLAYER_LOSES
 	ld		bc,8
@@ -626,12 +639,13 @@ display_player_battle_quest_gameover:
 
 	ld		hl,battle_finished_boss_gameover
 	call	display_tinymage_and_message
-	call	wait_press_space
+	call	wait_press_space_flashing_eyes
+	;call	wait_press_space
 
 
 	call	cls_screen
 	ld		hl,battle_quest_gameover
-	ld		de,BATTLE_PLAYER_LOSES
+	ld		de,BATTLE_PLAYER_GAMEOVER_TXT_LOCATION
 	ld		bc,9
 	call	0x005c
 
@@ -1412,26 +1426,60 @@ shop_display_deck_loop:
 
 
 
+;updates cursor_sprites_attr buffer
+setup_cursor_sprites:
+
+	ld		ix,cursor_sprites_attr
+
+	;colors
+	ld		[ix+3],1		
+	ld		[ix+7],8		
+	ld		[ix+11],10		
+	ld		[ix+15],1		
+	ld		[ix+19],4		
+	ld		[ix+23],8		
+
+	;sprite patterns
+	ld		[ix+2],0
+	ld		[ix+6],4
+	ld		[ix+10],8
+	ld		[ix+14],12
+	ld		[ix+18],16
+	ld		[ix+22],20
+
+	ret
 
 
 
 ;updates cursor sprites
 display_cursor:
-	ld		hl,tmp_buffer3
-	push	hl
-	pop		ix				;ix=dest
-	
+	ld		ix,cursor_sprites_attr
+
 	ld		hl,cursor_data
 	xor		a
-	cp		[hl]			;sprites color selection
+	cp		[hl]			;sprites P or D selection
+	ld		a,200
 	jr		z,display_cursor_play_selected
-	ld		[ix+3],14		;selected
-	ld		[ix+7],13		;grayed out
+	;D selected
+	ld		[ix],a
+	ld		[ix+4],a
+	ld		[ix+8],a
+
+	ld		[ix+12],CURSOR_Y		
+	ld		[ix+16],CURSOR_Y
+	ld		[ix+20],CURSOR_Y
+
 	jr		display_cursor_color_end		
-	
 display_cursor_play_selected:
-	ld		[ix+3],13		;grayed out
-	ld		[ix+7],14		;selected
+	;P selected
+	ld		[ix],CURSOR_Y+8
+	ld		[ix+4],CURSOR_Y+8
+	ld		[ix+8],CURSOR_Y+8
+
+	ld		[ix+12],a	
+	ld		[ix+16],a
+	ld		[ix+20],a
+	
 display_cursor_color_end:	
 							;sprites position selection	
 	inc		hl				;hl pointing at mini card number (0-5)
@@ -1449,22 +1497,16 @@ display_cursor_color_end:
 	add		hl,bc			;l = CURSOR_X final position sprites
 	ld		[ix+1],l		
 	ld		[ix+5],l		
-	
-	;cursor y (always the same) TODO: move to a loading routine
-	ld		[ix],CURSOR_Y		
-	ld		hl,CURSOR_Y
-	ld		b,0
-	ld		c,8
-	add		hl,bc
-	ld		[ix+4],l
+	ld		[ix+9],l			
 
-	;sprite patterns
-	ld		[ix+2],0
-	ld		[ix+6],4
+	ld		[ix+13],l		
+	ld		[ix+17],l		
+	ld		[ix+21],l		
 	
-	ld 		hl,tmp_buffer3
+	
+	ld 		hl,cursor_sprites_attr
 	ld 		de,SPRATR
-	ld 		bc,2*4 ;(2 sprites * 4 attributes)
+	ld 		bc,6*4 ;(6 sprites * 4 attributes)
 	call 	0x005c		;copia a memoria de video
 	ret
 
@@ -1473,23 +1515,19 @@ display_cursor_color_end:
 
 	
 hide_cursor_sprites:
-	ld		hl,tmp_buffer
-	push	hl
-	pop		ix
+	ld		ix,cursor_sprites_attr
+	ld		a,193
 	
-	ld		[ix],193					;>192
-	ld		[ix+1],0
-	ld		[ix+2],0
-	ld		[ix+3],13
+	ld		[ix],a
+	ld		[ix+4],a
+	ld		[ix+8],a
+	ld		[ix+12],a	
+	ld		[ix+16],a
+	ld		[ix+20],a	
 	
-	ld		[ix+4],193					;>192
-	ld		[ix+5],0
-	ld		[ix+6],4
-	ld		[ix+7],13
-
-	ld 		hl,tmp_buffer
+	ld 		hl,cursor_sprites_attr
 	ld 		de,SPRATR
-	ld 		bc,2*4 ;(2 sprites * 4 attributes)
+	ld 		bc,6*4 ;(6 sprites * 4 attributes)
 	call 	0x005c		;copia a memoria de video
 
 
@@ -2891,10 +2929,10 @@ load_battle_screen:
 
 
 load_sprites:
-	ld 		hl,sprt_play
+	ld 		hl,sprt_play					;first sprite
 	ld 		de,SPRTBL
-	ld 		bc,2*32 ;(2 sprites 16x16)
-	call 	0x005c		;copy to video memory
+	ld 		bc,3*2*32 + 32					;16x16
+	call 	0x005c							;copy to video memory
 	ret
 	
 
