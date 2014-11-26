@@ -240,7 +240,7 @@ CARD_RIGHT_TILE				equ	91
 
 
 
-TINY_MAGE_EYES_PERIOD		equ	15
+TINY_MAGE_EYES_PERIOD		equ	20
 
 ;----------------------------------------------
 ;keys
@@ -649,7 +649,7 @@ next_tinymage_eyes_color:
 	ld		b,0
 	ld		c,a
 	
-	cp		5
+	cp		TINIMAGE_EYES_COLOR_LIST_SIZE 
 	jr		z,next_tinymage_eyes_color_set0
 	inc		a
 	jr		next_tinymage_eyes_color_after_setting_index
