@@ -115,7 +115,7 @@ MINICARD_GRAYOUT_OFFSET	equ	30;153
 QUIT_DIALOG_LOCATION	equ	(8*32)+12
 
 
-CURSOR_Y	equ 131		;164
+CURSOR_Y	equ 130		;131	
 CURSOR_X_F	equ 60		;First
 
 PLAYER_ABOUT_TO_DIE_THRESHOLD	equ	6
@@ -1314,7 +1314,10 @@ battle_common_setup:
 	call	print_card	
 	
 	call	setup_cursor_sprites
-	
+	xor		a
+	ld		[cursor_flash_struct],a
+	inc		a
+	ld		[cursor_flash_struct+1],a
 	
 	ld		a,[dump_flags]
 	and		00000111b					;remove old flags from shop
@@ -1474,6 +1477,8 @@ battle_main_loop_delay_2:
 	;;;;;;;;;;;;;;;
 */	
 	
+	
+	call	update_cursor_flashing
 	
 	call	REPRODUCE_EFECTO
 	
@@ -3664,14 +3669,12 @@ init_vars:
 ;TABLA_SONG:     
 ;	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
 SONG_0:		;BATTLE MUSIC
-	;incbin	"../music/short_battle.mus"
-	;incbin	"../music/battle_track1.mus"
-	incbin	"../music/battle_track1.mus"
+
+	incbin	"../music/battle_track.mus"
 SONG_1:		;MENU MUSIC
-	;incbin	"../music/gothic.mus"
 	incbin	"../music/menu_track.mus"	
 SONG_2:		;SHOP MUSIC
-	incbin	"../music/track1.mus"
+	incbin	"../music/shop_track.mus"
 	include "cdata.asm"	
 	;include "cards.asm"
 cards_regs_packed:

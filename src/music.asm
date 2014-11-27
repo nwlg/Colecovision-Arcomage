@@ -16,29 +16,38 @@ SONIDO1:	DB	0,10,2,255
 SONIDO2:	DB	208,44,0,46,57,1,0,86,7,255
 
 
-;------ 3 -----------
-TABLA_PAUTAS3: DW PAUTA_03,0,PAUTA_23,PAUTA_33
 
-; Tabla de efectos
-;TABLA_SONIDOS3: DW SONIDO03,SONIDO13,SONIDO23
+TABLA_PAUTAS0: DW PAUTA_01,PAUTA_11,PAUTA_21,PAUTA_31,PAUTA_41,PAUTA_51,PAUTA_61
+TABLA_PAUTAS1: DW PAUTA_01,PAUTA_11,PAUTA_21,PAUTA_31,PAUTA_41,PAUTA_51,PAUTA_61
+TABLA_PAUTAS2: DW PAUTA_01,PAUTA_11,PAUTA_21,PAUTA_31,PAUTA_41,PAUTA_51,PAUTA_61
+
 
 ;Pautas (instrumentos)
-;Instrumento 'Bass'
-PAUTA_03:	DB	12,0,11,0,8,0,0,129
-;Instrumento 'Synth crescendo'
-PAUTA_23:	DB	3,0,19,0,3,0,4,0,5,0,5,0,22,0,22,0,130
-;Instrumento 'Synth Lead'
-PAUTA_33:	DB	9,0,10,0,9,0,9,0,9,0,130
+;Instrumento 'Bajo'
+PAUTA_01:	DB	43,0,10,0,9,0,8,0,129
+;Instrumento 'triririn'
+PAUTA_11:	DB	8,0,74,0,11,0,43,0,10,0,72,0,8,0,40,0,8,0,132
+;Instrumento 'chip1'
+PAUTA_21:	DB	4,0,71,0,8,0,40,0,8,0,70,0,5,0,37,0,5,0,69,0,132
+;Instrumento 'onda1'
+PAUTA_31:	DB	7,0,9,0,10,0,11,0,10,0,9,0,8,0,7,0,129
+;Instrumento 'Onda2'
+PAUTA_41:	DB	7,0,8,0,8,0,7,0,129
+;Instrumento 'Chip2'
+PAUTA_51:	DB	3,0,69,0,5,0,36,0,3,0,2,0,129
+;Instrumento 'Kui'
+PAUTA_61:	DB	26,1,10,0,9,0,8,0,129
+
+/*
+;------ 3 -----------
+; SHOP
+TABLA_PAUTAS3: DW PAUTA_02,PAUTA_12,PAUTA_22,PAUTA_32,PAUTA_42,PAUTA_52
 
 ;------ 3 end -----------
 
 
-
 ;--------- 2 -------------
-;MENU
-
-
-
+; MENU
 
 ; Tabla de instrumentos
 TABLA_PAUTAS2: DW PAUTA_02,PAUTA_12,PAUTA_22,PAUTA_32,PAUTA_42,PAUTA_52
@@ -59,10 +68,6 @@ PAUTA_32:	DB	7,0,9,0,10,0,11,0,10,0,9,0,8,0,7,0,129
 PAUTA_42:	DB	7,0,8,0,8,0,7,0,129
 ;Instrumento 'Chip2'
 PAUTA_52:	DB	3,0,69,0,5,0,36,0,3,0,2,0,129
-
-
-
-
 
 ;--------- 2 end ---------
 
@@ -89,26 +94,11 @@ PAUTA_51:	DB	3,0,69,0,5,0,36,0,3,0,2,0,129
 ;Instrumento 'Kui'
 PAUTA_61:	DB	26,1,10,0,9,0,8,0,129
 
-
-
-
-/*
-; Tabla de instrumentos
-TABLA_PAUTAS1: DW PAUTA_0,0,PAUTA_2,PAUTA_3,PAUTA_4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,PAUTA_20
-
-;Pautas (instrumentos)
-;Instrumento 'Piano'
-PAUTA_20:	DB	11,0,10,0,9,0,8,0,129
-;Instrumento 'Bass'
-PAUTA_0:	DB	12,0,11,0,8,0,0,129
-;Instrumento '0'
-PAUTA_2:	DB	7,0,23,0,7,0,7,0,7,0,7,0,24,0,24,0,8,0,8,0,8,0,8,0,140
-;Instrumento '1'
-PAUTA_3:	DB	9,0,9,0,9,0,9,0,9,0,9,0,10,0,10,0,10,0,10,0,10,0,10,0,140
-;Instrumento 'Arp0'
-PAUTA_4:	DB	7,0,71,0,7,0,39,0,132
-
 */
+
+
+
+
 ;----------------------- 1 END - BATTLE --------------------------
 
 
@@ -180,19 +170,19 @@ start_music:
 	;TUNE_BATTLE
 	ld		hl,SONG_0
 	ld		[TABLA_SONG],hl
-	ld		hl,TABLA_PAUTAS1
+	ld		hl,TABLA_PAUTAS0
 	jr		start_song_end
 
 start_song_TUNE_MMENU:
 	ld		hl,SONG_1
 	ld		[TABLA_SONG],hl
-	ld		hl,TABLA_PAUTAS2
+	ld		hl,TABLA_PAUTAS1
 	jr		start_song_end
 
 start_song_TUNE_SHOP:
 	ld		hl,SONG_2
 	ld		[TABLA_SONG],hl
-	ld		hl,TABLA_PAUTAS3
+	ld		hl,TABLA_PAUTAS2
 	jr		start_song_end
 
 start_song_end:

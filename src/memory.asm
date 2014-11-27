@@ -33,8 +33,10 @@ cursor_data:			equ	cpu_hand 				+ 6	;2	;+0=0/1 +1=0-5
 
 cursor_sprites_attr:	equ	cursor_data				+ 2; 6*4 (6 spr x 4 attribs)
 tinymage_eyes_struct:   equ	cursor_sprites_attr		+ 6*4; 2 (tinymage_eyes_struct = color , tinymage_eyes_struct+1=delay counter)
+cursor_flash_struct:	equ	tinymage_eyes_struct	+ 2; 2 (cursor_flash_struct = state , cursor_flash_struct+1=delay counter)
 
-turn:					equ	tinymage_eyes_struct	+ 2;1	;0=player,1=cpu
+
+turn:					equ	cursor_flash_struct		+ 2;1	;0=player,1=cpu
 prev_turn:				equ	turn					+ 1	;1	;0=player,1=cpu
 play_again:				equ	prev_turn				+ 1
 forced_to_drop:			equ	play_again				+ 1	;0 not forced , 1 forced

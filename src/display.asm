@@ -504,6 +504,39 @@ display_title_screen_loop:
 
 
 
+update_cursor_flashing:
+
+	ld		hl,cursor_flash_struct+1
+	dec		[hl]
+	ret		nz
+	
+	ld		a,5
+	ld		[cursor_flash_struct+1],a
+	ld		a,[cursor_flash_struct]
+	and		a
+	jr		z,update_cursor_flashing_state1
+	;state2
+	ld		a,4
+	ld		[cursor_sprites_attr+(4*1)+3],a
+	ld		a,10
+	ld		[cursor_sprites_attr+(4*4)+3],a
+
+	xor		a
+	jr		update_cursor_flashing_endstate
+update_cursor_flashing_state1:	
+	;state1
+	ld		a,8
+	ld		[cursor_sprites_attr+(4*1)+3],a
+	ld		a,4
+	ld		[cursor_sprites_attr+(4*4)+3],a
+
+	ld		a,1
+update_cursor_flashing_endstate:
+	ld		[cursor_flash_struct],a
+
+	ret
+
+
 
 
 
@@ -1472,9 +1505,9 @@ display_cursor:
 	jr		display_cursor_color_end		
 display_cursor_play_selected:
 	;P selected
-	ld		[ix],CURSOR_Y+8
-	ld		[ix+4],CURSOR_Y+8
-	ld		[ix+8],CURSOR_Y+8
+	ld		[ix],CURSOR_Y + 10
+	ld		[ix+4],CURSOR_Y + 10
+	ld		[ix+8],CURSOR_Y + 10
 
 	ld		[ix+12],a	
 	ld		[ix+16],a

@@ -1,0 +1,1135 @@
+Sjasm Z80 Assembler v0.42c - www.xl2s.tk             [2014.11.17 - 22:46:10]
+
+testLo8Bits.asm
+Errors: 0
+
+       1   00:0000                      
+       2   00:0000                                      OUTPUT "testLo8Bits.rom"
+       3   00:0000                                      defpage 1, $4000 , $8000
+       4   00:0000                                      
+       5   00:0000  (01)                                page 1
+       6   01:4000                      		
+       7   01:4000                      
+       8   01:4000                      
+       9   01:4000                      
+      10   01:4000                      romheader:
+      11   01:4000  41 42               	byte "AB"
+      12   01:4002  10 40               	word BEGIN
+      13   01:4004                      	word 0,0,0,0,0,0
+      13   01:4004  00 00 00 00 00 00 00 00 00 00 00 00 
+      14   01:4010                      
+      15   01:4010                      
+      16   01:4010                      BEGIN:
+      17   01:4010                      
+      18   01:4010                      ; AJUSTES INICIALES
+      19   01:4010                      		
+      20   01:4010  F3                  		DI
+      21   01:4011  CD E9 44            		CALL	PLAYER_OFF
+      22   01:4014                      		
+      23   01:4014                      
+      24   01:4014                      
+      25   01:4014                      ; MUSICA DATOS INICIALES
+      26   01:4014                      
+      27   01:4014  21 00 80                            LD      HL,$8000        	;* RESERVAR MEMORIA PARA BUFFER DE SONIDO!!!!!
+      28   01:4017  22 0A E2                            LD      [CANAL_A],HL		;RECOMENDABLE $10 O MAS BYTES POR CANAL. 
+      29   01:401A                                      				
+      30   01:401A  21 00 81                            LD      HL,$8100        	
+      31   01:401D  22 0C E2                            LD      [CANAL_B],HL       	
+      32   01:4020                                  
+      33   01:4020  21 00 82                            LD      HL,$8200       	
+      34   01:4023  22 0E E2                            LD      [CANAL_C],HL 
+      35   01:4026                      
+      36   01:4026  21 00 83                            LD      HL,$8300       	
+      37   01:4029  22 30 E2                            LD      [CANAL_P],HL 
+      38   01:402C                      
+      39   01:402C                      
+      40   01:402C                      		
+      41   01:402C                      
+      42   01:402C  3E 00                               LD      A,0             	;REPRODUCIR LA CANCION Nº 0
+      43   01:402E  CD 0E 45                            CALL    CARGA_CANCION
+      44   01:4031                      
+      45   01:4031                      
+      46   01:4031                      
+      47   01:4031                      
+      48   01:4031                      		
+      49   01:4031                      ;INICIA INTERRUPCIONES
+      50   01:4031                      
+      51   01:4031  21 A3 44                            LD      HL,INICIO
+      52   01:4034  22 A0 FD                            LD      [HOOK+1],HL
+      53   01:4037  3E C3                               LD      A,$C3
+      54   01:4039  32 9F FD                            LD      [HOOK],A
+      55   01:403C  FB                                  EI
+      56   01:403D                      
+      57   01:403D                      
+      58   01:403D  C3 3D 40            LOOP:		JP	LOOP
+      59   01:4040                      
+      60   01:4040                      
+      61   01:4040                      ;archivo de instrumentos
+      62   01:4040                      
+      63   01:4040                      	include	"battle_track1.mus.asm"		
+       1.  01:4040                      
+       2.  01:4040                      ; Tabla de instrumentos
+       3.  01:4040                      TABLA_PAUTAS: DW PAUTA_0,PAUTA_1,PAUTA_2,PAUTA_3,PAUTA_4,PAUTA_5,PAUTA_6
+       3.  01:4040  54 40 5D 40 70 40 85 40 96 40 9F 40 AC 40 
+       4.  01:404E                      
+       5.  01:404E                      ; Tabla de efectos
+       6.  01:404E  B5 40 BC 40 C0 40   TABLA_SONIDOS: DW SONIDO0,SONIDO1,SONIDO2
+       7.  01:4054                      
+       8.  01:4054                      ;Pautas (instrumentos)
+       9.  01:4054                      ;Instrumento 'Bajo'
+      10.  01:4054                      PAUTA_0:	DB	43,0,10,0,9,0,8,0,129
+      10.  01:4054  2B 00 0A 00 09 00 08 00 81 
+      11.  01:405D                      ;Instrumento 'triririn'
+      12.  01:405D                      PAUTA_1:	DB	8,0,74,0,11,0,43,0,10,0,72,0,8,0,40,0,8,0,132
+      12.  01:405D  08 00 4A 00 0B 00 2B 00 0A 00 48 00 08 00 28 00 
+      12.  01:406D  08 00 84 
+      13.  01:4070                      ;Instrumento 'chip1'
+      14.  01:4070                      PAUTA_2:	DB	4,0,71,0,8,0,40,0,8,0,70,0,5,0,37,0,5,0,69,0,132
+      14.  01:4070  04 00 47 00 08 00 28 00 08 00 46 00 05 00 25 00 
+      14.  01:4080  05 00 45 00 84 
+      15.  01:4085                      ;Instrumento 'onda1'
+      16.  01:4085                      PAUTA_3:	DB	7,0,9,0,10,0,11,0,10,0,9,0,8,0,7,0,129
+      16.  01:4085  07 00 09 00 0A 00 0B 00 0A 00 09 00 08 00 07 00 
+      16.  01:4095  81 
+      17.  01:4096                      ;Instrumento 'Onda2'
+      18.  01:4096                      PAUTA_4:	DB	7,0,8,0,8,0,7,0,129
+      18.  01:4096  07 00 08 00 08 00 07 00 81 
+      19.  01:409F                      ;Instrumento 'Chip2'
+      20.  01:409F                      PAUTA_5:	DB	3,0,69,0,5,0,36,0,3,0,2,0,129
+      20.  01:409F  03 00 45 00 05 00 24 00 03 00 02 00 81 
+      21.  01:40AC                      ;Instrumento 'Kui'
+      22.  01:40AC                      PAUTA_6:	DB	26,1,10,0,9,0,8,0,129
+      22.  01:40AC  1A 01 0A 00 09 00 08 00 81 
+      23.  01:40B5                      
+      24.  01:40B5                      ;Efectos
+      25.  01:40B5                      ;Efecto 'Kick'
+      26.  01:40B5                      SONIDO0:	DB	252,60,0,0,87,1,255
+      26.  01:40B5  FC 3C 00 00 57 01 FF 
+      27.  01:40BC                      ;Efecto 'hihat'
+      28.  01:40BC  00 0A 02 FF         SONIDO1:	DB	0,10,2,255
+      29.  01:40C0                      ;Efecto 'Snare'
+      30.  01:40C0                      SONIDO2:	DB	208,44,0,46,57,1,0,86,7,255
+      30.  01:40C0  D0 2C 00 2E 39 01 00 56 07 FF 
+      31.  01:40CA                      
+      32.  01:40CA                      ;Frecuencias para las notas
+      33.  01:40CA  00 00 00 00         DATOS_NOTAS: DW 0,0
+      34.  01:40CE                      	DW 1711,1614,1524,1438,1358,1281,1210,1142,1078,1017
+      34.  01:40CE  AF 06 4E 06 F4 05 9E 05 4E 05 01 05 BA 04 76 04 
+      34.  01:40DE  36 04 F9 03 
+      35.  01:40E2                      	DW 960,906,855,807,762,719,679,641,605,571
+      35.  01:40E2  C0 03 8A 03 57 03 27 03 FA 02 CF 02 A7 02 81 02 
+      35.  01:40F2  5D 02 3B 02 
+      36.  01:40F6                      	DW 539,509,480,453,428,404,381,360,339,320
+      36.  01:40F6  1B 02 FD 01 E0 01 C5 01 AC 01 94 01 7D 01 68 01 
+      36.  01:4106  53 01 40 01 
+      37.  01:410A                      	DW 302,285,269,254,240,227,214,202,190,180
+      37.  01:410A  2E 01 1D 01 0D 01 FE 00 F0 00 E3 00 D6 00 CA 00 
+      37.  01:411A  BE 00 B4 00 
+      38.  01:411E                      	DW 170,160,151,143,135,127,120,113,107,101
+      38.  01:411E  AA 00 A0 00 97 00 8F 00 87 00 7F 00 78 00 71 00 
+      38.  01:412E  6B 00 65 00 
+      39.  01:4132                      	DW 95,90,85,80,76,71,67,64,60,57
+      39.  01:4132  5F 00 5A 00 55 00 50 00 4C 00 47 00 43 00 40 00 
+      39.  01:4142  3C 00 39 00 
+      64   01:4146                      	;include	"short_battle.mus.asm"								
+      65   01:4146                      						
+      66   01:4146  (035B)              SONG_0:		incbin	"battle_track1.mus"	;modulo del WYZplayer
+      67   01:44A1                      ;SONG_0:		incbin	"short_battle.mus"	;modulo del WYZplayer
+      68   01:44A1                      
+      69   01:44A1  46 41               TABLA_SONG:     DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
+      70   01:44A3                      
+      71   01:44A3                      ;código del player
+      72   01:44A3                      
+      73   01:44A3                      	include	"WYZPROPLAY47aMSX.asm"		
+       1.  01:44A3                      ; MSX PSG proPLAYER V 0.2 - WYZ 07.09.2011
+       2.  01:44A3                      
+       3.  01:44A3                      ; ENSAMBLAR CON AsMSX 
+       4.  01:44A3                      
+       5.  01:44A3                      ; CARACTERISTICAS
+       6.  01:44A3                      ; 5 OCTAVAS:            O[2-6]=60 NOTAS
+       7.  01:44A3                      ; 4 LONGITUDES DE NOTA: L[0-3]+PUNTILLO 
+       8.  01:44A3                      
+       9.  01:44A3                      
+      10.  01:44A3                      ; LOS DATOS QUE HAY QUE VARIAR :
+      11.  01:44A3                      ; * BUFFER DE SONIDO DONDE SE DECODIFICA TOTALMENTE EL ARCHIVO MUS
+      12.  01:44A3                      ; * Nº DE CANCION. 
+      13.  01:44A3                      ; * TABLA DE CANCIONES
+      14.  01:44A3                      
+      15.  01:44A3                      
+      16.  01:44A3                      
+      17.  01:44A3  (01:E200)           INTERR          EQU     $E200           ;INTERRUPTORES 1=ON 0=OFF
+      18.  01:44A3                                                              ;BIT 0=CARGA CANCION ON/OFF
+      19.  01:44A3                                                              ;BIT 1=PLAYER ON/OFF
+      20.  01:44A3                                                              ;BIT 2=EFECTOS ON/OFF
+      21.  01:44A3                      
+      22.  01:44A3                      ;CONTROL DE LAS INTERRUPCIONES
+      23.  01:44A3                      
+      24.  01:44A3  (01:FD9F)           HOOK            EQU     $FD9F
+      25.  01:44A3                      
+      26.  01:44A3                      ;MUSICA **** EL ORDEN DE LAS VARIABLES ES FIJO ******
+      27.  01:44A3                      
+      28.  01:44A3                      
+      29.  01:44A3                      
+      30.  01:44A3  (01:E201)           SONG            EQU     $E201           ;DBNº DE CANCION
+      31.  01:44A3  (01:E202)           TEMPO           EQU     $E202           ;DB TEMPO
+      32.  01:44A3  (01:E203)           TTEMPO          EQU     $E203           ;DB CONTADOR TEMPO
+      33.  01:44A3                      
+      34.  01:44A3  (01:E204)           PUNTERO_A       EQU     $E204           ;DW PUNTERO DEL CANAL A
+      35.  01:44A3  (01:E206)           PUNTERO_B       EQU     $E206           ;DW PUNTERO DEL CANAL B
+      36.  01:44A3  (01:E208)           PUNTERO_C       EQU     $E208           ;DW PUNTERO DEL CANAL C
+      37.  01:44A3                      
+      38.  01:44A3  (01:E20A)           CANAL_A         EQU     $E20A           ;DW DIRECION DE INICIO DE LA MUSICA A
+      39.  01:44A3  (01:E20C)           CANAL_B         EQU     $E20C           ;DW DIRECION DE INICIO DE LA MUSICA B
+      40.  01:44A3  (01:E20E)           CANAL_C         EQU     $E20E           ;DW DIRECION DE INICIO DE LA MUSICA C
+      41.  01:44A3                      
+      42.  01:44A3  (01:E210)           PUNTERO_P_A     EQU     $E210           ;DW PUNTERO PAUTA CANAL A
+      43.  01:44A3  (01:E212)           PUNTERO_P_B     EQU     $E212           ;DW PUNTERO PAUTA CANAL B
+      44.  01:44A3  (01:E214)           PUNTERO_P_C     EQU     $E214           ;DW PUNTERO PAUTA CANAL C
+      45.  01:44A3                      
+      46.  01:44A3  (01:E216)           PUNTERO_P_A0    EQU     $E216           ;DW INI PUNTERO PAUTA CANAL A
+      47.  01:44A3  (01:E218)           PUNTERO_P_B0    EQU     $E218           ;DW INI PUNTERO PAUTA CANAL B
+      48.  01:44A3  (01:E21A)           PUNTERO_P_C0    EQU     $E21A           ;DW INI PUNTERO PAUTA CANAL C
+      49.  01:44A3                      
+      50.  01:44A3  (01:E21C)           PUNTERO_P_DECA	EQU	$E21C		;DW PUNTERO DE INICIO DEL DECODER CANAL A
+      51.  01:44A3  (01:E21E)           PUNTERO_P_DECB	EQU	$E21E		;DW PUNTERO DE INICIO DEL DECODER CANAL B
+      52.  01:44A3  (01:E220)           PUNTERO_P_DECC	EQU	$E220		;DW PUNTERO DE INICIO DEL DECODER CANAL C
+      53.  01:44A3                      
+      54.  01:44A3  (01:E222)           PUNTERO_DECA	EQU	$E222		;DW PUNTERO DECODER CANAL A
+      55.  01:44A3  (01:E224)           PUNTERO_DECB	EQU	$E224		;DW PUNTERO DECODER CANAL B
+      56.  01:44A3  (01:E226)           PUNTERO_DECC	EQU	$E226		;DW PUNTERO DECODER CANAL C       
+      57.  01:44A3                      
+      58.  01:44A3  (01:E228)           REG_NOTA_A	EQU	$E228		;DB REGISTRO DE LA NOTA EN EL CANAL A
+      59.  01:44A3                      					;VACIO
+      60.  01:44A3  (01:E22A)           REG_NOTA_B	EQU	$E22A		;DB REGISTRO DE LA NOTA EN EL CANAL B
+      61.  01:44A3                      					;VACIO
+      62.  01:44A3  (01:E22C)           REG_NOTA_C	EQU	$E22C		;DB REGISTRO DE LA NOTA EN EL CANAL C
+      63.  01:44A3                      					;VACIO
+      64.  01:44A3                      
+      65.  01:44A3                      
+      66.  01:44A3                      ;CANAL DE EFECTOS - ENMASCARA OTRO CANAL
+      67.  01:44A3                      
+      68.  01:44A3  (01:E22E)           PUNTERO_P       EQU     $E22E           ;DW PUNTERO DEL CANAL EFECTOS
+      69.  01:44A3  (01:E230)           CANAL_P         EQU     $E230           ;DW DIRECION DE INICIO DE LOS EFECTOS
+      70.  01:44A3  (01:E232)           PUNTERO_P_DECP	EQU	$E232		;DW PUNTERO DE INICIO DEL DECODER CANAL P
+      71.  01:44A3  (01:E234)           PUNTERO_DECP	EQU	$E234		;DW PUNTERO DECODER CANAL P
+      72.  01:44A3                      
+      73.  01:44A3                      ;EFECTOS DE SONIDO
+      74.  01:44A3                      
+      75.  01:44A3  (01:E236)           N_SONIDO        EQU     $E236           ;DB : NUMERO DE SONIDO
+      76.  01:44A3  (01:E237)           PUNTERO_SONIDO  EQU     $E237           ;DW : PUNTERO DEL SONIDO QUE SE REPRODUC
+      77.  01:44A3                      
+      78.  01:44A3                      
+      79.  01:44A3                      ;DB [13] BUFFERs DE REGISTROS DEL PSG
+      80.  01:44A3                      
+      81.  01:44A3  (01:E300)           PSG_REG         EQU     $E300
+      82.  01:44A3  (01:E310)           PSG_REG_SEC	EQU	$E310
+      83.  01:44A3  (01:E320)           ENVOLVENTE	EQU	$E320		;DB : FORMA DE LA ENVOLVENTE
+      84.  01:44A3                                     				;BIT 0	  : FRECUENCIA CANAL ON/OFF
+      85.  01:44A3                                     				;BIT 1-2  : RATIO 
+      86.  01:44A3                                     				;BIT 3-3  : FORMA	
+      87.  01:44A3                      
+      88.  01:44A3                      
+      89.  01:44A3                      ;______________________________________________________
+      90.  01:44A3                      
+      91.  01:44A3                      
+      92.  01:44A3                      INICIO:		
+      93.  01:44A3  CD B9 44            		CALL    ROUT
+      94.  01:44A6                      
+      95.  01:44A6  21 00 E3            		LD	HL,PSG_REG
+      96.  01:44A9  11 10 E3            		LD	DE,PSG_REG_SEC
+      97.  01:44AC  01 0E 00            		LD	BC,14
+      98.  01:44AF  ED B0               		LDIR				
+      99.  01:44B1  CD 89 46                            CALL    REPRODUCE_SONIDO
+     100.  01:44B4                                	
+     101.  01:44B4  CD 1B 46                            CALL    PLAY
+     102.  01:44B7                      
+     103.  01:44B7  C9                    		RET		
+     104.  01:44B8                                      
+     105.  01:44B8                                	
+     106.  01:44B8                                     
+     107.  01:44B8                      		
+     108.  01:44B8  C9                    		RET
+     109.  01:44B9                      
+     110.  01:44B9                      ;VUELCA BUFFER DE SONIDO AL PSG
+     111.  01:44B9                      
+     112.  01:44B9  AF                  ROUT:		XOR     A
+     113.  01:44BA  0E A0               		LD      C,$A0
+     114.  01:44BC  21 10 E3                            LD      HL,PSG_REG_SEC
+     115.  01:44BF  ED 79               LOUT:		OUT     [C],A
+     116.  01:44C1  0C                                  INC     C
+     117.  01:44C2  ED A3                               OUTI 
+     118.  01:44C4  0D                                  DEC     C
+     119.  01:44C5  3C                                  INC     A
+     120.  01:44C6  FE 0D                               CP      13
+     121.  01:44C8  20 F5                               JR      NZ,LOUT
+     122.  01:44CA  ED 79                               OUT     [C],A
+     123.  01:44CC  7E                                  LD      A,[HL]
+     124.  01:44CD  A7                                  AND     A
+     125.  01:44CE  C8                                  RET     Z
+     126.  01:44CF  0C                                  INC     C
+     127.  01:44D0  ED 79                               OUT     [C],A
+     128.  01:44D2  AF                                  XOR     A
+     129.  01:44D3  32 1D E3                            LD      [PSG_REG_SEC+13],A
+     130.  01:44D6  32 0D E3                            LD	[PSG_REG+13],A
+     131.  01:44D9  C9                                  RET
+     132.  01:44DA                      
+     133.  01:44DA                      
+     134.  01:44DA                      ;INICIA EL SONIDO Nº [A]
+     135.  01:44DA                      
+     136.  01:44DA  21 4E 40            INICIA_SONIDO:  LD      HL,TABLA_SONIDOS
+     137.  01:44DD  CD EB 48                            CALL    EXT_WORD
+     138.  01:44E0  22 37 E2                            LD      [PUNTERO_SONIDO],HL
+     139.  01:44E3  21 00 E2                            LD      HL,INTERR
+     140.  01:44E6  CB D6                               SET     2,[HL]
+     141.  01:44E8  C9                                  RET
+     142.  01:44E9                      ;PLAYER OFF
+     143.  01:44E9                      
+     144.  01:44E9  AF                  PLAYER_OFF:	XOR	A			;***** IMPORTANTE SI NO HAY MUSICA ****
+     145.  01:44EA  32 00 E2            		LD	[INTERR],A
+     146.  01:44ED                      
+     147.  01:44ED  21 00 E3            		LD	HL,PSG_REG
+     148.  01:44F0  11 01 E3            		LD	DE,PSG_REG+1
+     149.  01:44F3  01 0E 00            		LD	BC,14
+     150.  01:44F6  77                  		LD	[HL],A
+     151.  01:44F7  ED B0               		LDIR
+     152.  01:44F9                      
+     153.  01:44F9  21 10 E3            		LD	HL,PSG_REG_SEC
+     154.  01:44FC  11 11 E3            		LD	DE,PSG_REG_SEC+1
+     155.  01:44FF  01 0E 00            		LD	BC,14
+     156.  01:4502  77                  		LD	[HL],A
+     157.  01:4503  ED B0               		LDIR
+     158.  01:4505                      
+     159.  01:4505                      	
+     160.  01:4505  3E B8               		LD      A,10111000B		; **** POR SI ACASO ****
+     161.  01:4507  32 07 E3            		LD      [PSG_REG+7],A
+     162.  01:450A  CD B9 44            		CALL	ROUT
+     163.  01:450D  C9                  		RET
+     164.  01:450E                      
+     165.  01:450E                      
+     166.  01:450E                      ;CARGA UNA CANCION
+     167.  01:450E                      ;IN:[A]=Nº DE CANCION
+     168.  01:450E                      
+     169.  01:450E  21 00 E2            CARGA_CANCION:  LD      HL,INTERR       ;CARGA CANCION
+     170.  01:4511                      		
+     171.  01:4511  CB CE                               SET     1,[HL]          ;REPRODUCE CANCION
+     172.  01:4513  21 01 E2                            LD      HL,SONG
+     173.  01:4516  77                                  LD      [HL],A          ;Nº A
+     174.  01:4517                      
+     175.  01:4517                                      
+     176.  01:4517                      
+     177.  01:4517                      ;DECODIFICAR
+     178.  01:4517                      ;IN-> INTERR 0 ON
+     179.  01:4517                      ;     SONG
+     180.  01:4517                      
+     181.  01:4517                      ;CARGA CANCION SI/NO
+     182.  01:4517                      
+     183.  01:4517  3A 01 E2            DECODE_SONG:    LD      A,[SONG]
+     184.  01:451A                      
+     185.  01:451A                      ;LEE CABECERA DE LA CANCION
+     186.  01:451A                      ;BYTE 0=TEMPO
+     187.  01:451A                      
+     188.  01:451A  21 A1 44                            LD      HL,TABLA_SONG
+     189.  01:451D  CD EB 48                            CALL    EXT_WORD
+     190.  01:4520  7E                                  LD      A,[HL]
+     191.  01:4521  32 02 E2                            LD      [TEMPO],A
+     192.  01:4524  AF                  		XOR	A
+     193.  01:4525  32 03 E2            		LD	[TTEMPO],A
+     194.  01:4528                                      
+     195.  01:4528                      ;HEADER BYTE 1
+     196.  01:4528                      ;[-|-|-|-|-|-|-|LOOP]
+     197.  01:4528                      
+     198.  01:4528  23                                  INC	HL		;LOOP 1=ON/0=OFF?
+     199.  01:4529  7E                                  LD	A,[HL]
+     200.  01:452A  CB 47                               BIT	0,A
+     201.  01:452C  28 07                               JR	Z,NPTJP0
+     202.  01:452E  E5                                  PUSH	HL
+     203.  01:452F  21 00 E2                            LD	HL,INTERR
+     204.  01:4532  CB E6                               SET	4,[HL]
+     205.  01:4534  E1                                  POP	HL
+     206.  01:4535                                   
+     207.  01:4535                                      
+     208.  01:4535  23                  NPTJP0:         INC	HL		;2 BYTES RESERVADOS
+     209.  01:4536  23                                  INC	HL
+     210.  01:4537  23                                  INC	HL
+     211.  01:4538                      
+     212.  01:4538                      ;BUSCA Y GUARDA INICIO DE LOS CANALES EN EL MODULO MUS
+     213.  01:4538                      
+     214.  01:4538                      		
+     215.  01:4538  22 1C E2            		LD	[PUNTERO_P_DECA],HL
+     216.  01:453B  1E 3F               		LD	E,$3F			;CODIGO INTRUMENTO 0
+     217.  01:453D  06 FF               		LD	B,$FF			;EL MODULO DEBE TENER UNA LONGITUD MENOR DE $FF00 ... o_O!
+     218.  01:453F  AF                  BGICMODBC1:	XOR	A			;BUSCA EL BYTE 0
+     219.  01:4540  ED B1               		CPIR
+     220.  01:4542  2B                  		DEC	HL
+     221.  01:4543  2B                  		DEC	HL
+     222.  01:4544  7B                  		LD	A,E			;ES EL INSTRUMENTO 0??
+     223.  01:4545  BE                  		CP	[HL]
+     224.  01:4546  23                  		INC	HL
+     225.  01:4547  23                  		INC	HL
+     226.  01:4548  28 F5               		JR	Z,BGICMODBC1
+     227.  01:454A                      
+     228.  01:454A  22 1E E2            		LD	[PUNTERO_P_DECB],HL
+     229.  01:454D                      
+     230.  01:454D  AF                  BGICMODBC2:	XOR	A			;BUSCA EL BYTE 0
+     231.  01:454E  ED B1               		CPIR
+     232.  01:4550  2B                  		DEC	HL
+     233.  01:4551  2B                  		DEC	HL
+     234.  01:4552  7B                  		LD	A,E
+     235.  01:4553  BE                  		CP	[HL]			;ES EL INSTRUMENTO 0??
+     236.  01:4554  23                  		INC	HL
+     237.  01:4555  23                  		INC	HL
+     238.  01:4556  28 F5               		JR	Z,BGICMODBC2
+     239.  01:4558                      
+     240.  01:4558  22 20 E2            		LD	[PUNTERO_P_DECC],HL
+     241.  01:455B                      		
+     242.  01:455B  AF                  BGICMODBC3:	XOR	A			;BUSCA EL BYTE 0
+     243.  01:455C  ED B1               		CPIR
+     244.  01:455E  2B                  		DEC	HL
+     245.  01:455F  2B                  		DEC	HL
+     246.  01:4560  7B                  		LD	A,E
+     247.  01:4561  BE                  		CP	[HL]			;ES EL INSTRUMENTO 0??
+     248.  01:4562  23                  		INC	HL
+     249.  01:4563  23                  		INC	HL
+     250.  01:4564  28 F5               		JR	Z,BGICMODBC3
+     251.  01:4566  22 32 E2            		LD	[PUNTERO_P_DECP],HL
+     252.  01:4569                      		
+     253.  01:4569                                      
+     254.  01:4569                      ;LEE DATOS DE LAS NOTAS
+     255.  01:4569                      ;[|][|||||] LONGITUD\NOTA
+     256.  01:4569                      
+     257.  01:4569  ED 5B 0A E2         INIT_DECODER:   LD      DE,[CANAL_A]
+     258.  01:456D  ED 53 04 E2                         LD      [PUNTERO_A],DE
+     259.  01:4571  2A 1C E2                            LD	HL,[PUNTERO_P_DECA]
+     260.  01:4574  CD AE 45                            CALL    DECODE_CANAL    ;CANAL A
+     261.  01:4577  22 22 E2                            LD	[PUNTERO_DECA],HL
+     262.  01:457A                                      
+     263.  01:457A  ED 5B 0C E2                         LD      DE,[CANAL_B]
+     264.  01:457E  ED 53 06 E2                         LD      [PUNTERO_B],DE
+     265.  01:4582  2A 1E E2                            LD	HL,[PUNTERO_P_DECB]
+     266.  01:4585  CD AE 45                            CALL    DECODE_CANAL    ;CANAL B
+     267.  01:4588  22 24 E2                            LD	[PUNTERO_DECB],HL
+     268.  01:458B                                      
+     269.  01:458B  ED 5B 0E E2                         LD      DE,[CANAL_C]
+     270.  01:458F  ED 53 08 E2                         LD      [PUNTERO_C],DE
+     271.  01:4593  2A 20 E2                            LD	HL,[PUNTERO_P_DECC]
+     272.  01:4596  CD AE 45                            CALL    DECODE_CANAL    ;CANAL C
+     273.  01:4599  22 26 E2                            LD	[PUNTERO_DECC],HL
+     274.  01:459C                                      
+     275.  01:459C  ED 5B 30 E2                         LD      DE,[CANAL_P]
+     276.  01:45A0  ED 53 2E E2                         LD      [PUNTERO_P],DE
+     277.  01:45A4  2A 32 E2                            LD	HL,[PUNTERO_P_DECP]
+     278.  01:45A7  CD AE 45                            CALL    DECODE_CANAL    ;CANAL P
+     279.  01:45AA  22 34 E2                            LD	[PUNTERO_DECP],HL
+     280.  01:45AD                                     
+     281.  01:45AD  C9                                  RET
+     282.  01:45AE                      
+     283.  01:45AE                      
+     284.  01:45AE                      ;DECODIFICA NOTAS DE UN CANAL
+     285.  01:45AE                      ;IN [DE]=DIRECCION DESTINO
+     286.  01:45AE                      ;NOTA=0 FIN CANAL
+     287.  01:45AE                      ;NOTA=1 SILENCIO
+     288.  01:45AE                      ;NOTA=2 PUNTILLO
+     289.  01:45AE                      ;NOTA=3 COMANDO I
+     290.  01:45AE                      
+     291.  01:45AE  7E                  DECODE_CANAL:   LD      A,[HL]
+     292.  01:45AF  A7                                  AND     A               ;FIN DEL CANAL?
+     293.  01:45B0  28 51                               JR      Z,FIN_DEC_CANAL
+     294.  01:45B2  CD 08 46                            CALL    GETLEN
+     295.  01:45B5                      
+     296.  01:45B5  FE 01                               CP      00000001B       ;ES SILENCIO?
+     297.  01:45B7  20 04                               JR      NZ,NO_SILENCIO
+     298.  01:45B9  CB F7                               SET     6,A
+     299.  01:45BB  18 39                               JR      NO_MODIFICA
+     300.  01:45BD                                      
+     301.  01:45BD  FE 3E               NO_SILENCIO:    CP      00111110B       ;ES PUNTILLO?
+     302.  01:45BF  20 06                               JR      NZ,NO_PUNTILLO
+     303.  01:45C1  B7                                  OR      A
+     304.  01:45C2  CB 08                               RRC     B
+     305.  01:45C4  AF                                  XOR     A
+     306.  01:45C5  18 2F                               JR      NO_MODIFICA
+     307.  01:45C7                      
+     308.  01:45C7  FE 3F               NO_PUNTILLO:    CP      00111111B       ;ES COMANDO?
+     309.  01:45C9  20 2B                               JR      NZ,NO_MODIFICA
+     310.  01:45CB  CB 40                               BIT     0,B             ;COMADO=INSTRUMENTO?
+     311.  01:45CD  28 0B                               JR      Z,NO_INSTRUMENTO   
+     312.  01:45CF  3E C1                               LD      A,11000001B     ;CODIGO DE INSTRUMENTO      
+     313.  01:45D1  12                                  LD      [DE],A
+     314.  01:45D2  23                                  INC     HL
+     315.  01:45D3  13                                  INC     DE
+     316.  01:45D4  7E                                  LD      A,[HL]          ;Nº DE INSTRUMENTO
+     317.  01:45D5  12                                  LD      [DE],A
+     318.  01:45D6  13                                  INC     DE
+     319.  01:45D7  23                                  INC	HL
+     320.  01:45D8  18 D4                               JR      DECODE_CANAL
+     321.  01:45DA                                      
+     322.  01:45DA  CB 50               NO_INSTRUMENTO: BIT     2,B
+     323.  01:45DC  28 0B                               JR      Z,NO_ENVOLVENTE
+     324.  01:45DE  3E C4                               LD      A,11000100B     ;CODIGO ENVOLVENTE
+     325.  01:45E0  12                                  LD      [DE],A
+     326.  01:45E1  13                                  INC     DE
+     327.  01:45E2  23                                  INC	HL
+     328.  01:45E3  7E                                  LD	A,[HL]
+     329.  01:45E4  12                                  LD	[DE],A
+     330.  01:45E5  13                                  INC	DE
+     331.  01:45E6  23                                  INC	HL
+     332.  01:45E7  18 C5                               JR      DECODE_CANAL
+     333.  01:45E9                           
+     334.  01:45E9  CB 48               NO_ENVOLVENTE:  BIT     1,B
+     335.  01:45EB  28 09                               JR      Z,NO_MODIFICA           
+     336.  01:45ED  3E C2                               LD      A,11000010B     ;CODIGO EFECTO
+     337.  01:45EF  12                                  LD      [DE],A                  
+     338.  01:45F0  23                                  INC     HL                      
+     339.  01:45F1  13                                  INC     DE                      
+     340.  01:45F2  7E                                  LD      A,[HL]                  
+     341.  01:45F3  CD 08 46                            CALL    GETLEN   
+     342.  01:45F6                                      
+     343.  01:45F6  12                  NO_MODIFICA:    LD      [DE],A
+     344.  01:45F7  13                                  INC     DE
+     345.  01:45F8  AF                                  XOR     A
+     346.  01:45F9  10 FB                               DJNZ    NO_MODIFICA
+     347.  01:45FB  CB FF               		SET     7,A
+     348.  01:45FD  CB C7               		SET 	0,A
+     349.  01:45FF  12                                  LD      [DE],A
+     350.  01:4600  13                                  INC     DE
+     351.  01:4601  23                                  INC	HL
+     352.  01:4602  C9                                  RET			;** JR      DECODE_CANAL
+     353.  01:4603                                      
+     354.  01:4603  CB FF               FIN_DEC_CANAL:  SET     7,A
+     355.  01:4605  12                                  LD      [DE],A
+     356.  01:4606  13                                  INC     DE
+     357.  01:4607  C9                                  RET
+     358.  01:4608                      
+     359.  01:4608  47                  GETLEN:         LD      B,A
+     360.  01:4609  E6 3F                               AND     00111111B
+     361.  01:460B  F5                                  PUSH    AF
+     362.  01:460C  78                                  LD      A,B
+     363.  01:460D  E6 C0                               AND     11000000B
+     364.  01:460F  07                                  RLCA
+     365.  01:4610  07                                  RLCA
+     366.  01:4611  3C                                  INC     A
+     367.  01:4612  47                                  LD      B,A
+     368.  01:4613  3E 80                               LD      A,10000000B
+     369.  01:4615  07                  DCBC0:          RLCA
+     370.  01:4616  10 FD                               DJNZ    DCBC0
+     371.  01:4618  47                                  LD      B,A
+     372.  01:4619  F1                                  POP     AF
+     373.  01:461A  C9                                  RET
+     374.  01:461B                                      
+     375.  01:461B                                      
+     376.  01:461B                      
+     377.  01:461B                              
+     378.  01:461B                                      
+     379.  01:461B                      ;PLAY __________________________________________________
+     380.  01:461B                      
+     381.  01:461B                      
+     382.  01:461B  21 00 E2            PLAY:          	LD      HL,INTERR       ;PLAY BIT 1 ON?
+     383.  01:461E  CB 4E                               BIT     1,[HL]
+     384.  01:4620  C8                                  RET     Z
+     385.  01:4621                      ;TEMPO          
+     386.  01:4621  21 03 E2                            LD      HL,TTEMPO       ;CONTADOR TEMPO
+     387.  01:4624  34                                  INC     [HL]
+     388.  01:4625  3A 02 E2                            LD      A,[TEMPO]
+     389.  01:4628  BE                                  CP      [HL]
+     390.  01:4629  20 33                               JR      NZ,PAUTAS
+     391.  01:462B  36 00                               LD      [HL],0
+     392.  01:462D                                      
+     393.  01:462D                      ;INTERPRETA      
+     394.  01:462D  FD 21 00 E3                         LD      IY,PSG_REG
+     395.  01:4631  DD 21 04 E2                         LD      IX,PUNTERO_A
+     396.  01:4635  01 08 E3                            LD      BC,PSG_REG+8
+     397.  01:4638  CD CC 46                            CALL    LOCALIZA_NOTA
+     398.  01:463B  FD 21 02 E3                         LD      IY,PSG_REG+2
+     399.  01:463F  DD 21 06 E2                         LD      IX,PUNTERO_B
+     400.  01:4643  01 09 E3                            LD      BC,PSG_REG+9
+     401.  01:4646  CD CC 46                            CALL    LOCALIZA_NOTA
+     402.  01:4649  FD 21 04 E3                         LD      IY,PSG_REG+4
+     403.  01:464D  DD 21 08 E2                         LD      IX,PUNTERO_C
+     404.  01:4651  01 0A E3                            LD      BC,PSG_REG+10
+     405.  01:4654  CD CC 46                            CALL    LOCALIZA_NOTA
+     406.  01:4657  DD 21 2E E2                         LD      IX,PUNTERO_P    ;EL CANAL DE EFECTOS ENMASCARA OTRO CANAL
+     407.  01:465B  CD B0 47                            CALL    LOCALIZA_EFECTO              
+     408.  01:465E                      
+     409.  01:465E                      ;PAUTAS 
+     410.  01:465E                                      
+     411.  01:465E  FD 21 00 E3         PAUTAS:         LD      IY,PSG_REG+0
+     412.  01:4662  DD 21 10 E2                         LD      IX,PUNTERO_P_A
+     413.  01:4666  21 08 E3                            LD      HL,PSG_REG+8
+     414.  01:4669  CD F8 47                            CALL    PAUTA           ;PAUTA CANAL A
+     415.  01:466C  FD 21 02 E3                         LD      IY,PSG_REG+2
+     416.  01:4670  DD 21 12 E2                         LD      IX,PUNTERO_P_B
+     417.  01:4674  21 09 E3                            LD      HL,PSG_REG+9
+     418.  01:4677  CD F8 47                            CALL    PAUTA           ;PAUTA CANAL B
+     419.  01:467A  FD 21 04 E3                         LD      IY,PSG_REG+4
+     420.  01:467E  DD 21 14 E2                         LD      IX,PUNTERO_P_C
+     421.  01:4682  21 0A E3                            LD      HL,PSG_REG+10
+     422.  01:4685  CD F8 47                            CALL    PAUTA           ;PAUTA CANAL C                
+     423.  01:4688                      
+     424.  01:4688  C9                                  RET
+     425.  01:4689                                      
+     426.  01:4689                      
+     427.  01:4689                      
+     428.  01:4689                      ;REPRODUCE EFECTOS DE SONIDO 
+     429.  01:4689                      
+     430.  01:4689                      REPRODUCE_SONIDO:
+     431.  01:4689                      
+     432.  01:4689  21 00 E2            		LD      HL,INTERR   
+     433.  01:468C  CB 56                               BIT     2,[HL]          ;ESTA ACTIVADO EL EFECTO?
+     434.  01:468E  C8                                  RET     Z
+     435.  01:468F  2A 37 E2                            LD      HL,[PUNTERO_SONIDO]
+     436.  01:4692  7E                                  LD      A,[HL]
+     437.  01:4693  FE FF                               CP      $FF
+     438.  01:4695  28 2A                               JR      Z,FIN_SONIDO
+     439.  01:4697  32 14 E3                            LD      [PSG_REG_SEC+4],A
+     440.  01:469A  23                                  INC     HL
+     441.  01:469B  7E                                  LD      A,[HL]
+     442.  01:469C  0F                                  RRCA
+     443.  01:469D  0F                                  RRCA
+     444.  01:469E  0F                                  RRCA
+     445.  01:469F  0F                                  RRCA
+     446.  01:46A0  E6 0F                               AND     00001111B
+     447.  01:46A2  32 15 E3                            LD      [PSG_REG_SEC+5],A
+     448.  01:46A5  7E                                  LD      A,[HL]
+     449.  01:46A6  E6 0F                               AND     00001111B
+     450.  01:46A8  32 1A E3                            LD      [PSG_REG_SEC+10],A
+     451.  01:46AB  23                                  INC     HL
+     452.  01:46AC  7E                                  LD      A,[HL]
+     453.  01:46AD  A7                                  AND     A
+     454.  01:46AE  28 07                               JR      Z,NO_RUIDO
+     455.  01:46B0  32 16 E3                            LD      [PSG_REG_SEC+6],A
+     456.  01:46B3  3E 98                               LD      A,10011000B
+     457.  01:46B5  18 02                               JR      SI_RUIDO
+     458.  01:46B7  3E B8               NO_RUIDO:       LD      A,10111000B
+     459.  01:46B9  32 17 E3            SI_RUIDO:       LD      [PSG_REG_SEC+7],A
+     460.  01:46BC                             
+     461.  01:46BC  23                                  INC     HL
+     462.  01:46BD  22 37 E2                            LD      [PUNTERO_SONIDO],HL
+     463.  01:46C0  C9                                  RET
+     464.  01:46C1  21 00 E2            FIN_SONIDO:     LD      HL,INTERR
+     465.  01:46C4  CB 96                               RES     2,[HL]
+     466.  01:46C6                      
+     467.  01:46C6  3E B8               FIN_NOPLAYER:	LD      A,10111000B
+     468.  01:46C8  32 07 E3                   		LD      [PSG_REG+7],A
+     469.  01:46CB  C9                                  RET         
+     470.  01:46CC                                      
+     471.  01:46CC                      
+     472.  01:46CC                      
+     473.  01:46CC                      ;LOCALIZA NOTA CANAL A
+     474.  01:46CC                      ;IN [PUNTERO_A]
+     475.  01:46CC                      
+     476.  01:46CC                      ;LOCALIZA NOTA CANAL A
+     477.  01:46CC                      ;IN [PUNTERO_A]
+     478.  01:46CC                      
+     479.  01:46CC  DD 6E 00            LOCALIZA_NOTA:  LD      L,[IX+PUNTERO_A-PUNTERO_A]	;HL=[PUNTERO_A_C_B]
+     480.  01:46CF  DD 66 01                            LD      H,[IX+PUNTERO_A-PUNTERO_A+1]
+     481.  01:46D2  7E                                  LD      A,[HL]
+     482.  01:46D3  E6 C0                               AND     11000000B      			;COMANDO?
+     483.  01:46D5  FE C0                               CP      11000000B
+     484.  01:46D7  20 53                               JR      NZ,LNJP0
+     485.  01:46D9                      
+     486.  01:46D9                      ;BIT[0]=INSTRUMENTO
+     487.  01:46D9                                      
+     488.  01:46D9  7E                  COMANDOS:       LD      A,[HL]
+     489.  01:46DA  CB 47                               BIT     0,A             		;INSTRUMENTO
+     490.  01:46DC  28 28                               JR      Z,COM_EFECTO
+     491.  01:46DE                      
+     492.  01:46DE  23                                  INC     HL
+     493.  01:46DF  7E                                  LD      A,[HL]          		;Nº DE PAUTA
+     494.  01:46E0  23                                  INC     HL
+     495.  01:46E1  DD 75 00                            LD      [IX+PUNTERO_A-PUNTERO_A],L
+     496.  01:46E4  DD 74 01                            LD      [IX+PUNTERO_A-PUNTERO_A+1],H
+     497.  01:46E7  21 40 40                            LD      HL,TABLA_PAUTAS
+     498.  01:46EA  CD EB 48                            CALL    EXT_WORD
+     499.  01:46ED  DD 75 12                            LD      [IX+PUNTERO_P_A0-PUNTERO_A],L
+     500.  01:46F0  DD 74 13                            LD      [IX+PUNTERO_P_A0-PUNTERO_A+1],H
+     501.  01:46F3  DD 75 0C                            LD      [IX+PUNTERO_P_A-PUNTERO_A],L
+     502.  01:46F6  DD 74 0D                            LD      [IX+PUNTERO_P_A-PUNTERO_A+1],H
+     503.  01:46F9  69                                  LD      L,C
+     504.  01:46FA  60                                  LD      H,B
+     505.  01:46FB  CB A6                               RES     4,[HL]        			;APAGA EFECTO ENVOLVENTE
+     506.  01:46FD  AF                                  XOR     A
+     507.  01:46FE  32 1D E3                            LD      [PSG_REG_SEC+13],A
+     508.  01:4701  32 0D E3                            LD	[PSG_REG+13],A
+     509.  01:4704  18 C6                               JR      LOCALIZA_NOTA
+     510.  01:4706                      
+     511.  01:4706  CB 4F               COM_EFECTO:     BIT     1,A             		;EFECTO DE SONIDO
+     512.  01:4708  28 0D                               JR      Z,COM_ENVOLVENTE
+     513.  01:470A                      
+     514.  01:470A  23                                  INC     HL
+     515.  01:470B  7E                                  LD      A,[HL]
+     516.  01:470C  23                                  INC     HL
+     517.  01:470D  DD 75 00                            LD      [IX+PUNTERO_A-PUNTERO_A],L
+     518.  01:4710  DD 74 01                            LD      [IX+PUNTERO_A-PUNTERO_A+1],H
+     519.  01:4713  CD DA 44                            CALL    INICIA_SONIDO
+     520.  01:4716  C9                                  RET
+     521.  01:4717                      
+     522.  01:4717  CB 57               COM_ENVOLVENTE: BIT     2,A
+     523.  01:4719  C8                                  RET     Z               		;IGNORA - ERROR            
+     524.  01:471A                                 
+     525.  01:471A  23                                  INC     HL
+     526.  01:471B  7E                                  LD	A,[HL]			;CARGA CODIGO DE ENVOLVENTE
+     527.  01:471C  32 20 E3                            LD	[ENVOLVENTE],A
+     528.  01:471F  23                                  INC     HL
+     529.  01:4720  DD 75 00                            LD      [IX+PUNTERO_A-PUNTERO_A],L
+     530.  01:4723  DD 74 01                            LD      [IX+PUNTERO_A-PUNTERO_A+1],H
+     531.  01:4726  69                                  LD      L,C
+     532.  01:4727  60                                  LD      H,B
+     533.  01:4728  36 10                               LD	[HL],00010000B          	;ENCIENDE EFECTO ENVOLVENTE
+     534.  01:472A  18 A0                               JR      LOCALIZA_NOTA
+     535.  01:472C                                      
+     536.  01:472C                                    
+     537.  01:472C  7E                  LNJP0:          LD      A,[HL]
+     538.  01:472D  23                                  INC     HL
+     539.  01:472E  CB 7F                               BIT     7,A
+     540.  01:4730  28 3D                               JR      Z,NO_FIN_CANAL_A	;
+     541.  01:4732  CB 47                               BIT	0,A
+     542.  01:4734  28 20                               JR	Z,FIN_CANAL_A
+     543.  01:4736                      
+     544.  01:4736  DD 5E 06            FIN_NOTA_A:	LD      E,[IX+CANAL_A-PUNTERO_A]
+     545.  01:4739  DD 56 07            		LD	D,[IX+CANAL_A-PUNTERO_A+1]	;PUNTERO BUFFER AL INICIO
+     546.  01:473C  DD 73 00            		LD	[IX+PUNTERO_A-PUNTERO_A],E
+     547.  01:473F  DD 72 01            		LD	[IX+PUNTERO_A-PUNTERO_A+1],D
+     548.  01:4742  DD 6E 1E            		LD	L,[IX+PUNTERO_DECA-PUNTERO_A]	;CARGA PUNTERO DECODER
+     549.  01:4745  DD 66 1F            		LD	H,[IX+PUNTERO_DECA-PUNTERO_A+1]
+     550.  01:4748  C5                  		PUSH	BC
+     551.  01:4749  CD AE 45                            CALL    DECODE_CANAL    		;DECODIFICA CANAL
+     552.  01:474C  C1                                  POP	BC
+     553.  01:474D  DD 75 1E                            LD	[IX+PUNTERO_DECA-PUNTERO_A],L	;GUARDA PUNTERO DECODER
+     554.  01:4750  DD 74 1F                            LD	[IX+PUNTERO_DECA-PUNTERO_A+1],H
+     555.  01:4753  C3 CC 46                            JP      LOCALIZA_NOTA
+     556.  01:4756                                      
+     557.  01:4756  21 00 E2            FIN_CANAL_A:    LD	HL,INTERR			;LOOP?
+     558.  01:4759  CB 66                               BIT	4,[HL]              
+     559.  01:475B  20 04                               JR      NZ,FCA_CONT
+     560.  01:475D  CD E9 44                            CALL	PLAYER_OFF
+     561.  01:4760  C9                                  RET
+     562.  01:4761                      
+     563.  01:4761  DD 6E 18            FCA_CONT:	LD	L,[IX+PUNTERO_P_DECA-PUNTERO_A]	;CARGA PUNTERO INICIAL DECODER
+     564.  01:4764  DD 66 19            		LD	H,[IX+PUNTERO_P_DECA-PUNTERO_A+1]
+     565.  01:4767  DD 75 1E            		LD	[IX+PUNTERO_DECA-PUNTERO_A],L
+     566.  01:476A  DD 74 1F            		LD	[IX+PUNTERO_DECA-PUNTERO_A+1],H
+     567.  01:476D  18 C7               		JR      FIN_NOTA_A
+     568.  01:476F                                      
+     569.  01:476F  DD 75 00            NO_FIN_CANAL_A: LD      [IX+PUNTERO_A-PUNTERO_A],L        	;[PUNTERO_A_B_C]=HL GUARDA PUNTERO
+     570.  01:4772  DD 74 01                            LD      [IX+PUNTERO_A-PUNTERO_A+1],H
+     571.  01:4775  A7                                  AND     A               		;NO REPRODUCE NOTA SI NOTA=0
+     572.  01:4776  28 37                               JR      Z,FIN_RUTINA
+     573.  01:4778  CB 77                               BIT     6,A             		;SILENCIO?
+     574.  01:477A  28 21                               JR      Z,NO_SILENCIO_A
+     575.  01:477C  0A                                  LD	A,[BC]
+     576.  01:477D  E6 10                               AND	00010000B
+     577.  01:477F  20 09                               JR	NZ,SILENCIO_ENVOLVENTE
+     578.  01:4781  AF                                  XOR     A
+     579.  01:4782  02                                  LD	[BC],A				;RESET VOLUMEN DEL CORRESPODIENTE CHIP
+     580.  01:4783  FD 77 00                            LD	[IY+0],A
+     581.  01:4786  FD 77 01                            LD	[IY+1],A
+     582.  01:4789  C9                  		RET
+     583.  01:478A                      		
+     584.  01:478A                      SILENCIO_ENVOLVENTE:
+     585.  01:478A  3E FF               		LD	A,$FF
+     586.  01:478C  32 0B E3                            LD	[PSG_REG+11],A
+     587.  01:478F  32 0C E3                            LD	[PSG_REG+12],A               
+     588.  01:4792  AF                                  XOR	A
+     589.  01:4793  32 0D E3                            LD	[PSG_REG+13],A                               
+     590.  01:4796  FD 77 00                            LD	[IY+0],A
+     591.  01:4799  FD 77 01                            LD	[IY+1],A
+     592.  01:479C  C9                                  RET
+     593.  01:479D                      
+     594.  01:479D  DD 77 24            NO_SILENCIO_A:  LD	[IX+REG_NOTA_A-PUNTERO_A],A	;REGISTRO DE LA NOTA DEL CANAL         
+     595.  01:47A0  CD 8F 48            		CALL    NOTA            		;REPRODUCE NOTA
+     596.  01:47A3  DD 6E 12                            LD      L,[IX+PUNTERO_P_A0-PUNTERO_A]     ;HL=[PUNTERO_P_A0] RESETEA PAUTA 
+     597.  01:47A6  DD 66 13                            LD      H,[IX+PUNTERO_P_A0-PUNTERO_A+1]
+     598.  01:47A9  DD 75 0C                            LD      [IX+PUNTERO_P_A-PUNTERO_A],L       ;[PUNTERO_P_A]=HL
+     599.  01:47AC  DD 74 0D                            LD      [IX+PUNTERO_P_A-PUNTERO_A+1],H
+     600.  01:47AF  C9                  FIN_RUTINA:     RET
+     601.  01:47B0                      
+     602.  01:47B0                      
+     603.  01:47B0                      ;LOCALIZA EFECTO
+     604.  01:47B0                      ;IN HL=[PUNTERO_P]
+     605.  01:47B0                      
+     606.  01:47B0  DD 6E 00            LOCALIZA_EFECTO:LD      L,[IX+0]       ;HL=[PUNTERO_P]
+     607.  01:47B3  DD 66 01                            LD      H,[IX+1]
+     608.  01:47B6  7E                                  LD      A,[HL]
+     609.  01:47B7  FE C2                               CP      11000010B
+     610.  01:47B9  20 0D                               JR      NZ,LEJP0
+     611.  01:47BB                      
+     612.  01:47BB  23                                  INC     HL
+     613.  01:47BC  7E                                  LD      A,[HL]
+     614.  01:47BD  23                                  INC     HL
+     615.  01:47BE  DD 75 00                            LD      [IX+00],L
+     616.  01:47C1  DD 74 01                            LD      [IX+01],H
+     617.  01:47C4  CD DA 44                            CALL    INICIA_SONIDO
+     618.  01:47C7  C9                                  RET
+     619.  01:47C8                                  
+     620.  01:47C8                                    
+     621.  01:47C8  23                  LEJP0:          INC     HL
+     622.  01:47C9  CB 7F                               BIT     7,A
+     623.  01:47CB  28 24                               JR      Z,NO_FIN_CANAL_P	;
+     624.  01:47CD  CB 47                               BIT	0,A
+     625.  01:47CF  28 18                               JR	Z,FIN_CANAL_P
+     626.  01:47D1  ED 5B 30 E2         FIN_NOTA_P:	LD      DE,[CANAL_P]
+     627.  01:47D5  DD 73 00            		LD	[IX+0],E
+     628.  01:47D8  DD 72 01            		LD	[IX+1],D
+     629.  01:47DB  2A 34 E2            		LD	HL,[PUNTERO_DECP]	;CARGA PUNTERO DECODER
+     630.  01:47DE  C5                  		PUSH	BC
+     631.  01:47DF  CD AE 45            		CALL    DECODE_CANAL    	;DECODIFICA CANAL
+     632.  01:47E2  C1                  		POP	BC
+     633.  01:47E3  22 34 E2                            LD	[PUNTERO_DECP],HL	;GUARDA PUNTERO DECODER
+     634.  01:47E6  C3 B0 47                            JP      LOCALIZA_EFECTO
+     635.  01:47E9                                      
+     636.  01:47E9  2A 32 E2            FIN_CANAL_P:	LD	HL,[PUNTERO_P_DECP]	;CARGA PUNTERO INICIAL DECODER
+     637.  01:47EC  22 34 E2            		LD	[PUNTERO_DECP],HL
+     638.  01:47EF  18 E0               		JR      FIN_NOTA_P
+     639.  01:47F1                                      
+     640.  01:47F1  DD 75 00            NO_FIN_CANAL_P: LD      [IX+0],L        ;[PUNTERO_A_B_C]=HL GUARDA PUNTERO
+     641.  01:47F4  DD 74 01                            LD      [IX+1],H
+     642.  01:47F7  C9                                  RET
+     643.  01:47F8                      
+     644.  01:47F8                      ; PAUTA DE LOS 3 CANALES
+     645.  01:47F8                      ; IN:[IX]:PUNTERO DE LA PAUTA
+     646.  01:47F8                      ;    [HL]:REGISTRO DE VOLUMEN
+     647.  01:47F8                      ;    [IY]:REGISTROS DE FRECUENCIA
+     648.  01:47F8                      
+     649.  01:47F8                      ; FORMATO PAUTA	
+     650.  01:47F8                      ;	    7    6     5     4   3-0                        3-0  
+     651.  01:47F8                      ; BYTE 1 [LOOP|OCT-1|OCT+1|ORNMT|VOL] - BYTE 2 [ | | | |PITCH/NOTA]
+     652.  01:47F8                      
+     653.  01:47F8  CB 66               PAUTA:          BIT     4,[HL]        ;SI LA ENVOLVENTE ESTA ACTIVADA NO ACTUA PAUTA
+     654.  01:47FA  C0                                  RET     NZ
+     655.  01:47FB                      
+     656.  01:47FB  FD 7E 00            		LD	A,[IY+0]
+     657.  01:47FE  FD 46 01            		LD	B,[IY+1]
+     658.  01:4801  B0                  		OR	B
+     659.  01:4802  C8                  		RET	Z
+     660.  01:4803                      
+     661.  01:4803                      
+     662.  01:4803  E5                                  PUSH	HL
+     663.  01:4804                                 
+     664.  01:4804  DD 6E 00            PCAJP4:         LD      L,[IX+0]
+     665.  01:4807  DD 66 01                            LD      H,[IX+1]         
+     666.  01:480A  7E                  		LD	A,[HL]
+     667.  01:480B                      		
+     668.  01:480B  CB 7F               		BIT     7,A		;LOOP / EL RESTO DE BITS NO AFECTAN
+     669.  01:480D  28 09                               JR      Z,PCAJP0
+     670.  01:480F  E6 1F                               AND     00011111B       ;MÁXIMO LOOP PAUTA [0,32]X2!!!-> PARA ORNAMENTOS
+     671.  01:4811  07                                  RLCA			;X2
+     672.  01:4812  16 00                               LD      D,0
+     673.  01:4814  5F                                  LD      E,A
+     674.  01:4815  ED 52                               SBC     HL,DE
+     675.  01:4817  7E                                  LD      A,[HL]
+     676.  01:4818                      
+     677.  01:4818  CB 77               PCAJP0:		BIT	6,A		;OCTAVA -1
+     678.  01:481A  28 13               		JR	Z,PCAJP1
+     679.  01:481C  FD 5E 00            		LD	E,[IY+0]
+     680.  01:481F  FD 56 01            		LD	D,[IY+1]
+     681.  01:4822                      
+     682.  01:4822  A7                  		AND	A
+     683.  01:4823  CB 0A               		RRC	D
+     684.  01:4825  CB 1B               		RR	E
+     685.  01:4827  FD 73 00            		LD	[IY+0],E
+     686.  01:482A  FD 72 01            		LD	[IY+1],D
+     687.  01:482D  18 15               		JR	PCAJP2
+     688.  01:482F                      		
+     689.  01:482F  CB 6F               PCAJP1:		BIT	5,A		;OCTAVA +1
+     690.  01:4831  28 11               		JR	Z,PCAJP2
+     691.  01:4833  FD 5E 00            		LD	E,[IY+0]
+     692.  01:4836  FD 56 01            		LD	D,[IY+1]
+     693.  01:4839                      
+     694.  01:4839  A7                  		AND	A
+     695.  01:483A  CB 03               		RLC	E
+     696.  01:483C  CB 12               		RL	D
+     697.  01:483E  FD 73 00            		LD	[IY+0],E
+     698.  01:4841  FD 72 01            		LD	[IY+1],D		
+     699.  01:4844                      
+     700.  01:4844                      
+     701.  01:4844                      
+     702.  01:4844                      
+     703.  01:4844  7E                  PCAJP2:		LD	A,[HL]
+     704.  01:4845  CB 67               		BIT	4,A
+     705.  01:4847  20 2D               		JR	NZ,PCAJP6	;ORNAMENTOS SELECCIONADOS
+     706.  01:4849                      
+     707.  01:4849  23                  		INC     HL		;______________________ FUNCION PITCH DE FRECUENCIA__________________		
+     708.  01:484A  E5                  		PUSH	HL
+     709.  01:484B  5F                  		LD	E,A
+     710.  01:484C  7E                  		LD	A,[HL]		;PITCH DE FRECUENCIA
+     711.  01:484D  6F                  		LD	L,A
+     712.  01:484E  A7                  		AND	A
+     713.  01:484F  7B                  		LD	A,E
+     714.  01:4850  28 30               		JR	Z,ORNMJP1
+     715.  01:4852                      
+     716.  01:4852  FD 7E 00                            LD	A,[IY+0]	;SI LA FRECUENCIA ES 0 NO HAY PITCH
+     717.  01:4855  FD 86 01                            ADD	A,[IY+1]
+     718.  01:4858  A7                                  AND	A
+     719.  01:4859  7B                                  LD	A,E
+     720.  01:485A  28 26                               JR	Z,ORNMJP1
+     721.  01:485C                                      
+     722.  01:485C                      
+     723.  01:485C  CB 7D               		BIT	7,L
+     724.  01:485E  28 04               		JR	Z,ORNNEG
+     725.  01:4860  26 FF               		LD	H,$FF
+     726.  01:4862  18 02               		JR	PCAJP3
+     727.  01:4864  26 00               ORNNEG:		LD	H,0
+     728.  01:4866                      		
+     729.  01:4866  FD 5E 00            PCAJP3:		LD	E,[IY+0]
+     730.  01:4869  FD 56 01            		LD	D,[IY+1]
+     731.  01:486C  ED 5A               		ADC	HL,DE
+     732.  01:486E  FD 75 00            		LD	[IY+0],L
+     733.  01:4871  FD 74 01            		LD	[IY+1],H
+     734.  01:4874  18 0C               		JR	ORNMJP1
+     735.  01:4876                      
+     736.  01:4876                      
+     737.  01:4876  23                  PCAJP6:		INC	HL		;______________________ FUNCION ORNAMENTOS__________________	
+     738.  01:4877                      		
+     739.  01:4877  E5                  		PUSH	HL
+     740.  01:4878  F5                  		PUSH	AF
+     741.  01:4879  DD 7E 18            		LD	A,[IX+24]	;RECUPERA REGISTRO DE NOTA EN EL CANAL
+     742.  01:487C  5E                  		LD	E,[HL]		;
+     743.  01:487D  8B                  		ADC	E		;+- NOTA 
+     744.  01:487E  CD 97 48            		CALL	TABLA_NOTAS
+     745.  01:4881  F1                  		POP	AF	
+     746.  01:4882                      		
+     747.  01:4882                      		
+     748.  01:4882  E1                  ORNMJP1:	POP	HL
+     749.  01:4883                      		
+     750.  01:4883  23                  		INC	HL
+     751.  01:4884  DD 75 00                            LD      [IX+0],L
+     752.  01:4887  DD 74 01                            LD      [IX+1],H
+     753.  01:488A  E1                  PCAJP5:         POP	HL
+     754.  01:488B  E6 0F                               AND	00001111B	;VOLUMEN FINAL
+     755.  01:488D  77                                  LD      [HL],A
+     756.  01:488E  C9                                  RET
+     757.  01:488F                      
+     758.  01:488F                      
+     759.  01:488F                      
+     760.  01:488F                      ;NOTA : REPRODUCE UNA NOTA
+     761.  01:488F                      ;IN [A]=CODIGO DE LA NOTA
+     762.  01:488F                      ;   [IY]=REGISTROS DE FRECUENCIA
+     763.  01:488F                      
+     764.  01:488F                      
+     765.  01:488F  69                  NOTA:		LD      L,C
+     766.  01:4890  60                                  LD      H,B
+     767.  01:4891  CB 66                               BIT     4,[HL]
+     768.  01:4893  47                       		LD      B,A
+     769.  01:4894  20 0E                               JR	NZ,EVOLVENTES
+     770.  01:4896  78                        		LD	A,B
+     771.  01:4897  21 CA 40            TABLA_NOTAS:    LD      HL,DATOS_NOTAS		;BUSCA FRECUENCIA
+     772.  01:489A  CD EB 48            		CALL	EXT_WORD
+     773.  01:489D  FD 75 00            		LD      [IY+0],L
+     774.  01:48A0  FD 74 01                            LD      [IY+1],H
+     775.  01:48A3  C9                                  RET
+     776.  01:48A4                      
+     777.  01:48A4                      
+     778.  01:48A4                      
+     779.  01:48A4                      
+     780.  01:48A4                      ;IN [A]=CODIGO DE LA ENVOLVENTE
+     781.  01:48A4                      ;   [IY]=REGISTRO DE FRECUENCIA
+     782.  01:48A4                      
+     783.  01:48A4  21 CA 40            EVOLVENTES:     LD      HL,DATOS_NOTAS		;BUSCA FRECUENCIA
+     784.  01:48A7  CD EB 48            		CALL	EXT_WORD
+     785.  01:48AA                      		
+     786.  01:48AA                      		
+     787.  01:48AA  3A 20 E3            		LD	A,[ENVOLVENTE]		;FRECUENCIA DEL CANAL ON/OFF
+     788.  01:48AD  1F                  LOCALIZA_ENV:	RRA
+     789.  01:48AE  30 08               		JR	NC,FRECUENCIA_OFF
+     790.  01:48B0  FD 75 00            		LD      [IY+0],L
+     791.  01:48B3  FD 74 01                            LD      [IY+1],H
+     792.  01:48B6  18 09               		JR	CONT_ENV
+     793.  01:48B8                      				
+     794.  01:48B8  21 00 00            FRECUENCIA_OFF:	LD 	HL,$0000
+     795.  01:48BB  FD 75 00            		LD      [IY+0],L
+     796.  01:48BE  FD 74 01                            LD      [IY+1],H
+     797.  01:48C1                      					;CALCULO DEL RATIO (OCTAVA ARRIBA)
+     798.  01:48C1  F5                  CONT_ENV:	PUSH	AF
+     799.  01:48C2  C5                  		PUSH	BC
+     800.  01:48C3  E6 03               		AND	00000011B
+     801.  01:48C5  47                  		LD	B,A
+     802.  01:48C6  04                  		INC	B
+     803.  01:48C7  AF                  		XOR	A
+     804.  01:48C8  C6 0C               OCTBC01:	ADD	A,12		;INCREMENTA OCTAVAS
+     805.  01:48CA  10 FC               		DJNZ	OCTBC01
+     806.  01:48CC  C1                  		POP	BC		;RECUPERA CODIGO DE LA NOTA
+     807.  01:48CD  80                  		ADD	B		;EN REGISTRO A CODIGO NOTA
+     808.  01:48CE                      		
+     809.  01:48CE  21 CA 40            		LD      HL,DATOS_NOTAS		;BUSCA FRECUENCIA
+     810.  01:48D1  CD EB 48            		CALL	EXT_WORD
+     811.  01:48D4                      				
+     812.  01:48D4  7D                  ENV_PSG_EXT:	LD	A,L
+     813.  01:48D5  32 0B E3                            LD      [PSG_REG+11],A
+     814.  01:48D8  7C                                  LD	A,H
+     815.  01:48D9  E6 03                               AND	00000011B
+     816.  01:48DB  32 0C E3                            LD      [PSG_REG+12],A
+     817.  01:48DE  F1                  		POP	AF			;SELECCION FORMA DE ENVOLVENTE
+     818.  01:48DF                                      
+     819.  01:48DF  1F                                  RRA
+     820.  01:48E0  E6 06                               AND	00000110B		;$08,$0A,$0C,$0E
+     821.  01:48E2  C6 08                               ADD	8                
+     822.  01:48E4  32 0D E3                            LD      [PSG_REG+13],A
+     823.  01:48E7  32 1D E3                       	LD      [PSG_REG_SEC+13],A
+     824.  01:48EA  C9                                  RET
+     825.  01:48EB                      
+     826.  01:48EB                      
+     827.  01:48EB                      ;EXTRAE UN WORD DE UNA TABLA
+     828.  01:48EB                      ;IN:[HL]=DIRECCION TABLA
+     829.  01:48EB                      ;   [A]= POSICION
+     830.  01:48EB                      ;OUT[HL]=WORD
+     831.  01:48EB                      
+     832.  01:48EB  16 00               EXT_WORD:       LD      D,0
+     833.  01:48ED  07                                  RLCA
+     834.  01:48EE  5F                                  LD      E,A
+     835.  01:48EF  19                                  ADD     HL,DE
+     836.  01:48F0  5E                                  LD      E,[HL]
+     837.  01:48F1  23                                  INC     HL
+     838.  01:48F2  56                                  LD      D,[HL]
+     839.  01:48F3  EB                                  EX      DE,HL
+     840.  01:48F4  C9                                  RET
+     841.  01:48F5                                      
+     842.  01:48F5                      
+     843.  01:48F5                      
+     844.  01:48F5                      
+     845.  01:48F5                      
+     846.  01:48F5                      
+     847.  01:48F5                      
+     848.  01:48F5                      
+     849.  01:48F5                      
+     850.  01:48F5                      
+     851.  01:48F5                      
+      74   01:48F5                      
+      75   01:48F5                      
+
+    LABELS
+-------------------------------------------------
+01:00004000 X romheader
+01:00004010   BEGIN
+01:0000403D   LOOP
+01:00004040   TABLA_PAUTAS
+01:0000404E   TABLA_SONIDOS
+01:00004054   PAUTA_0
+01:0000405D   PAUTA_1
+01:00004070   PAUTA_2
+01:00004085   PAUTA_3
+01:00004096   PAUTA_4
+01:0000409F   PAUTA_5
+01:000040AC   PAUTA_6
+01:000040B5   SONIDO0
+01:000040BC   SONIDO1
+01:000040C0   SONIDO2
+01:000040CA   DATOS_NOTAS
+01:00004146   SONG_0
+01:000044A1   TABLA_SONG
+01:0000E200   INTERR
+01:0000FD9F   HOOK
+01:0000E201   SONG
+01:0000E202   TEMPO
+01:0000E203   TTEMPO
+01:0000E204   PUNTERO_A
+01:0000E206   PUNTERO_B
+01:0000E208   PUNTERO_C
+01:0000E20A   CANAL_A
+01:0000E20C   CANAL_B
+01:0000E20E   CANAL_C
+01:0000E210   PUNTERO_P_A
+01:0000E212   PUNTERO_P_B
+01:0000E214   PUNTERO_P_C
+01:0000E216   PUNTERO_P_A0
+01:0000E218 X PUNTERO_P_B0
+01:0000E21A X PUNTERO_P_C0
+01:0000E21C   PUNTERO_P_DECA
+01:0000E21E   PUNTERO_P_DECB
+01:0000E220   PUNTERO_P_DECC
+01:0000E222   PUNTERO_DECA
+01:0000E224   PUNTERO_DECB
+01:0000E226   PUNTERO_DECC
+01:0000E228   REG_NOTA_A
+01:0000E22A X REG_NOTA_B
+01:0000E22C X REG_NOTA_C
+01:0000E22E   PUNTERO_P
+01:0000E230   CANAL_P
+01:0000E232   PUNTERO_P_DECP
+01:0000E234   PUNTERO_DECP
+01:0000E236 X N_SONIDO
+01:0000E237   PUNTERO_SONIDO
+01:0000E300   PSG_REG
+01:0000E310   PSG_REG_SEC
+01:0000E320   ENVOLVENTE
+01:000044A3   INICIO
+01:000044B9   ROUT
+01:000044BF   LOUT
+01:000044DA   INICIA_SONIDO
+01:000044E9   PLAYER_OFF
+01:0000450E   CARGA_CANCION
+01:00004517 X DECODE_SONG
+01:00004535   NPTJP0
+01:0000453F   BGICMODBC1
+01:0000454D   BGICMODBC2
+01:0000455B   BGICMODBC3
+01:00004569 X INIT_DECODER
+01:000045AE   DECODE_CANAL
+01:000045BD   NO_SILENCIO
+01:000045C7   NO_PUNTILLO
+01:000045DA   NO_INSTRUMENTO
+01:000045E9   NO_ENVOLVENTE
+01:000045F6   NO_MODIFICA
+01:00004603   FIN_DEC_CANAL
+01:00004608   GETLEN
+01:00004615   DCBC0
+01:0000461B   PLAY
+01:0000465E   PAUTAS
+01:00004689   REPRODUCE_SONIDO
+01:000046B7   NO_RUIDO
+01:000046B9   SI_RUIDO
+01:000046C1   FIN_SONIDO
+01:000046C6 X FIN_NOPLAYER
+01:000046CC   LOCALIZA_NOTA
+01:000046D9 X COMANDOS
+01:00004706   COM_EFECTO
+01:00004717   COM_ENVOLVENTE
+01:0000472C   LNJP0
+01:00004736   FIN_NOTA_A
+01:00004756   FIN_CANAL_A
+01:00004761   FCA_CONT
+01:0000476F   NO_FIN_CANAL_A
+01:0000478A   SILENCIO_ENVOLVENTE
+01:0000479D   NO_SILENCIO_A
+01:000047AF   FIN_RUTINA
+01:000047B0   LOCALIZA_EFECTO
+01:000047C8   LEJP0
+01:000047D1   FIN_NOTA_P
+01:000047E9   FIN_CANAL_P
+01:000047F1   NO_FIN_CANAL_P
+01:000047F8   PAUTA
+01:00004804 X PCAJP4
+01:00004818   PCAJP0
+01:0000482F   PCAJP1
+01:00004844   PCAJP2
+01:00004864   ORNNEG
+01:00004866   PCAJP3
+01:00004876   PCAJP6
+01:00004882   ORNMJP1
+01:0000488A X PCAJP5
+01:0000488F   NOTA
+01:00004897   TABLA_NOTAS
+01:000048A4   EVOLVENTES
+01:000048AD X LOCALIZA_ENV
+01:000048B8   FRECUENCIA_OFF
+01:000048C1   CONT_ENV
+01:000048C8   OCTBC01
+01:000048D4 X ENV_PSG_EXT
+01:000048EB   EXT_WORD
+
+
+ Output: testLo8Bits.out
+-------------------------------------------------
+
+ Page: 00
+  Org: 00000000  Size: *  Used: 00000000
+
+    No output
+
+ Output: testLo8Bits.rom
+-------------------------------------------------
+
+ Page: 01
+  Org: 00004000  Size: 00008000  Used: 000008F5
+
+   Address   Length Align   Label
+   00004000    2293         romheader
+   000048F5   30475       <empty>
