@@ -221,8 +221,8 @@ SHOP_WORD_BUY				equ 64
 ;main menu
 MMENU_TITLE					equ	172-64
 ;MMENU_SUBTITLE				equ	172+32-64
-MMENU_CURSOR_START			equ	172-3+(32*7)
-MMENU_FIRST_OPTION_START	equ 172+32*7
+MMENU_CURSOR_START			equ	172-3+(32*4)
+MMENU_FIRST_OPTION_START	equ 172+32*4
 ;----------------------------------------------
 ;story mode
 STORY_TITLE					equ	NAMTBL+32+12

@@ -504,6 +504,9 @@ display_title_screen_loop:
 
 
 
+
+
+
 update_cursor_flashing:
 
 	ld		hl,cursor_flash_struct+1
@@ -2727,7 +2730,7 @@ main_menu_display_options:
 	;options
 	ld		hl,main_menu_option0_txt			
 	ld		de,NAMTBL+MMENU_FIRST_OPTION_START
-	ld		bc,10
+	ld		bc,5
 	call	0x005c
 
 	ld		hl,main_menu_option1_txt			
@@ -2749,6 +2752,12 @@ main_menu_display_options:
 	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*8)
 	ld		bc,4
 	call	0x005c
+
+	ld		hl,main_menu_credits_txt			
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*13)-7
+	ld		bc,23
+	call	0x005c
+
 
 	ret
 	
@@ -2964,8 +2973,13 @@ load_battle_screen:
 load_sprites:
 	ld 		hl,sprt_play					;first sprite
 	ld 		de,SPRTBL
-	ld 		bc,3*2*32 + 32					;16x16
+	ld 		bc,3*2*32 + 32	+ (6*32)				;16x16
 	call 	0x005c							;copy to video memory
+
+	;default colors
+	
+
+
 	ret
 	
 
