@@ -1,3 +1,202 @@
+
+;a= BFX0 || BFX1
+;BFX0 perseids
+;BFX1 thunder
+background_fx_init:
+	ld		[background_fx_struct],a					;save fx number
+	cp		BFX0
+	jr		z,background_fx_init_BFX0
+	;BFX1
+
+	ret
+background_fx_init_BFX0
+	xor		a
+	ld		[background_fx_struct+1],a					;state 0
+	ld		a,5										;ticks per scene
+	ld		[background_fx_struct+2],a					;counter
+	ld		[background_fx_struct+3],a					;max counter
+
+	;a=5
+	ld		[background_fx_struct+7],a					;color spr1
+	ld		a,15
+	ld		[background_fx_struct+11],a					;color spr2
+
+
+	/*
+	;spr1 (7)
+	;spr2 (8)
+	ld		[background_fx_struct+7],a					;color spr1
+	ld		a,193
+	ld		[background_fx_struct+4],a					;Y, hidden ... X (and Y) will be placed for state 1
+	ld		[background_fx_struct+8],a					;spr2 Y
+	ld		a,28										;spr1(first scene 7*4)
+	ld		[background_fx_struct+6],a
+	ld		a,14
+	ld		[background_fx_struct+11],a					;color spr2
+	ld		a,32
+	ld		[background_fx_struct+10],a					;spr2(first scene) 8*4 
+*/
+	ret
+
+
+
+
+
+update_background_fx:
+	call	begin_background_fx
+
+	ld		ix,background_fx_struct
+	dec		[ix+2]										;dec counter
+	ret		nz
+	
+	;found out what fx it is (switch)
+	ld		a,[ix]
+	;change state
+	cp		BFX0
+	jr		z,update_background_fx_BFX0
+	;BFX1
+	ret
+update_background_fx_BFX0:								;another switch
+	;4 states, 1,2,3,4
+	ld		a,[background_fx_struct+1]
+	cp		1
+	jr		z,update_background_fx_BFX0_st1
+	cp		2
+	jr		z,update_background_fx_BFX0_st2
+	cp		3
+	jr		z,update_background_fx_BFX0_st3
+	cp		4
+	jr		z,update_background_fx_BFX0_st4
+	;5 clean
+	ld		a,193										;hidden
+	ld		[ix+4],a					;spr1 Y 
+	ld		[ix+8],a					;spr2 Y	
+	
+	xor		a
+	jr		update_background_fx_end
+update_background_fx_BFX0_st1:
+	;location, scene (sprite pattern), 
+	;random location
+	call	get_random_background_position				;hl,  xy	
+	ld		a,l
+	ld		[ix+4],a					;spr1 Y 
+	ld		a,193	;hidden
+	ld		[ix+8],a					;spr2 Y	
+	ld		a,h
+	ld		[ix+5],a					;spr1 X 
+	ld		[ix+9],a					;spr2 X
+	ld		a,28										;spr1(first scene 7*4)
+	ld		[ix+6],a
+		
+	ld		a,2
+	jr		update_background_fx_end
+update_background_fx_BFX0_st2:
+	;scene, sprt2 y
+	ld		a,32										;spr1 scene
+	ld		[ix+6],a
+	ld		a,36										;spr2 scene
+	ld		[ix+10],a
+
+	ld		a,[ix+4]
+	ld		[ix+8],a					;spr2 Y	
+
+	ld		a,3
+	jr		update_background_fx_end
+update_background_fx_BFX0_st3:
+	;scene
+	ld		a,40										;spr1 scene
+	ld		[ix+6],a
+	ld		a,44										;spr2 scene
+	ld		[ix+10],a
+	
+	ld		a,4	
+	jr		update_background_fx_end
+	
+update_background_fx_BFX0_st4:	
+	;scene and location
+	ld		a,48										;spr2 scene
+	ld		[background_fx_struct+10],a
+	ld		a,193
+	ld		[background_fx_struct+4],a					;spr1 Y hidden 
+
+	ld		a,5
+	
+update_background_fx_end:
+	ld		[background_fx_struct+1],a					;set next state
+	;update counter
+	ld		a,[background_fx_struct+3]	
+	ld		[background_fx_struct+2],a					;reset counter to max count
+
+	ret
+
+
+
+
+
+;updates background_fx_struct+1 if fx begins 
+begin_background_fx:
+	ld		a,[background_fx_struct+1]
+	and		a
+	ret		nz
+
+	ld		a,[JIFFY]
+	cp		2
+	ret		nc
+	; ... let's begin!
+	ld		a,1
+	ld		[background_fx_struct+1],a
+	
+	ret
+
+
+
+
+display_background_fx:
+	ld		a,[background_fx_struct]
+	and		a
+	ret		z
+	
+	ld		hl,background_fx_struct+4
+	ld		de,SPRATR + (4*7)
+	ld		bc,8
+	call	0x05c
+
+	ret
+
+
+
+
+
+
+
+;returns hl (h=X, l=Y) , range x(0,40)(+26*8) y(0,31)
+get_random_background_position:
+	;x
+	ld		h,40
+	ld		l,63
+	call	rand_max
+	push	af
+
+	;y
+	ld		h,31
+	ld		l,31
+	call	rand_max
+
+	ld		l,a
+	pop		af
+	bit		0,a
+	jr		nz,get_random_background_position_left
+	add		208								;display it on the right
+get_random_background_position_left:
+	ld		h,a
+
+	ret
+
+
+
+
+
+
 load_tinymage_tiles:
 	ld		hl,tinymagebank2_tiles
 	ld		de,CHRTBL+(256*8)+(249*8)
@@ -1549,7 +1748,7 @@ display_cursor_color_end:
 
 	ret
 
-	
+;hide cursor sprites and fx	
 hide_cursor_sprites:
 	ld		ix,cursor_sprites_attr
 	ld		a,193
@@ -1562,9 +1761,19 @@ hide_cursor_sprites:
 	ld		[ix+20],a	
 	
 	ld 		hl,cursor_sprites_attr
-	ld 		de,SPRATR
+	ld 		de,SPRATR  ;0-5
 	ld 		bc,6*4 ;(6 sprites * 4 attributes)
 	call 	0x005c		;copia a memoria de video
+
+	ld		ix,background_fx_struct+4
+	ld		a,193
+	ld		[ix],a
+	ld		[ix+4],a
+	ld 		hl,background_fx_struct+4
+	ld 		de,SPRATR + (4*7)  ;7-8
+	ld 		bc,2*4;
+	call 	0x005c		;copia a memoria de video
+	
 
 
 	ret

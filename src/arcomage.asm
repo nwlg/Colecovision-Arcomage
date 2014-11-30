@@ -240,6 +240,11 @@ CARD_RIGHT_TILE				equ	91
 
 
 
+;background fx
+BFX0			equ		2
+BFX1			equ		1
+
+
 TINY_MAGE_EYES_PERIOD		equ	20
 
 ;----------------------------------------------
@@ -251,7 +256,7 @@ KEY_UP			equ 0x2008
 KEY_LEFT		equ 0x1008
 KEY_SPACE		equ 0x0108
 KEY_1			equ 0x0200
-
+KEY_2			equ 0x0400
 
 ;------------------------
 ;original from Ramones (http://karoshi.auic.es/index.php?topic=628.0)
@@ -1275,6 +1280,9 @@ battle_common_setup:
 	
 	call	PLAYER_OFF
 	
+	;call	refresh_good_rand						;init random numbers list
+	
+	
 	call	load_battle_patterns
 	call	init_vars_for_battle
 	
@@ -1299,7 +1307,12 @@ battle_common_setup:
 	call	load_battle_screen
 	
 	pop		af										;a background number
+	push	af
 	call	init_background_for_new_game
+	
+	pop		af										;a background number
+	call	background_fx_init
+	
 	
 	;first time it's displayed
 	;update player card call
@@ -1392,9 +1405,12 @@ battle_main_loop_turn_check_end:
 
 	call	print_towers_walls_on_background
 	
+	call	update_background_fx
 	
 	
 	halt								;vdp int after painting screen (dump)
+
+	call	display_background_fx
 
 
 	;render battle background + towers + walls
@@ -1439,7 +1455,7 @@ battle_main_after_render_left_card:
 	jr		z,battle_main_after_render_right_card
 	ld		hl,drop_text
 	ld		bc,5
-	ld		de,NAMTBL+(32*14)+17	
+	ld		de,NAMTBL+(32*14)+17
 	call	0x05c
 	
 	
@@ -3209,20 +3225,7 @@ add_integer_value_low_overflow:
 
 
 
-;input
-;h max rand 
-;l power of 2 mask
-;return
-;a rand number between 0 and h
-rand_max:
-	push	hl
-	call	rand
-	and		l				;apply mask , so rand = rand AND mask = very close number
-	pop		hl
-	cp		h				;rand with mask > max rand?
-	jr		nc,rand_max		;retry :-(
 
-	ret
 
 
 
@@ -3378,6 +3381,7 @@ discard_cpu_card:
 
 rand:
 	push	hl
+	
 	ld		hl,[seed]
 	add		hl,hl
 	sbc		a,a
@@ -3385,6 +3389,7 @@ rand:
 	xor		l
 	ld		l,a
 	ld		[seed],hl
+	
 	pop		hl
 	
 	ret
@@ -3397,6 +3402,61 @@ init_rand:
 	ld		[seed],a
 	
 	ret
+
+
+
+;input
+;h max rand 
+;l power of 2 mask
+;return
+;a rand number between 0 and h
+rand_max:
+	push	hl
+	call	rand
+	;call	good_rand
+	and		l				;apply mask , so rand = rand AND mask = very close number
+	pop		hl
+	cp		h				;rand with mask > max rand?
+	jr		nc,rand_max		;retry :-(
+
+	ret
+
+
+
+
+/*
+refresh_good_rand:
+	call	init_rand
+	ld		b,255
+	ld		hl,font_buffer
+good_rand_loop:
+	call	rand
+	ld		[hl],a
+	inc		hl
+	djnz	good_rand_loop
+
+	ret
+	
+	
+good_rand:
+	push	bc
+	push	hl
+	ld		hl,good_rand_offset
+	inc		[hl]
+	ld		a,[hl]
+
+	ld		hl,font_buffer
+	
+	ld		b,0
+	ld		c,a
+	
+	add		hl,bc
+
+	ld		a,[hl]
+	pop		hl
+	pop		bc
+	ret
+*/
 
 
 

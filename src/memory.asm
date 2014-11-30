@@ -34,9 +34,9 @@ cursor_data:			equ	cpu_hand 				+ 6	;2	;+0=0/1 +1=0-5
 cursor_sprites_attr:	equ	cursor_data				+ 2; 6*4 (6 spr x 4 attribs)
 tinymage_eyes_struct:   equ	cursor_sprites_attr		+ 6*4; 2 (tinymage_eyes_struct = color , tinymage_eyes_struct+1=delay counter)
 cursor_flash_struct:	equ	tinymage_eyes_struct	+ 2; 2 (cursor_flash_struct = state , cursor_flash_struct+1=delay counter)
+background_fx_struct:	equ	cursor_flash_struct		+ 2; 12 ;fxnumber, state, counter, max_counter, 4 bytes attr spr1, 4 bytes att spr2 
 
-
-turn:					equ	cursor_flash_struct		+ 2;1	;0=player,1=cpu
+turn:					equ	background_fx_struct	+ 12;1	;0=player,1=cpu
 prev_turn:				equ	turn					+ 1	;1	;0=player,1=cpu
 play_again:				equ	prev_turn				+ 1
 forced_to_drop:			equ	play_again				+ 1	;0 not forced , 1 forced
@@ -140,6 +140,8 @@ dump_flags:				equ	background_right		+ 6*6;1
 ;0x10=16->counters
 ;0x20=32->buy is set
 
+good_rand_offset:		equ	dump_flags				+ 1; 1
+
 IF DEBUG_MODE==1
-debug_buffer1			equ	dump_flags					+ 1	;3
+debug_buffer1			equ	good_rand_offset		+ 1	;3
 ENDIF

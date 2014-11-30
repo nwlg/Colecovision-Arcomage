@@ -3,12 +3,25 @@ check_if_cheat_key_pressed:
 	ld		hl,KEY_1
 	call	get_keyboard
 	and		a
-	ret		z
+	jr		z,check_if_cheat_key_pressed_KEY_2
 	
 	ld		a,1
 	ld		[cpu_tower_height],a
 	xor		a
 	ld		[cpu_wall_height],a						;FATALITY!!! lol!
+	jr		check_if_cheat_key_pressed_end
+
+check_if_cheat_key_pressed_KEY_2:
+	ld		hl,KEY_2
+	call	get_keyboard
+	and		a
+	jr		z,check_if_cheat_key_pressed_end
+
+	ld		a,1
+	ld		[background_fx_struct+1],a				;background fx begins
+
+
+check_if_cheat_key_pressed_end:
 
 	ret
 

@@ -600,6 +600,9 @@ keyboard_polling_end:
 	ld		l,LCARDART_F_TILE
 	call	print_card	
 	
+	;call	rand
+	
+	
 keyboard_polling_end_dont_update_player_card:
 
 	ret
