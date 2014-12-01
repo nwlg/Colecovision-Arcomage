@@ -1010,7 +1010,7 @@ cls_tinymage_eyes:
 display_player_battle_quest_wins:
 	push	af
 	call	cls_screen
-	call	hide_cursor_sprites
+	;call	hide_cursor_sprites
 
 	ld		hl,battle_finished_boss_victory
 	call	display_tinymage_and_message
@@ -1031,7 +1031,7 @@ display_player_battle_quest_wins:
 display_player_battle_wins:
 	push	af
 	call	cls_screen
-	call	hide_cursor_sprites
+	;call	hide_cursor_sprites
 	
 	ld		hl,battle_finished_training_win
 	call	display_tinymage_and_message
@@ -1054,7 +1054,7 @@ display_player_battle_wins:
 
 display_player_battle_lost:
 	call	cls_screen
-	call	hide_cursor_sprites
+	;call	hide_cursor_sprites
 
 
 	ld		hl,battle_finished_training_lose
@@ -1069,7 +1069,7 @@ display_player_battle_lost:
 display_player_battle_quest_lost:
 	push	af
 	call	cls_screen
-	call	hide_cursor_sprites
+	;call	hide_cursor_sprites
 
 	ld		hl,battle_finished_boss_lose
 	call	display_tinymage_and_message
@@ -1116,7 +1116,7 @@ display_player_battle_quest_lost:
 
 display_player_battle_quest_gameover:
 	call	cls_screen
-	call	hide_cursor_sprites
+	;call	hide_cursor_sprites
 
 	ld		hl,battle_finished_boss_gameover
 	call	display_tinymage_and_message
@@ -1137,7 +1137,7 @@ display_player_battle_quest_gameover:
 
 display_player_gameover_finalboss_defeated:
 	call	cls_screen
-	call	hide_cursor_sprites
+	;call	hide_cursor_sprites
 
 	ld		hl,battle_player_win_gameover
 	ld		de,BATTLE_PLAYER_LOSES
@@ -2025,9 +2025,10 @@ hide_cursor_sprites:
 	ld		a,193
 	ld		[flags_fx_struct+5],a
 	ld		[flags_fx_struct+5+4],a
+
 	
 	ld		hl,flags_fx_struct+5
-	ld		bc,4*4
+	ld		bc,4*2
 	ld		de,SPRATR + (13*4)
 	call	0x05c
 	

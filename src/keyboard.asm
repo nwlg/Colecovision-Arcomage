@@ -59,6 +59,8 @@ quit_keyboard_polling_QUIT:
 	xor		a
 	ld		[player_tower_height],a
 	ld		[player_wall_height],a
+	call	hide_cursor_sprites
+	
 	/*
 	call	hide_cursor_sprites
 	

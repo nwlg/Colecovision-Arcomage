@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -741,6 +741,18 @@ battle_ends_resolution_delay:
 	
 	call	wait_press_space
 	;/////////////////
+
+	call	hide_cursor_sprites
+	;hide enemy tower flag
+	ld		a,193
+	ld		[flags_fx_struct+5+8],a
+	ld		[flags_fx_struct+5+8+4],a
+	
+	ld		hl,flags_fx_struct+5+8
+	ld		bc,4*2
+	ld		de,SPRATR + (15*4)
+	call	0x05c
+	
 
 	;tinymage eyes init
 	xor		a
