@@ -179,16 +179,10 @@ arcomage_id:
 
 
 
-
-;TODO: it will be changed for something more graphical
-main_menu_title:
-	db	"ARCOMAGE  MSX"
-main_menu_subtitle:
-	db	"CODE:   BITVISION"
-
-main_menu_subtitle2:
-	db	"SOUND:  NELSON   "
-
+generic_enemy_name:
+	db	0,0,"FOE",0
+generic_player_name:
+	db	"PLAYER"
 
 	
 main_menu_cursor:

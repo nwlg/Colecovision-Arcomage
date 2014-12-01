@@ -1,3 +1,155 @@
+;active wizard name will be flashing
+;the other will stand still
+;variables used 
+;	shop_flashing_flags_counter
+;	turn		(0=player,1=cpu)
+;	shop_action holds current enemy name
+;	quest_current_enemy  0-first evil mage, 1-second ....
+;	quest_battle         0-training , 		1-quest battle
+;	
+update_and_display_wizards_names:
+	
+	ld		hl,shop_flashing_flags_counter
+	dec		[hl]
+	ret		nz
+
+	ld		a,25
+	ld		[hl],a						;refresh counter
+	
+	ld		a,[turn]
+	and		a
+	jr		nz,update_and_display_wizards_names_cpu_flashing
+	
+	ld		a,[shop_action+6]
+	and		a
+	jr		z,update_and_display_wizards_names_player_show
+	;hide player name
+	
+	xor		a
+	ld		[shop_action+6],a
+	
+	ld		hl,NAMTBL
+	ld		bc,6
+	call	0x56
+	
+	jr		update_and_display_wizards_names_player_after
+	
+	
+update_and_display_wizards_names_player_show:	
+	ld		a,1
+	ld		[shop_action+6],a
+	
+	call	display_player_name
+	
+update_and_display_wizards_names_player_after:	
+	;show cpu name always
+	call	display_cpu_name
+	
+	ret
+	
+	
+	
+update_and_display_wizards_names_cpu_flashing:
+	ld		a,[shop_action+6]
+	and		a
+	jr		z,update_and_display_wizards_names_cpu_show
+	;hide cpu
+	xor		a
+	ld		[shop_action+6],a
+	
+	ld		hl,NAMTBL+26
+	ld		bc,6
+	call	0x56
+	
+	jr		update_and_display_wizards_names_cpu_after
+	
+update_and_display_wizards_names_cpu_show:
+	ld		a,1
+	ld		[shop_action+6],a
+
+	call	display_cpu_name
+
+update_and_display_wizards_names_cpu_after:
+	;show player always
+	call	display_player_name
+	
+	ret
+
+
+
+
+display_player_name:
+	ld		hl,generic_player_name
+	ld		de,NAMTBL+0
+	ld		bc,6
+	call	0x5c
+
+	ret
+
+
+display_cpu_name:
+	ld		hl,shop_action
+	ld		de,NAMTBL+26
+	ld		bc,6
+	call	0x5c
+	
+	ret
+
+
+;updates shop_action with its name (6 chars max)
+;TODO: shop_action is not a proper name ..... Check if shop_action is used for another purpose (I don't think so ... old stuff)
+;	quest_current_enemy  0-first evil mage, 1-second ....
+;	quest_battle         0-training , 		1-quest battle
+; those variables must be updated
+;returns shop_action updated 
+set_enemy_name_for_later_flashing_use:
+	;cleaning buffer
+	xor		a
+	ld		hl,shop_action
+	ld		[hl],a
+	ld		d,h
+	ld		e,l
+	inc		de
+	ld		bc,5
+	ldir
+	;copy enemy name
+	;quest?
+	ld		a,[quest_battle]
+	and		a
+	jr		z,set_enemy_name_for_later_flashing_use_training
+	ld		a,[quest_current_enemy]
+	ld		hl,quest_enemy_list_ptr
+	
+	add		a,a
+	add		a,a								;a=a*4=quest_current_enemy*4
+	
+	ld		b,0
+	ld		c,a
+	add		hl,bc	
+
+	ld		e,[hl]
+	inc		hl
+	ld		d,[hl]
+	ex		de,hl							;hl holds pointer to enemy quest name
+	ld		a,[hl]							;first postion is length
+	inc		hl
+	jr		set_enemy_name_for_later_flashing_use_quest_copy_string
+
+set_enemy_name_for_later_flashing_use_training:
+	ld		a,6
+	ld		hl,generic_enemy_name
+set_enemy_name_for_later_flashing_use_quest_copy_string:
+
+	ld		de,shop_action
+	ld		b,0
+	ld		c,a								;length
+	ldir
+
+	ret
+
+
+
+
 
 flags_fx_init:
 	ld		h,FLAG_SCENE_LIST_SIZE

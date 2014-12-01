@@ -26,8 +26,8 @@ cpu_magic_value:		equ	cpu_gems_value			+ 1
 cpu_bricks_value:		equ	cpu_magic_value			+ 1
 cpu_quarry_value:		equ	cpu_bricks_value		+ 1	
 
-player_hand:			equ	cpu_quarry_value		+ 1
-cpu_hand:				equ	player_hand 			+ 6
+player_hand:			equ	cpu_quarry_value		+ 1  ;6
+cpu_hand:				equ	player_hand 			+ 6  ;6
 
 cursor_data:			equ	cpu_hand 				+ 6	;2	;+0=0/1 +1=0-5
 

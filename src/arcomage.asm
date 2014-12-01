@@ -1350,9 +1350,15 @@ battle_common_setup:
 	
 	call	setup_cursor_sprites
 	xor		a
-	ld		[cursor_flash_struct],a
+	ld		[cursor_flash_struct],a	
 	inc		a
 	ld		[cursor_flash_struct+1],a
+
+
+	call	set_enemy_name_for_later_flashing_use
+	ld		a,25
+	ld		[shop_flashing_flags_counter],a					;init wizard names counter
+
 	
 	ld		a,[dump_flags]
 	and		00000111b					;remove old flags from shop
@@ -1360,6 +1366,8 @@ battle_common_setup:
 	ld		[dump_flags],a
 	
 	call	flags_fx_init				;will set the update flag too
+	
+	call	set_enemy_name_for_later_flashing_use	
 	
 	call	ENASCR
 	
@@ -1527,6 +1535,8 @@ battle_main_loop_delay_2:
 	
 	
 	call	update_cursor_flashing
+	
+	call	update_and_display_wizards_names
 	
 	call	REPRODUCE_EFECTO
 	
@@ -3725,7 +3735,7 @@ init_vars:
 	
 	ld		hl,shop_coins
 	IF DEBUG_MODE==0
-	ld		a,10;0xe6;0x38					;824 dec = 0x0338 hex
+	ld		a,100;0xe6;0x38					;824 dec = 0x0338 hex
 	ENDIF
 	IF DEBUG_MODE==1
 	ld		a,200
