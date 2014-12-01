@@ -2021,6 +2021,17 @@ hide_cursor_sprites:
 	ld 		bc,2*4;
 	call 	0x005c		;copia a memoria de video
 	
+	
+	call	hide_player_flag
+	
+	ret
+	
+	
+	
+	
+	
+	
+hide_player_flag:	
 	;hide tower flags
 	ld		a,193
 	ld		[flags_fx_struct+5],a
@@ -2030,7 +2041,7 @@ hide_cursor_sprites:
 	ld		hl,flags_fx_struct+5
 	ld		bc,4*2
 	ld		de,SPRATR + (13*4)
-	call	0x05c
+	call	0x05c	
 	
 	ret
 	

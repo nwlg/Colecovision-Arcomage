@@ -707,6 +707,13 @@ battle_ends_resolution:
 	ld		b,SFX_SHOPACTION
 	call	INICIA_EFECTO
 	
+	
+	ld		a,[player_tower_height]
+	and		a
+	jr		nz,battle_ends_resolution_beforedelay
+	call	hide_player_flag	
+	
+battle_ends_resolution_beforedelay:	
 	ld		b,10
 battle_ends_resolution_delay:
 	push	bc
@@ -740,6 +747,7 @@ battle_ends_resolution_delay:
 	
 	pop		bc
 	djnz	battle_ends_resolution_delay
+	
 	
 	call	wait_press_space
 	;/////////////////
