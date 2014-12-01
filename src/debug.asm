@@ -9,17 +9,34 @@ check_if_cheat_key_pressed:
 	ld		[cpu_tower_height],a
 	xor		a
 	ld		[cpu_wall_height],a						;FATALITY!!! lol!
-	jr		check_if_cheat_key_pressed_end
+	jr		z,check_if_cheat_key_pressed_KEY_3
 
 check_if_cheat_key_pressed_KEY_2:
 	ld		hl,KEY_2
 	call	get_keyboard
 	and		a
-	jr		z,check_if_cheat_key_pressed_end
+	jr		z,check_if_cheat_key_pressed_KEY_3
 
 	ld		a,1
 	ld		[background_fx_struct+1],a				;background fx begins
+	jr		z,check_if_cheat_key_pressed_end
 
+check_if_cheat_key_pressed_KEY_3:
+	ld		hl,KEY_3
+	call	get_keyboard
+	and		a
+	jr		z,check_if_cheat_key_pressed_end
+
+	ld		a,[show_debug_vars]
+	and		a
+	jr		nz,check_if_cheat_key_pressed_KEY_3_reset_debug_vars
+	inc		a
+	ld		[show_debug_vars],a
+	jr		check_if_cheat_key_pressed_end
+check_if_cheat_key_pressed_KEY_3_reset_debug_vars:
+	xor		a
+	ld		[show_debug_vars],a
+	
 
 check_if_cheat_key_pressed_end:
 

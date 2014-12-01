@@ -257,6 +257,8 @@ KEY_LEFT		equ 0x1008
 KEY_SPACE		equ 0x0108
 KEY_1			equ 0x0200
 KEY_2			equ 0x0400
+KEY_3			equ 0x0800
+
 
 ;------------------------
 ;original from Ramones (http://karoshi.auic.es/index.php?topic=628.0)
@@ -1493,7 +1495,11 @@ battle_main_after_render_right_card:
 	
 
 	IF DEBUG_MODE==1
+	ld		a,[show_debug_vars]
+	and		a
+	jr		z,battle_main_afterdisplayingdebugvalues
 	call	debug_display_counters
+battle_main_afterdisplayingdebugvalues:	
 	call	check_if_cheat_key_pressed
 	ENDIF	
 
