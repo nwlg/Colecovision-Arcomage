@@ -70,7 +70,7 @@ flags_fx_init:
 
 
 
-
+;TODO: I am sure I can refactor this and make it more compact
 ;[player_tower_height] and [cpu_tower_height] are taken to calculate y sprites position
 ;returns 	hl   h=Y left flag		l=Y right flag
 calc_flags_location_on_screen:
@@ -78,11 +78,11 @@ calc_flags_location_on_screen:
 	ld		a,[player_tower_height]
 	and		a
 	jr		z,calc_flags_location_on_screen_left_over
-	dec		a
+
 	ld		hl,tmp_buffer2
 	call	binbcd
-	;call	calc_tower_wall
-	ld		a,[tmp_buffer2]
+
+	ld		a,[tmp_buffer2]	
 	ld		b,a
 	ld		a,9*8						;base (when 0)	
 
@@ -95,7 +95,7 @@ calc_flags_location_on_screen_after_left:
 	ld		a,[cpu_tower_height]
 	and		a
 	jr		z,calc_flags_location_on_screen_right_over		
-	dec		a
+
 	push	hl
 	ld		hl,tmp_buffer2
 	call	binbcd

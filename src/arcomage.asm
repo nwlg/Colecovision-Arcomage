@@ -2788,6 +2788,8 @@ apply_card_effects_special_card:
 
 	ld		a,1						;ret a=1 , card applied
 
+	call	update_Y_flags_coord
+
 	ret
 
 
