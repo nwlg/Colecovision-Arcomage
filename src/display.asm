@@ -1,4 +1,260 @@
 
+flags_fx_init:
+	ld		h,FLAG_SCENE_LIST_SIZE
+	ld		l,3
+	call	rand_max
+		
+	ld		ix,flags_fx_struct
+	;scene index flag1,scene index flag2,counterflag1,counterflag2,maxcounter,flag1spr1 4 bytes sprattrb,flag1 spr2 4 bytes sprattrb,flag2 spr1/2 4+4
+	;		0					1				2			3			4		5 6 7 8 					9 10 11 12					13 14 15 16     17 18 19 20
+	ld		[ix],a
+	xor		a
+	ld		[ix+1],a
+	
+	;from index, set scene
+	ld		a,[ix]
+	ld		hl,flag_scene
+	ld		b,0
+	ld		c,a
+	add		hl,bc
+	ld		a,[hl]
+	ld		[ix+7],a
+[4]	inc		a
+	ld		[ix+11],a
+	
+	ld		hl,flag_scene	
+	ld		a,[hl]
+	ld		[ix+15],a
+[4]	inc		a
+	ld		[ix+19],a
+	
+	
+	;max counter
+	ld		a,10
+	ld		[ix+4],a
+	ld		[ix+2],a
+	dec		a
+	dec		a
+	ld		[ix+3],a
+
+	;x coord , it'sfixed!
+	ld		a,0
+	ld		[ix+6],a
+	ld		[ix+10],a
+	ld		a,240
+	ld		[ix+14],a
+	ld		[ix+18],a
+
+	;y coord
+	call	calc_flags_location_on_screen
+	ld		[ix+5],h
+	ld		[ix+9],h
+	ld		[ix+13],l
+	ld		[ix+17],l
+
+	;color
+	ld		a,8
+	ld		[ix+8],a
+	ld		a,10
+	ld		[ix+16],a
+	ld		a,15
+	ld		[ix+12],a
+	ld		a,14
+	ld		[ix+20],a
+	
+	call	set_update_towerflag_flag
+	
+	ret
+
+
+
+
+
+
+;[player_tower_height] and [cpu_tower_height] are taken to calculate y sprites position
+;returns 	hl   h=Y left flag		l=Y right flag
+calc_flags_location_on_screen:
+	;player tower
+	ld		a,[player_tower_height]
+	and		a
+	jr		z,calc_flags_location_on_screen_left_over
+	dec		a
+	ld		hl,tmp_buffer2
+	call	binbcd
+	;call	calc_tower_wall
+	ld		a,[tmp_buffer2]
+	ld		b,a
+	ld		a,9*8						;base (when 0)	
+
+[3]	sla		b	
+	sub		b							;a=a-b
+	ld		h,a							;save Y left coord on h
+
+calc_flags_location_on_screen_after_left:
+	;cpu_tower
+	ld		a,[cpu_tower_height]
+	and		a
+	jr		z,calc_flags_location_on_screen_right_over		
+	dec		a
+	push	hl
+	ld		hl,tmp_buffer2
+	call	binbcd
+	;call	calc_tower_wall
+	ld		a,[tmp_buffer2]
+	pop		hl
+	ld		b,a
+	ld		a,9*8						;base (when 0)	
+	
+[3]	sla		b
+	sub		b							;a=a-b
+	ld		l,a							;save Y right coord on h
+	ret
+
+calc_flags_location_on_screen_left_over:
+	ld		h,193
+	jr		calc_flags_location_on_screen_after_left
+	
+calc_flags_location_on_screen_right_over:
+	ld		l,193
+	ret
+
+
+
+
+
+
+
+;a current index
+;ret
+;a next index
+next_flag_scene:
+	cp		FLAG_SCENE_LIST_SIZE
+	jr		z,next_flag_scene_reset
+	inc		a
+	ret
+next_flag_scene_reset:
+	xor		a
+	ret
+
+
+
+
+
+
+
+update_towerflags_fx:
+	ld		ix,flags_fx_struct
+	;scene index flag1,scene index flag2,counterflag1,counterflag2,maxcounter,flag1spr1 4 bytes sprattrb,flag1 spr2 4 bytes sprattrb,flag2 spr1/2 4+4
+	;		0					1				2			3			4		5 6 7 8 					9 10 11 12					13 14 15 16     17 18 19 20
+	dec		[ix+2]
+	jr		nz,update_towerflags_fx_update_flag2
+	;update flag1
+	;reset counter
+	ld		a,[ix+4]
+	ld		[ix+2],a
+	;next scene
+	ld		a,[ix]
+	call	next_flag_scene
+	ld		[ix],a
+;TODO: should be called as routine?	 1
+	ld		hl,flag_scene
+	ld		b,0
+	ld		c,a
+	add		hl,bc
+	ld		a,[hl]
+;TODO: end
+	ld		[ix+7],a
+[4]	inc		a
+	ld		[ix+11],a
+	
+	call	set_update_towerflag_flag
+
+update_towerflags_fx_update_flag2:
+	ld		a,[JIFFY]
+	and		a
+	ret		z											;sometimes lose counting in order to make it unsynchronized 
+	dec		[ix+3]
+	ret		nz
+	;update flag2
+	;reset counter
+	ld		a,[ix+4]
+	ld		[ix+3],a
+	;next scene	
+	ld		a,[ix+1]
+	call	next_flag_scene
+	ld		[ix+1],a
+;TODO: should be called as routine?	 2
+	ld		hl,flag_scene
+	ld		b,0
+	ld		c,a
+	add		hl,bc
+	ld		a,[hl]
+;TODO: end
+	ld		[ix+15],a
+[4]	inc		a
+	ld		[ix+19],a
+
+	call	set_update_towerflag_flag
+
+	ret
+
+
+
+
+
+
+set_update_towerflag_flag:
+	ld		a,[dump_flags]
+	or		00010000b					;on update
+	ld		[dump_flags],a
+	ret
+
+
+
+
+
+
+update_Y_flags_coord:
+	call	calc_flags_location_on_screen
+	;returns 	hl   h=Y left flag		l=Y right flag
+	ld		a,h
+	ld		[flags_fx_struct+5],a
+	ld		[flags_fx_struct+9],a
+	ld		a,l
+	ld		[flags_fx_struct+13],a
+	ld		[flags_fx_struct+17],a
+	
+	call	set_update_towerflag_flag
+	
+	ret
+
+
+
+
+
+
+;TODO: think if we can avoid to do it for every single  frame
+display_towerflags_fx:
+	ld		a,[dump_flags]
+	bit		4,a
+	ret		z
+	
+	ld		hl,flags_fx_struct+5
+	ld		bc,4*4
+	ld		de,SPRATR + (13*4)
+	call	0x05c
+	
+	ld		a,[dump_flags]
+	and		11101111b					;off update
+	ld		[dump_flags],a	
+
+	ret
+
+
+
+
+
+
 ;a= BFX0 || BFX1
 ;BFX0 perseids
 ;BFX1 thunder
@@ -11,32 +267,20 @@ background_fx_init:
 	ret
 background_fx_init_BFX0
 	xor		a
-	ld		[background_fx_struct+1],a					;state 0
+	ld		ix,background_fx_struct
+	ld		[ix+1],a					;state 0
 	ld		a,5										;ticks per scene
-	ld		[background_fx_struct+2],a					;counter
-	ld		[background_fx_struct+3],a					;max counter
+	ld		[ix+2],a					;counter
+	ld		[ix+3],a					;max counter
 
 	;a=5
-	ld		[background_fx_struct+7],a					;color spr1
+	ld		[ix+7],a					;color spr1
 	ld		a,15
-	ld		[background_fx_struct+11],a					;color spr2
+	ld		[ix+11],a					;color spr2
 
-
-	/*
-	;spr1 (7)
-	;spr2 (8)
-	ld		[background_fx_struct+7],a					;color spr1
-	ld		a,193
-	ld		[background_fx_struct+4],a					;Y, hidden ... X (and Y) will be placed for state 1
-	ld		[background_fx_struct+8],a					;spr2 Y
-	ld		a,28										;spr1(first scene 7*4)
-	ld		[background_fx_struct+6],a
-	ld		a,14
-	ld		[background_fx_struct+11],a					;color spr2
-	ld		a,32
-	ld		[background_fx_struct+10],a					;spr2(first scene) 8*4 
-*/
 	ret
+
+
 
 
 
@@ -115,17 +359,17 @@ update_background_fx_BFX0_st3:
 update_background_fx_BFX0_st4:	
 	;scene and location
 	ld		a,48										;spr2 scene
-	ld		[background_fx_struct+10],a
+	ld		[ix+10],a
 	ld		a,193
-	ld		[background_fx_struct+4],a					;spr1 Y hidden 
+	ld		[ix+4],a					;spr1 Y hidden 
 
 	ld		a,5
 	
 update_background_fx_end:
-	ld		[background_fx_struct+1],a					;set next state
+	ld		[ix+1],a					;set next state
 	;update counter
-	ld		a,[background_fx_struct+3]	
-	ld		[background_fx_struct+2],a					;reset counter to max count
+	ld		a,[ix+3]	
+	ld		[ix+2],a					;reset counter to max count
 
 	ret
 
@@ -181,7 +425,9 @@ get_random_background_position:
 	ld		h,31
 	ld		l,31
 	call	rand_max
-
+	
+	add		8				;avoid y top
+	
 	ld		l,a
 	pop		af
 	bit		0,a
@@ -1748,7 +1994,8 @@ display_cursor_color_end:
 
 	ret
 
-;hide cursor sprites and fx	
+;TODO:rename!!!
+;hide cursor sprites and some fx	
 hide_cursor_sprites:
 	ld		ix,cursor_sprites_attr
 	ld		a,193
@@ -1774,8 +2021,16 @@ hide_cursor_sprites:
 	ld 		bc,2*4;
 	call 	0x005c		;copia a memoria de video
 	
-
-
+	;hide tower flags
+	ld		a,193
+	ld		[flags_fx_struct+5],a
+	ld		[flags_fx_struct+5+4],a
+	
+	ld		hl,flags_fx_struct+5
+	ld		bc,4*4
+	ld		de,SPRATR + (13*4)
+	call	0x05c
+	
 	ret
 	
 	
@@ -3182,7 +3437,7 @@ load_battle_screen:
 load_sprites:
 	ld 		hl,sprt_play					;first sprite
 	ld 		de,SPRTBL
-	ld 		bc,3*2*32 + 32	+ (6*32)				;16x16
+	ld 		bc,3*2*32 + 32	+ (6*32) + (6*32)				;16x16
 	call 	0x005c							;copy to video memory
 
 	;default colors

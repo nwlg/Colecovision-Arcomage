@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -1337,6 +1337,8 @@ battle_common_setup:
 	or		00000101b					;set new flags
 	ld		[dump_flags],a
 	
+	call	flags_fx_init				;will set the update flag too
+	
 	call	ENASCR
 	
 	ret
@@ -1407,6 +1409,7 @@ battle_main_loop_turn_check_end:
 	
 	call	update_background_fx
 	
+	call	update_towerflags_fx
 	
 	halt								;vdp int after painting screen (dump)
 
@@ -1471,8 +1474,11 @@ battle_main_after_render_right_card:
 	call	display_player_hand						;TODO: without this sometimes is now properly rendered
 													;I definitely need to refactor the battle main loop
 													;following Jon Cortazar advice 
+	call	display_towerflags_fx
 
 	call	check_if_battle_ends
+
+	
 
 	IF DEBUG_MODE==1
 	call	debug_display_counters
@@ -3080,6 +3086,7 @@ add_integer_value_just_wall_done_2:
 	or		0x04
 	ld		[dump_flags],a
 
+	call	update_Y_flags_coord
 
 	ld		a,1						;ret a=1 , card applied
 						

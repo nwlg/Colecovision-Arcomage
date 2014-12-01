@@ -35,8 +35,9 @@ cursor_sprites_attr:	equ	cursor_data				+ 2; 6*4 (6 spr x 4 attribs)
 tinymage_eyes_struct:   equ	cursor_sprites_attr		+ 6*4; 2 (tinymage_eyes_struct = color , tinymage_eyes_struct+1=delay counter)
 cursor_flash_struct:	equ	tinymage_eyes_struct	+ 2; 2 (cursor_flash_struct = state , cursor_flash_struct+1=delay counter)
 background_fx_struct:	equ	cursor_flash_struct		+ 2; 12 ;fxnumber, state, counter, max_counter, 4 bytes attr spr1, 4 bytes att spr2 
+flags_fx_struct:		equ	background_fx_struct	+12; 21 ;scene index flag1,scene index flag2,counterflag1,counterflag2,maxcounter,flag1spr1 4 bytes sprattrb,flag1 spr2 4 bytes sprattrb,flag2 spr1/2 4+4
 
-turn:					equ	background_fx_struct	+ 12;1	;0=player,1=cpu
+turn:					equ	flags_fx_struct			+ 21;1	;0=player,1=cpu
 prev_turn:				equ	turn					+ 1	;1	;0=player,1=cpu
 play_again:				equ	prev_turn				+ 1
 forced_to_drop:			equ	play_again				+ 1	;0 not forced , 1 forced
@@ -132,6 +133,7 @@ dump_flags:				equ	background_right		+ 6*6;1
 ;0x2->right card
 ;0x4->towers and walls
 ;0x8->show discarded flag on right card
+;0x10->update tower flags fx
 ;shop
 ;0x1->card detail
 ;0x2->topcards
