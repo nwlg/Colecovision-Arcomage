@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -729,6 +729,10 @@ battle_ends_resolution_delay:
 	halt
 	halt
 	halt
+
+	call	update_debris_status_and_scenes
+	call	display_debris_fx	
+
 	halt
 	halt
 
@@ -740,10 +744,14 @@ battle_ends_resolution_delay:
 	halt
 	halt
 	halt
-	halt
-	halt
-	halt
 	
+	call	update_debris_status_and_scenes
+	call	display_debris_fx	
+
+	halt
+	halt
+	halt
+
 	
 	pop		bc
 	djnz	battle_ends_resolution_delay

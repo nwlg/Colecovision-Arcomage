@@ -24,7 +24,7 @@ update_and_display_wizards_names:
 	dec		[hl]
 	ret		nz
 
-	ld		a,25
+	ld		a,15						;max period counter
 	ld		[hl],a						;refresh counter
 	
 	ld		a,[turn]
@@ -193,7 +193,7 @@ flags_fx_init:
 	
 	
 	;max counter
-	ld		a,10
+	ld		a,10											;Max flag period
 	ld		[ix+4],a
 	ld		[ix+2],a
 	dec		a
