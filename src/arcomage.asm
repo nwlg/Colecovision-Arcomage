@@ -258,7 +258,7 @@ KEY_SPACE		equ 0x0108
 KEY_1			equ 0x0200
 KEY_2			equ 0x0400
 KEY_3			equ 0x0800
-
+KEY_4			equ 0x1000
 
 ;------------------------
 ;original from Ramones (http://karoshi.auic.es/index.php?topic=628.0)
@@ -1365,6 +1365,8 @@ battle_common_setup:
 	or		00000101b					;set new flags
 	ld		[dump_flags],a
 	
+	call	init_debris_structs
+	
 	call	flags_fx_init				;will set the update flag too
 	
 	call	set_enemy_name_for_later_flashing_use	
@@ -1440,6 +1442,8 @@ battle_main_loop_turn_check_end:
 	call	update_background_fx
 	
 	call	update_towerflags_fx
+	
+	call	update_debris_status_and_scenes
 	
 	halt								;vdp int after painting screen (dump)
 
@@ -1537,6 +1541,8 @@ battle_main_loop_delay_2:
 	call	update_cursor_flashing
 	
 	call	update_and_display_wizards_names
+	
+	call	display_debris_fx
 	
 	call	REPRODUCE_EFECTO
 	
@@ -2806,6 +2812,8 @@ apply_card_effects_special_card:
 
 	ld		a,1						;ret a=1 , card applied
 
+	call	fire_debris_fx
+
 	call	update_Y_flags_coord
 
 	ret
@@ -2836,6 +2844,9 @@ apply_card_effects:
 	
 	
 apply_card_effects_enough_resources:
+
+	call	capture_main_playing_vars_values
+
 	pop		af
 
 	call	get_card_address														;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -3126,9 +3137,471 @@ add_integer_value_just_wall_done_2:
 
 	call	update_Y_flags_coord
 
+	call	fire_debris_fx
+
 	ld		a,1						;ret a=1 , card applied
 						
 	ret
+
+
+
+
+
+
+
+
+;TODO: reusing shop_topcards_template to hold previous values
+;Uses shop_topcards_template to store towers,walls and big counters values before card effects being applied
+capture_main_playing_vars_values:
+	ld		hl,shop_topcards_template
+	
+	ld		a,[player_tower_height]
+	ld		[hl],a
+	inc		hl
+
+	ld		a,[cpu_tower_height]
+	ld		[hl],a
+	inc		hl
+
+	ld		a,[player_wall_height]
+	ld		[hl],a
+	inc		hl
+
+	ld		a,[cpu_wall_height]
+	ld		[hl],a
+	inc		hl
+
+	ld		a,[player_dungeon_value]
+	ld		[hl],a
+	inc		hl
+
+	ld		a,[cpu_dungeon_value]
+	ld		[hl],a
+	inc		hl
+	
+	ld		a,[player_magic_value]
+	ld		[hl],a
+	inc		hl
+
+	ld		a,[cpu_magic_value]
+	ld		[hl],a
+	inc		hl
+
+	ld		a,[player_quarry_value]
+	ld		[hl],a
+	inc		hl
+	
+	ld		a,[cpu_quarry_value]
+	ld		[hl],a
+
+	ret
+
+
+
+
+
+
+;TODO: optimize and reduce
+;compares previous main vars on shop_topcards_template with the current values. If something is different and effect will be triggered
+fire_debris_fx:
+	ld		hl,shop_topcards_template
+	ld		b,[hl]
+	ld		a,[player_tower_height]
+	cp		b
+	jr		c,fire_debris_fx_pt
+	
+fire_debris_fx_step1:	
+	inc		hl
+	ld		b,[hl]
+	ld		a,[cpu_tower_height]
+	cp		b
+	jr		c,fire_debris_fx_ct
+
+fire_debris_fx_step2:
+	inc		hl
+	ld		b,[hl]
+	ld		a,[player_wall_height]
+	cp		b
+	jr		c,fire_debris_fx_pw
+
+fire_debris_fx_step3:
+	inc		hl
+	ld		b,[hl]
+	ld		a,[cpu_wall_height]
+	cp		b
+	jr		c,fire_debris_fx_cw
+
+;--------------
+fire_debris_fx_step4:
+	inc		hl
+	ld		b,[hl]
+	ld		a,[player_dungeon_value]
+	cp		b
+	jr.		c,fire_debris_fx_pd
+	
+fire_debris_fx_step5:	
+	inc		hl
+	ld		b,[hl]
+	ld		a,[cpu_dungeon_value]
+	cp		b
+	jr.		c,fire_debris_fx_cd
+
+fire_debris_fx_step6:
+	inc		hl
+	ld		b,[hl]
+	ld		a,[player_magic_value]
+	cp		b
+	jr.		c,fire_debris_fx_pm
+
+fire_debris_fx_step7:
+	inc		hl
+	ld		b,[hl]
+	ld		a,[cpu_magic_value]
+	cp		b
+	jr.		c,fire_debris_fx_cm
+
+fire_debris_fx_step8:
+	inc		hl
+	ld		b,[hl]
+	ld		a,[player_quarry_value]
+	cp		b
+	jr.		c,fire_debris_fx_pq
+
+fire_debris_fx_step9:
+	inc		hl
+	ld		b,[hl]
+	ld		a,[cpu_quarry_value]
+	cp		b
+	jr.		c,fire_debris_fx_cq
+
+	ret
+
+;---------------------------
+
+fire_debris_fx_pt:
+	push	hl
+	ld		hl,debris_fx_struct
+	ld		a,1
+	ld		[hl],a
+	
+	xor		a
+	call	get_y_debris_and_first_scene_fx
+	ld		[debris_fx_spr_struct],a					;Y
+	ld		a,b
+	ld		[debris_fx_spr_struct+2],a					;scene
+	
+	pop		hl
+	jr.		fire_debris_fx_step1
+
+fire_debris_fx_ct:
+	push	hl
+	ld		hl,debris_fx_struct+1
+	ld		a,1
+	ld		[hl],a
+
+;	ld		a,1
+	call	get_y_debris_and_first_scene_fx
+	ld		[debris_fx_spr_struct+4],a
+	ld		a,b
+	ld		[debris_fx_spr_struct+6],a
+
+
+	pop		hl
+	jr.		fire_debris_fx_step2
+
+fire_debris_fx_pw:
+	push	hl
+	ld		hl,debris_fx_struct+2
+	ld		a,1
+	ld		[hl],a
+
+	ld		a,2
+	call	get_y_debris_and_first_scene_fx
+	ld		[debris_fx_spr_struct+8],a
+	ld		a,b
+	ld		[debris_fx_spr_struct+10],a
+
+
+	pop		hl
+	jr.		fire_debris_fx_step3
+
+fire_debris_fx_cw:
+	push	hl
+	ld		hl,debris_fx_struct+3
+	ld		a,1
+	ld		[hl],a
+
+	ld		a,3
+	call	get_y_debris_and_first_scene_fx
+	ld		[debris_fx_spr_struct+12],a
+	ld		a,b
+	ld		[debris_fx_spr_struct+14],a
+
+
+	pop		hl
+	jr.		fire_debris_fx_step4
+
+
+
+fire_debris_fx_pd:
+	push	hl
+	ld		hl,debris_fx_struct+4
+	ld		a,1
+	ld		[hl],a
+
+	ld		a,4
+	call	get_y_debris_and_first_scene_fx
+	ld		[debris_fx_spr_struct+16],a
+	ld		a,b
+	ld		[debris_fx_spr_struct+18],a
+
+
+	pop		hl
+	jr.		fire_debris_fx_step5
+
+fire_debris_fx_cd:
+	push	hl
+	ld		hl,debris_fx_struct+5
+	ld		a,1
+	ld		[hl],a
+	
+	ld		a,5
+	call	get_y_debris_and_first_scene_fx
+	ld		[debris_fx_spr_struct+20],a
+	ld		a,b
+	ld		[debris_fx_spr_struct+22],a
+
+	
+	pop		hl
+	jr.		fire_debris_fx_step6
+
+fire_debris_fx_pm:
+	push	hl
+	ld		hl,debris_fx_struct+6
+	ld		a,1
+	ld		[hl],a
+	
+	ld		a,6
+	call	get_y_debris_and_first_scene_fx
+	ld		[debris_fx_spr_struct+24],a
+	ld		a,b
+	ld		[debris_fx_spr_struct+26],a
+
+	
+	pop		hl
+	jr.		fire_debris_fx_step7
+	
+fire_debris_fx_cm:
+	push	hl
+	ld		hl,debris_fx_struct+7
+	ld		a,1
+	ld		[hl],a
+	
+	ld		a,7
+	call	get_y_debris_and_first_scene_fx
+	ld		[debris_fx_spr_struct+28],a
+	ld		a,b
+	ld		[debris_fx_spr_struct+30],a
+
+	
+	pop		hl
+	jr.		fire_debris_fx_step8
+
+fire_debris_fx_pq:
+	push	hl
+	ld		hl,debris_fx_struct+8
+	ld		a,1
+	ld		[hl],a
+
+	ld		a,8
+	call	get_y_debris_and_first_scene_fx
+	ld		[debris_fx_spr_struct+32],a
+	ld		a,b
+	ld		[debris_fx_spr_struct+34],a
+
+
+	pop		hl
+	jr.		fire_debris_fx_step9
+
+fire_debris_fx_cq:
+	push	hl										;TODO: ???really needed it?
+	ld		hl,debris_fx_struct+9
+	ld		a,1
+	ld		[hl],a
+
+	ld		a,9
+	call	get_y_debris_and_first_scene_fx
+	ld		[debris_fx_spr_struct+36],a
+	ld		a,b
+	ld		[debris_fx_spr_struct+38],a
+
+
+	pop		hl										;TODO: ???really needed it?
+
+	ret
+
+
+
+;a = position on array
+;ret a=initial Y, b=first scene
+get_y_debris_and_first_scene_fx:
+	
+	add		a,a
+	add		a,a								;a=a*4
+	ld		b,0
+	ld		c,a
+	ld		hl,debris_initial_values
+	add		hl,bc
+	ld		a,[hl]
+	inc		hl
+	inc		hl
+	ld		b,[hl]
+
+	ret
+
+
+
+
+
+
+DEBRIS_FX_MAX_COUNTER	equ	5
+
+
+init_debris_structs:
+
+	xor		a					;initial status
+	ld		hl,debris_fx_struct
+	ld		[hl],a
+	ld		d,h
+	ld		e,l
+	inc		de
+	ld		bc,9
+	ldir
+
+
+
+	ld		a,DEBRIS_FX_MAX_COUNTER				;initial counter
+	ld		hl,debris_fx_struct+10
+	ld		[hl],a
+	ld		d,h
+	ld		e,l
+	inc		de
+	ld		bc,9
+	ldir
+	
+
+	;debris_fx_spr_struct
+	ld		hl,debris_initial_values
+	ld		de,debris_fx_spr_struct
+	ld		bc,40
+	ldir
+
+	ld		b,10
+	ld		hl,debris_fx_spr_struct
+	ld		a,193
+init_debris_structs_loop:
+	ld		[hl],a
+[4]	inc		hl
+	djnz	init_debris_structs_loop
+
+
+	ret
+
+
+
+
+
+
+
+update_debris_status_and_scenes:
+
+	ld		b,10
+	ld		hl,debris_fx_struct+9
+	ld		de,debris_fx_spr_struct+(9*4)
+update_debris_status_and_scenes_walltower_loop:
+	push	bc
+	push	hl
+	push	de
+	call	update_walltowerbigcounters_debris_fx
+	pop		de
+	pop		hl
+	dec		hl								;next wall/tower
+[4]	dec		de
+	pop		bc
+	
+	djnz	update_debris_status_and_scenes_walltower_loop
+
+
+	ret
+
+
+
+
+;TODO: very similar to the previous routine ... think of making something smaller merging them
+;hl pointer to debris_fx_struct position
+;de pointer to debris_fx_spr_struct position
+;b plane
+;uses font_buffer as temp buffer (2 bytes) TODO: Change name!!!
+update_walltowerbigcounters_debris_fx:	
+	ld		a,b
+	ld		[font_buffer+2],a				;save postion number
+	ld		a,[hl]
+	and		a
+	ret		z								;status 0 , return
+	;update counter
+	ld		[font_buffer],hl				;save state position
+	ld		bc,0x0A
+	add		hl,bc							;hl points at counter
+	dec		[hl]
+	ret		nz								;didn't reach 0, ret!
+	
+	;0! update counter
+	ld		a,DEBRIS_FX_MAX_COUNTER
+	ld		[hl],a							;counter updated
+	;next state
+	ld		hl,[font_buffer]				;restore state pointer
+	ld		a,[hl]
+	inc		a
+	cp		6								;states 0,1,2,3,4
+	jr		nz,update_walltowerbigcounters_debris_fx_staterefresh
+	;5! , must be set to 0
+	ld		a,193
+	ld		[de],a							;hide it
+[2]	inc		de								;de pointing scene
+	ld		a,76							;first scene
+	ld		[de],a
+	xor		a								;next state ... 0 (off)
+	jr		update_walltowerbigcounters_debris_fx_end
+update_walltowerbigcounters_debris_fx_staterefresh:
+	push	af
+
+	;REFRESH Y coord
+	ld		a,[font_buffer+2]
+	dec		a
+	add		a,a
+	add		a,a								;a=a*4
+	ld		b,0
+	ld		c,a
+	push	hl
+	ld		hl,debris_initial_values
+	add		hl,bc
+	ld		a,[hl]
+	pop		hl
+	ld		[de],a							;Y refreshed
+
+[2]	inc		de								;de pointing at scene
+	ld		a,[de]
+	add		4
+	ld		[de],a							;spr1 new scene set!
+
+
+	pop		af								;restore next state
+update_walltowerbigcounters_debris_fx_end:
+	ld		[hl],a							;set new state
+
+	ret
+
+
 
 
 

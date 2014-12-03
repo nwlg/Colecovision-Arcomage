@@ -1,3 +1,14 @@
+display_debris_fx:
+
+	ld		hl,debris_fx_spr_struct
+	ld		de,SPRATR+(4*19)
+	ld		bc,40
+	call	0x5c
+
+
+	ret
+
+
 ;active wizard name will be flashing
 ;the other will stand still
 ;variables used 
@@ -393,7 +404,7 @@ display_towerflags_fx:
 	
 	ld		hl,flags_fx_struct+5
 	ld		bc,4*4
-	ld		de,SPRATR + (13*4)
+	ld		de,SPRATR + (13*4)			;13,14,15,16
 	call	0x05c
 	
 	ld		a,[dump_flags]
@@ -3601,7 +3612,7 @@ load_battle_screen:
 load_sprites:
 	ld 		hl,sprt_play					;first sprite
 	ld 		de,SPRTBL
-	ld 		bc,3*2*32 + 32	+ (6*32) + (6*32)				;16x16
+	ld 		bc,3*2*32 + 32	+ (6*32) + (6*32) + (4*32)		;16x16
 	call 	0x005c							;copy to video memory
 
 	;default colors

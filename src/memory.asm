@@ -36,8 +36,10 @@ tinymage_eyes_struct:   equ	cursor_sprites_attr		+ 6*4; 2 (tinymage_eyes_struct 
 cursor_flash_struct:	equ	tinymage_eyes_struct	+ 2; 2 (cursor_flash_struct = state , cursor_flash_struct+1=delay counter)
 background_fx_struct:	equ	cursor_flash_struct		+ 2; 12 ;fxnumber, state, counter, max_counter, 4 bytes attr spr1, 4 bytes att spr2 
 flags_fx_struct:		equ	background_fx_struct	+12; 21 ;scene index flag1,scene index flag2,counterflag1,counterflag2,maxcounter,flag1spr1 4 bytes sprattrb,flag1 spr2 4 bytes sprattrb,flag2 spr1/2 4+4
+debris_fx_struct:		equ	flags_fx_struct			+21; 20 ;ct1  ct2   cw1   cw2   c   c    c   c   c   c  x2 (status + counters)
+debris_fx_spr_struct:	equ	debris_fx_struct		+20; 4*4 +  6*4 = 16+24 = 40
 
-turn:					equ	flags_fx_struct			+ 21;1	;0=player,1=cpu
+turn:					equ	debris_fx_spr_struct	+ 56;1	;0=player,1=cpu
 prev_turn:				equ	turn					+ 1	;1	;0=player,1=cpu
 play_again:				equ	prev_turn				+ 1
 forced_to_drop:			equ	play_again				+ 1	;0 not forced , 1 forced
@@ -66,6 +68,7 @@ shop_filter:			equ	shop_coins				+ 2	;1	;0 all, 1 brown 2 blue 3 green
 shop_action:			equ	shop_filter				+ 1	;8	;action message
 shop_topcards_template:	equ	shop_action				+ 8 ;90
 shop_flashing_flags_counter:	equ	shop_topcards_template	+ 90;1	
+
 
 mmenu_option:			equ	shop_flashing_flags_counter	+ 1	;1	;0-first,..
 
