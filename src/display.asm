@@ -1187,11 +1187,26 @@ display_player_battle_quest_wins:
 	
 	pop		af
 	ld		hl,tmp_buffer3
-	call	calc_two_digits_counter_dest_hl
+	
+	call	binbcd_3digits
+	ld		hl,tmp_buffer3
+	ld		a,ASC_0
+	add		a,[hl]
+	ld		[hl],a
+	inc		hl
+	ld		a,ASC_0
+	add		a,[hl]
+	ld		[hl],a
+	inc		hl
+	ld		a,ASC_0
+	add		a,[hl]
+	ld		[hl],a
+	
+	;call	calc_two_digits_counter_dest_hl
 	;tmp_buffer3 and tmp_buffer3+1 contains number of coins
 	ld		hl,tmp_buffer3
 	ld		de,NAMTBL+(12*32)+22
-	ld		bc,2
+	ld		bc,3
 	call	0x005c	
 	halt
 
