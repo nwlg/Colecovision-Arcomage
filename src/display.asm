@@ -216,7 +216,7 @@ flags_fx_init:
 	ld		[ix+17],l
 
 	;color
-	ld		a,8
+	ld		a,9
 	ld		[ix+8],a
 	ld		a,10
 	ld		[ix+16],a
@@ -398,18 +398,20 @@ update_Y_flags_coord:
 
 ;TODO: think if we can avoid to do it for every single  frame
 display_towerflags_fx:
-	ld		a,[dump_flags]
-	bit		4,a
-	ret		z
+	;always
+	;ld		a,[dump_flags]
+	;bit		4,a
+	;ret		z
 	
 	ld		hl,flags_fx_struct+5
 	ld		bc,4*4
 	ld		de,SPRATR + (13*4)			;13,14,15,16
 	call	0x05c
 	
-	ld		a,[dump_flags]
-	and		11101111b					;off update
-	ld		[dump_flags],a	
+	;always
+	;ld		a,[dump_flags]
+	;and		11101111b					;off update
+	;ld		[dump_flags],a	
 
 	ret
 
@@ -729,6 +731,10 @@ display_quit_cursor_draw:
 	call	0x005c
 	
 	ret
+	
+	
+	
+	
 	
 display_quit_dialog:
 	;TODO: routine1, 2 and routine3 are similar
@@ -1104,6 +1110,7 @@ ret_address_2:
 	
 display_title_screen_loop:	
 	halt	
+	
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
@@ -3593,7 +3600,7 @@ shop_load_screen:
 
 
 load_battle_screen:
-
+;TODO: it can be done in at once!
 	ld		hl,battle_screen
 	ld		de,graphics_buffer
 	call	unpack
@@ -3677,6 +3684,7 @@ screen2x16:
 ;- screen 2
 	ld a,2
 	call 0x005f
+
 
 	ld b,0xe2
 ;ld b,0xe3 

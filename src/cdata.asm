@@ -236,6 +236,8 @@ story_mode_title_txt:
 combat_finished_txt:
 	db	15,"COMBAT FINISHED"
 
+
+/*
 ;Enemies definitions
 quest_enemy_list_ptr:
 	dw	enemy1_name
@@ -258,16 +260,48 @@ quest_enemy_list_ptr:
 	dw	deck_massive_damage
 	dw	enemy10_name
 	dw	deck_massive_damage
-	
+*/
+
+;Enemies definitions
+quest_enemy_list_ptr:
+	dw	enemy1_name
+	dw	deck_enhaced
+;	dw	deck_combo_card_easy
+	dw	enemy2_name
+	dw	deck_combo_card_easy
+;	dw	deck_combo_card_mild
+	dw	enemy3_name
+	dw	deck_tactics_2
+;	dw	deck_tricky_moderated
+	dw	enemy4_name
+	dw	deck_long_turn_hard
+;	dw	deck_long_turn_mild
+	dw	enemy5_name
+	dw	deck_advanced
+;	dw	deck_tower_killer
+	dw	enemy6_name
+	dw	deck_crippling
+;	dw	deck_bloody_wall
+	dw	enemy7_name
+	dw	deck_bloody_wall_hard
+;	dw	deck_skyscraper
+	dw	enemy8_name
+	dw	deck_tower_killer_hard
+;	dw	deck_massive_damage
+	dw	enemy9_name
+	dw	deck_skyscraper
+;	dw	deck_massive_damage
+	dw	enemy10_name
+	dw	deck_massive_damage
 	
 enemy1_name:
-	db	5,"RAGUN"
+	db	6,0,"RAGUN"
 enemy2_name:
 	db	6,"WARDEN"
 enemy3_name:
 	db	6,"THALOS"
 enemy4_name:
-	db	4,"RAHI"
+	db	5," RAHI"
 enemy5_name:
 	db	6,"LINMER"
 enemy6_name:
@@ -282,7 +316,7 @@ enemy10_name:
 	db	6,"MREVIL"
 
 
-
+/*
 ;Enemies training definitions
 training_enemy_l1_list_ptr:								;l1 - 40 cards
 	dw	deck_damage_to_tower
@@ -365,6 +399,136 @@ deck_tricky_moderated:
 deck_long_turn_mild:
 	db	2,20
 	db	1,2,12,13,34,35,38,69,72,75,4,5,11,15,24,46,58,71,86,88	
+	
+deck_tower_killer:
+	db	0,31
+	db	4,5,17,27,30,33,35,37,38,40,42,44,46,47,49,50,53,54,61,65,66,71,72,74,75,78,79,81,90,91,100
+	
+deck_bloody_wall:
+	db	1,31
+	db	2,5,19,20,23,25,26,31,32,33,34,35,40,41,46,48,49,52,54,56,57,58,60,61,75,77,78,80,90,93,96
+	
+deck_skyscraper:
+	db	2,30
+	db	0,1,2,5,21,22,23,24,25,27,28,34,41,43,46,47,48,49,50,55,56,58,59,61,62,63,67,68,81,92
+	
+
+deck_tower_killer_hard:
+	db	0,36
+	db	5,13,17,26,27,30,33,35,37,38,40,42,44,46,47,49,50,52,53,54,61,65,66,67,71,72,74,75,78,79,81,90,91,96,99,100
+	
+deck_bloody_wall_hard:
+	db	1,36
+	db	2,5,19,20,23,25,26,31,32,33,34,35,40,41,46,48,49,52,54,56,57,58,60,61,75,77,78,80,86,88,90,92,93,95,96,99
+	
+deck_world:
+	db	2,102
+	db	0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101
+
+*/
+
+
+
+;Enemies training definitions
+training_enemy_l1_list_ptr:								;l1 - 40 cards
+	dw	deck_shitty
+	dw	deck_damage_to_tower
+	dw	deck_defensive
+;	dw	deck_tactics
+;	dw	deck_damage_to_tower
+;	dw	deck_defensive	
+training_enemy_l2_list_ptr:								;l2  41-60
+	dw	deck_tactics
+	dw	deck_complex_to_manage
+	dw	deck_world
+;	dw	deck_complex_to_manage
+;	dw	deck_enhaced
+;	dw	deck_tactics_2
+
+training_enemy_l3_list_ptr:								;l3	 61-80
+	dw	deck_long_turn_mild
+	dw	deck_tricky
+	dw	deck_combo_card_mild
+;	dw	deck_advanced
+;	dw	deck_crippling
+;	dw	deck_combo_card_hard
+
+training_enemy_l4_list_ptr:								;l4	81-
+	dw	deck_combo_card_hard
+	dw	deck_bloody_wall
+	dw	deck_tower_killer
+;	dw	deck_tricky
+;	dw	deck_massive_damage
+;	dw	deck_massive_damage
+
+
+deck_shitty:
+	db	0,30																							;background number, number of cards
+	db	0,1,2,3,6,8,9,10,11,12,13,14,16,29,34,36,37,39,63,64,68,69,70,71,73,76,77,81,97,98 
+	
+deck_damage_to_tower:
+	db	1,34																							;background number, number of cards
+	db	0,1,2,3,6,8,9,10,11,12,13,14,16,29,34,36,37,39,63,64,68,69,70,71,73,76,77,81,97,98,30,35,40,75
+
+deck_defensive:
+	db	2,33
+	db	0,1,2,3,6,8,9,10,11,12,13,14,16,29,34,36,37,39,63,64,68,69,70,71,73,76,77,81,97,98,15,22,43
+	
+deck_tactics:
+	db	2,33
+	db	0,1,2,3,6,8,9,10,11,12,13,14,16,29,34,36,37,39,63,64,68,69,70,71,73,76,77,81,97,98,7,47,92
+
+deck_complex_to_manage:
+	db	0,47
+	db	3,5,6,9,10,11,12,13,14,15,16,19,20,21,28,29,30,31,35,36,37,40,41,46,49,50,53,63,64,68,70,71,73,75,76,77,80,81,82,83,84,85,87,97,98,99,101
+	
+deck_enhaced:
+	db	1,48
+	db	3,5,11,12,13,14,15,16,19,21,22,23,24,28,30,32,35,36,37,40,42,43,50,51,53,54,63,64,65,68,71,73,75,76,78,80,82,83,84,85,86,87,88,93,94,98,99,101
+	
+deck_tactics_2:
+	db	2,47
+	db	5,6,9,10,11,12,14,15,16,19,20,21,28,29,30,31,35,36,40,41,46,49,50,53,63,64,68,70,73,75,76,77,80,81,82,83,84,85,87,97,98,99,101,7,38,47,92
+	
+deck_advanced:
+	db	0,46
+	db	1,4,5,6,7,10,12,17,18,19,20,21,23,24,28,31,32,41,43,44,45,46,47,49,50,51,53,54,55,65,73,76,78,79,81,82,83,84,85,87,89,90,91,92,98,101
+	
+deck_crippling:
+	db	1,46
+	db	0,1,4,5,7,10,14,16,17,18,20,23,24,25,26,28,30,31,33,41,43,44,45,46,47,49,50,51,53,54,55,65,68,73,78,79,81,82,83,86,87,88,92,94,98,101
+	
+deck_combo_card_hard:
+	db	2,26
+	db	5,10,20,21,22,24,26,27,31,32,49,51,54,56,57,59,60,67,77,84,91,92,93,94,95,101
+	
+deck_tricky:
+	db	0,37
+	db	1,2,4,5,7,13,16,17,18,20,26,27,31,33,34,35,38,42,44,45,47,50,53,55,59,60,66,67,72,81,87,89,92,93,94,95,99
+	
+deck_massive_damage:
+	db	1,25
+	db	2,10,17,18,21,24,26,27,31,50,52,59,61,67,79,81,86,87,88,89,93,94,95,99,100
+	
+deck_combo_card_easy:
+	db	2,27
+	db	1,5,6,10,20,22,29,30,31,40,41,45,46,49,51,54,64,65,70,73,74,77,80,81,84,85,97
+	
+deck_combo_card_mild:
+	db	0,33
+	db	1,5,10,18,20,21,22,24,28,29,30,31,32,40,41,46,49,50,53,54,56,57,62,64,65,77,80,81,92,97,98,99,101
+	
+deck_tricky_moderated:
+	db	1,30
+	db	1,2,4,5,7,13,14,20,24,26,31,33,34,35,38,45,47,50,51,53,55,59,66,69,72,87,89,92,94
+	
+deck_long_turn_mild:
+	db	2,20
+	db	1,2,12,13,34,35,38,69,72,75,4,5,11,15,24,46,58,71,86,88	
+	
+deck_long_turn_hard:
+	db	1,25
+	db	1,2,12,13,34,35,38,69,72,75,4,17,25,46,49,59,79,89,93,94,20,27,32,33,67
 	
 deck_tower_killer:
 	db	0,31

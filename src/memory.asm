@@ -134,9 +134,9 @@ dump_flags:				equ	background_right		+ 6*6;1
 ;battle
 ;0x1->left card
 ;0x2->right card
-;0x4->towers and walls
+;;;;;;;;0x4->towers and walls
 ;0x8->show discarded flag on right card
-;0x10->update tower flags fx
+;;;;;;;;;0x10->update tower flags fx
 ;shop
 ;0x1->card detail
 ;0x2->topcards

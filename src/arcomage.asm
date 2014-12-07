@@ -306,7 +306,7 @@ BEGIN:
 	call	setup_page3_activation
 
 	call 	screen2x16
-	
+		
 	call	display_title_screen
 	
 	call 	screen2x16
@@ -1457,11 +1457,11 @@ battle_main_loop_turn_check_end:
 
 	call	display_background_fx
 
-
-	;render battle background + towers + walls
-	ld		a,[dump_flags]
-	cp		0x04
-	jr		nz,battle_main_after_render_battle_background	;don't render battle background
+;always
+	;render battle background + towers + walls								;*************************************************************************************************************************************
+	;ld		a,[dump_flags]
+	;cp		0x04
+	;jr		nz,battle_main_after_render_battle_background	;don't render battle background
 
 	ld		a,0
 	call	display_battle_background_tower_and_wall
@@ -1516,7 +1516,7 @@ battle_main_after_render_right_card:
 	call	display_player_hand						;TODO: without this sometimes is now properly rendered
 													;I definitely need to refactor the battle main loop
 													;following Jon Cortazar advice 
-	call	display_towerflags_fx
+	call	display_towerflags_fx					;*************************************************************************************************************************************
 
 	call	check_if_battle_ends
 
