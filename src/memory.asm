@@ -38,6 +38,12 @@ background_fx_struct:	equ	cursor_flash_struct		+ 2; 12 ;fxnumber, state, counter
 flags_fx_struct:		equ	background_fx_struct	+12; 21 ;scene index flag1,scene index flag2,counterflag1,counterflag2,maxcounter,flag1spr1 4 bytes sprattrb,flag1 spr2 4 bytes sprattrb,flag2 spr1/2 4+4
 debris_fx_struct:		equ	flags_fx_struct			+21; 20 ;ct1  ct2   cw1   cw2   c   c    c   c   c   c  x2 (status + counters)
 debris_fx_spr_struct:	equ	debris_fx_struct		+20; 4*4 +  6*4 = 16+24 = 40
+shop_fire_struct:		equ	cursor_data				+2; ;WARNING, reallocating space!
+														;counterf0,cf1,cf2,cf3,cf4,cf5,
+														;index0,i1,i2,i3,i4,i5, 
+														;4bytesspr00,4bytesspr01,4bytesspr10,4bytesspr11,4bytesspr20,4bytesspr21,4bytesspr30,4bytesspr31,4bytesspr40,4bytesspr41,4bytesspr50,4bytesspr51
+														;6+ 6 + 4*2*6 = 12 + 48 = 60 bytes
+
 
 turn:					equ	debris_fx_spr_struct	+ 56;1	;0=player,1=cpu
 prev_turn:				equ	turn					+ 1	;1	;0=player,1=cpu

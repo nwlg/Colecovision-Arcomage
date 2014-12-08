@@ -149,6 +149,11 @@ mmenu_keyboard_polling_KEY_SPACE:
 	and		a
 	jr.		z,mmenu_keyboard_polling_end					;key still pressed , exit
 
+
+	;random seed reinit
+	ld		a,[JIFFY]
+	ld		[seed],a
+
 	;space action
 	ld		b,SFX_ACTION	
 	call	INICIA_EFECTO
@@ -371,6 +376,11 @@ shop_keyboard_polling_KEY_ESC:
 	call	keyboard_proccess_key
 	and		a
 	jr.		z,shop_keyboard_polling_end					;key still pressed , exit
+	
+	
+	;hide sprites
+	call	hide_shop_sprites
+	call	display_shop_fires_fx
 	
 	;escape action
 	;TODO: ask about exiting

@@ -1,3 +1,150 @@
+
+hide_shop_sprites:
+	ld		hl,shop_fire_struct+12
+	ld		a,193
+	ld		b,6*2
+	ld		de,4
+hide_shop_sprites_loop:
+	ld		[hl],a
+	add		hl,de
+	djnz	hide_shop_sprites_loop
+
+	ret
+
+SHOP_FIRE_PERIOD	equ		7
+
+init_shop_fire_fx:
+
+	ld		a,SHOP_FIRE_PERIOD					;period
+	ld		hl,shop_fire_struct
+	ld		[hl],a
+	ld		bc,5
+	ld		d,h
+	ld		e,l
+	inc		de
+	ldir	
+	
+	ld		a,0					     ;default index
+	ld		hl,shop_fire_struct+6
+	ld		[hl],a
+	ld		bc,5
+	ld		d,h
+	ld		e,l
+	inc		de
+	ldir	
+
+	ld		hl,shop_fire_initial_values
+	ld		de,shop_fire_struct+12
+	ld		bc,2*6*4
+	ldir
+
+	ret
+
+
+
+
+;a current index
+;ret
+;a next index
+next_fire_scene:
+	cp		FIRE_SCENE_LIST_SIZE
+	jr		z,next_fire_scene_reset
+	inc		a
+	ret
+next_fire_scene_reset:
+	xor		a
+	ret
+
+
+
+
+
+
+update_shop_fires_fx:
+	ld		b,6
+update_shop_fires_fx_loop:
+	push	bc
+
+	dec		b
+	ld		a,b
+	call	update_single_fire_fx
+
+	pop		bc
+	djnz	update_shop_fires_fx_loop
+
+	ret
+
+
+
+
+;a fire index
+update_single_fire_fx:
+	ld		b,a						;save a for later
+	ld		a,r
+	cp		10
+	ret		c
+	
+	ld		a,b						;restore b
+	ld		hl,shop_fire_struct
+	ld		b,0
+	ld		c,a
+	add		hl,bc
+	dec		[hl]
+	ret		nz
+	
+	;reload counter
+	push	af
+	ld		a,SHOP_FIRE_PERIOD
+	ld		[hl],a
+	ld		b,0
+	ld		c,6
+	add		hl,bc							;hl points at index
+	ld		a,[hl]
+	call	next_fire_scene
+	;a holds next scene 1st sprite
+	ld		[hl],a							;save next index scene
+	pop		bc								;b holds index position
+	push	af								;a holds index scene
+	
+	
+	ld		hl,shop_fire_struct+14			;first scene byte
+	;hl + (index*8)
+[3]	sla		b
+	ld		c,b
+	ld		b,0
+	add		hl,bc							
+
+	pop		af
+	push	hl
+	ld		hl,fire_scene
+	ld		b,0
+	ld		c,a
+	add		hl,bc
+	ld		a,[hl]
+	
+	pop		hl
+	ld		[hl],a
+[4]	inc		hl
+[4]	inc		a								;second sprite , scene + 4
+	ld		[hl],a
+
+	ret
+
+
+
+
+display_shop_fires_fx:
+	ld		hl,shop_fire_struct+12
+	ld		de,SPRATR
+	ld		bc,4*2*6
+	call	0x5c
+
+	ret
+
+
+
+
+
 display_debris_fx:
 
 	ld		hl,debris_fx_spr_struct
@@ -429,7 +576,14 @@ background_fx_init:
 	jr		z,background_fx_init_BFX0
 	;BFX1
 
+	;hidden firstly
+	ld		ix,background_fx_struct
+	ld		a,193
+	ld		[ix+4],a					;y spr1
+	ld		[ix+8],a					;y spr2
+
 	ret
+
 background_fx_init_BFX0
 	xor		a
 	ld		ix,background_fx_struct
@@ -3634,12 +3788,8 @@ load_battle_screen:
 load_sprites:
 	ld 		hl,sprt_play					;first sprite
 	ld 		de,SPRTBL
-	ld 		bc,3*2*32 + 32	+ (6*32) + (6*32) + (4*32)		;16x16
+	ld 		bc,3*2*32 + 32	+ (6*32) + (6*32) + (4*32) + (6*32)		;16x16
 	call 	0x005c							;copy to video memory
-
-	;default colors
-	
-
 
 	ret
 	

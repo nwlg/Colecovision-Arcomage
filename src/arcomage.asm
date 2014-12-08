@@ -544,10 +544,15 @@ if_about_to_die_set_status_abouttodie:
 	ret		z
 	ld		a,2
 	ld		[about_to_die],a
+	
+	call	PLAYER_OFF
+	ld		a,TUNE_BATTLE
+	call	start_music
 	ld		a,[SONG_0]
 	dec		a
 	dec		a
 	ld		[TEMPO],a
+	
 	ret
 
 
@@ -557,6 +562,11 @@ if_about_to_die_set_status_nearlyabouttodie:
 	ret		z
 	ld		a,1
 	ld		[about_to_die],a
+
+	call	PLAYER_OFF
+	ld		a,TUNE_BATTLE
+	call	start_music
+
 	ld		a,[SONG_0]
 	dec		a
 	ld		[TEMPO],a
@@ -3569,7 +3579,7 @@ update_walltowerbigcounters_debris_fx:
 	ld		hl,[font_buffer]				;restore state pointer
 	ld		a,[hl]
 	inc		a
-	cp		6								;states 0,1,2,3,4
+	cp		5								;states 0,1,2,3,4
 	jr		nz,update_walltowerbigcounters_debris_fx_staterefresh
 	;5! , must be set to 0
 	ld		a,193
@@ -3906,7 +3916,7 @@ discard_cpu_card:
 
 rand:
 	push	hl
-	
+	/*
 	ld		hl,[seed]
 	add		hl,hl
 	sbc		a,a
@@ -3914,6 +3924,23 @@ rand:
 	xor		l
 	ld		l,a
 	ld		[seed],hl
+	*/
+	
+	 ld a, (seed)
+	 ld b, a 
+
+	 rrca ; multiply by 32
+	 rrca
+	 rrca
+	 xor 0x1f
+
+	 add a, b
+	 sbc a, 255 ; carry
+
+	 ld (seed), a
+	 	
+	
+	
 	
 	pop		hl
 	

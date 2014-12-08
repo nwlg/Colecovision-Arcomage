@@ -133,10 +133,13 @@ shop_main_loop:
 	
 	call	shop_update_flashing_flags_counter
 	
+	call	update_shop_fires_fx
+	
 	halt
 	
 	call	display_update_shop
 	
+	call	display_shop_fires_fx
 	
 
 	IF DEBUG_MODE==1

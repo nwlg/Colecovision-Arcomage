@@ -311,6 +311,8 @@ mmenu_init_shop:
 	call	shop_load_topcard_template
 	call	shop_display_init_screen
 	
+	call	init_shop_fire_fx
+	
 	ld		a,TUNE_SHOP
 	call	start_music
 	
