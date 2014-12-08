@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -4215,7 +4215,7 @@ init_vars:
 	
 	ld		hl,shop_coins
 	IF DEBUG_MODE==0
-	ld		a,100;0xe6;0x38					;824 dec = 0x0338 hex
+	ld		a,80;0xe6;0x38					;824 dec = 0x0338 hex
 	ENDIF
 	IF DEBUG_MODE==1
 	ld		a,200
