@@ -11,7 +11,7 @@ hide_shop_sprites_loop:
 
 	ret
 
-SHOP_FIRE_PERIOD	equ		7
+SHOP_FIRE_PERIOD	equ		12
 
 init_shop_fire_fx:
 
@@ -156,6 +156,9 @@ display_debris_fx:
 	ret
 
 
+
+ACTIVE_WIZARD_PERIOD	equ		10
+
 ;active wizard name will be flashing
 ;the other will stand still
 ;variables used 
@@ -171,7 +174,7 @@ update_and_display_wizards_names:
 	dec		[hl]
 	ret		nz
 
-	ld		a,15						;max period counter
+	ld		a,ACTIVE_WIZARD_PERIOD						;max period counter
 	ld		[hl],a						;refresh counter
 	
 	ld		a,[turn]

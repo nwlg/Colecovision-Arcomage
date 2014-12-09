@@ -232,6 +232,8 @@ battle_player_win_gameover:
 story_mode_title_txt:
 	db	"QUEST"
 
+story_mode_stage_txt:
+	db	"STAGE"
 
 combat_finished_txt:
 	db	15,"COMBAT FINISHED"

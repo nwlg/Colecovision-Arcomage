@@ -226,7 +226,7 @@ MMENU_FIRST_OPTION_START	equ 172+32*4
 ;----------------------------------------------
 ;story mode
 STORY_TITLE					equ	NAMTBL+32+12
-STORY_ENEMY_LIST_FIRST		equ	NAMTBL+(32*4)+12
+;STORY_ENEMY_LIST_FIRST		equ	NAMTBL+(32*4)+12
 
 ;----------------------------------------------
 CARD_NW_TILE				equ	94
@@ -1098,112 +1098,32 @@ display_story_mode:
 	call	cls_screen	
 	
 	ld		hl,story_mode_title_txt				;title
-	ld		de,STORY_TITLE
+	ld		de,STORY_TITLE+1
 	ld		bc,5
 	call	0x005c
 
-
+	ld		hl,story_mode_stage_txt				
+	ld		de,STORY_TITLE + (32*8)
+	ld		bc,5
+	call	0x005c
+	
 	ld		a,[quest_current_enemy]
-	cp		1
-	jr		nc,display_story_mode_1
-	
-	ld		hl,enemy1_name
-	ld		de,STORY_ENEMY_LIST_FIRST
-	call	display_enemyname
-	
-	
-display_story_mode_1:
-	ld		a,[quest_current_enemy]
-	cp		2
-	jr		nc,display_story_mode_2
+	inc		a
+	ld		hl,shop_action
+	call	calc_two_digits_counter_dest_hl
 
-	ld		hl,enemy2_name
-	ld		de,STORY_ENEMY_LIST_FIRST+(32*2)
-	call	display_enemyname
+	ld		hl,shop_action			
+	ld		de,STORY_TITLE + (32*8) + 6
+	ld		bc,2
+	call	0x005c
+	
 
-
-display_story_mode_2:
-	ld		a,[quest_current_enemy]
-	cp		3
-	jr		nc,display_story_mode_3
-	
-	ld		hl,enemy3_name
-	ld		de,STORY_ENEMY_LIST_FIRST+(32*4)
-	call	display_enemyname
-
-	
-	
-display_story_mode_3:
-	ld		a,[quest_current_enemy]
-	cp		4
-	jr		nc,display_story_mode_4
-	
-	ld		hl,enemy4_name
-	ld		de,STORY_ENEMY_LIST_FIRST+(32*6)
-	call	display_enemyname
-
-	
-	
-	
-display_story_mode_4:
-	ld		a,[quest_current_enemy]
-	cp		5
-	jr		nc,display_story_mode_5
-	
-	ld		hl,enemy5_name
-	ld		de,STORY_ENEMY_LIST_FIRST+(32*8)
-	call	display_enemyname
-
-	
-	
-display_story_mode_5:
-	ld		a,[quest_current_enemy]
-	cp		6
-	jr		nc,display_story_mode_6
-	
-	ld		hl,enemy6_name
-	ld		de,STORY_ENEMY_LIST_FIRST+(32*10)
-	call	display_enemyname
-
-	
-	
-display_story_mode_6:
-	ld		a,[quest_current_enemy]
-	cp		7
-	jr		nc,display_story_mode_7
-	
-	ld		hl,enemy7_name
-	ld		de,STORY_ENEMY_LIST_FIRST+(32*12)
-	call	display_enemyname
-
-
-	
-display_story_mode_7:
-	ld		a,[quest_current_enemy]
-	cp		8
-	jr		nc,display_story_mode_8
-	
-	ld		hl,enemy8_name
-	ld		de,STORY_ENEMY_LIST_FIRST+(32*14)
-	call	display_enemyname
-
-
-	
-display_story_mode_8:
-	ld		a,[quest_current_enemy]
-	cp		9
-	jr		nc,display_story_mode_9
-	
-	ld		hl,enemy9_name
-	ld		de,STORY_ENEMY_LIST_FIRST+(32*16)	
-	call	display_enemyname
-
-
-display_story_mode_9:	
-	ld		hl,enemy10_name
-	ld		de,STORY_ENEMY_LIST_FIRST+(32*18)
-	call	display_enemyname
-
+	call	set_enemy_name_for_later_flashing_use
+	;shop_action holds enemy name
+	ld		hl,shop_action			
+	ld		de,STORY_TITLE + (32*10) + 1
+	ld		bc,6
+	call	0x005c
 
 	ret
 
@@ -1212,10 +1132,11 @@ display_story_mode_9:
 	
 story_mode_setup:
 
-	call	display_story_mode
-	call	wait_press_space
 	ld		a,1
 	ld		[quest_battle],a
+
+	call	display_story_mode
+	call	wait_press_space
 
 	ld		a,[quest_current_enemy]
 	ld		hl,quest_enemy_list_ptr
