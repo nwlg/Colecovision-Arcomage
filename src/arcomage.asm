@@ -1385,6 +1385,9 @@ battle_main_loop_turn_check_end:
 	
 	call	update_debris_status_and_scenes
 	
+	call	update_cursor_if_forced_to_drop
+
+	
 	halt								;vdp int after painting screen (dump)
 
 	call	display_background_fx
@@ -1551,6 +1554,26 @@ setup_player_cpu_max_cards_masks:
 	ld		[player_max_cards_mask],a
 	
 	ret
+
+
+
+
+
+
+update_cursor_if_forced_to_drop:
+	ld		a,[forced_to_drop]
+	and		a
+	ret		z
+	ld		a,1			;drop always!
+	ld		[cursor_data],a
+
+	ret
+
+
+
+
+
+
 
 
 ;a=number
@@ -2675,7 +2698,7 @@ apply_card_effects_special_card_90
 apply_card_effects_special_card_90_a:
 	add		hl,bc
 	ld		bc,0x6300				;a set, bc set , hl set
-	call	add_integer_value
+	call	hit_wall_and_tower
 
 	ret
 
@@ -2706,7 +2729,7 @@ apply_card_effects_special_card_96_a:
 	add		hl,bc
 	ld		a,2+128
 	ld		bc,0x6300				;a set, bc set , hl set
-	call	add_integer_value
+	call	hit_wall_and_tower
 
 	ret
 
