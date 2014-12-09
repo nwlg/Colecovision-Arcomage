@@ -3507,9 +3507,9 @@ print_three_digit_counter:
 ;hl address dest buffer
 ;tmp_buffer bytes 0 1 & 2 holds ascii values to be printed
 calc_three_digits_counter:
-	cp		100			
-	ret		nc			;a>100
-	ret		z			;a==100
+	;cp		100			
+	;ret		nc			;a>100
+	;ret		z			;a==100
 		
 	;ld		hl,tmp_buffer
 	push	hl

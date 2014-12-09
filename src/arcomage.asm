@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -640,7 +640,9 @@ add_and_check_coins:
 	add		hl,bc
 	ld		a,h
 	cp		0x03
-	jr		nz,add_and_check_coins_add
+	jr		c,add_and_check_coins_add				;c-> h byte less than 0x3  , nc->h 0x3 or greater
+	jr		nz,add_and_check_coins_check_top_coins	;nz-> not 3, so is greater ... top!!
+	;h is 3, check lower byte (l)
 	ld		a,l
 	cp		0xE7
 	jr		nc,add_and_check_coins_check_top_coins
