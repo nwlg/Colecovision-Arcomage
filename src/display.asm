@@ -11,7 +11,7 @@ hide_shop_sprites_loop:
 
 	ret
 
-SHOP_FIRE_PERIOD	equ		12
+SHOP_FIRE_PERIOD	equ		3
 
 init_shop_fire_fx:
 
@@ -1009,24 +1009,15 @@ remove_loadsave_status:
 load_logo:
 	;patterns
 	ld		hl,logo_patterns
-	ld		de,graphics_buffer
-	call	unpack
-
-
-	ld		hl,graphics_buffer
 	ld		de,CHRTBL+(1*8)
-	ld		bc,60*8
-	call	0x5c
+	ld		bc,87*8
+	call	DEPLET
 
 	;colors
 	ld		hl,logo_patterns_colors
-	ld		de,graphics_buffer
-	call	unpack
-
-	ld		hl,graphics_buffer
 	ld		de,CLRTBL+(1*8)
-	ld		bc,60*8
-	call	0x5c
+	ld		bc,87*8
+	call	DEPLET
 
 	ret
 
@@ -1040,14 +1031,14 @@ display_logo:
 	
 	ld		b,4
 	ld		hl,graphics_buffer		
-	ld		de,NAMTBL+6
+	ld		de,NAMTBL+1
 	
 display_logo_loop:
 	push	bc	
 	push	hl
 	push	de
 		
-	ld		bc,19
+	ld		bc,28
 	call	0x5c
 
 	pop		hl		;de
@@ -1056,11 +1047,15 @@ display_logo_loop:
 	ex		de,hl
 	
 	pop		hl
-	ld		bc,19
+	ld		bc,28
 	add		hl,bc
 		
 	pop		bc
 	djnz	display_logo_loop
+
+	ld		a,80
+	ld		hl,NAMTBL+32+29
+	call	0x04d
 
 	ret
 
@@ -3791,7 +3786,7 @@ load_battle_screen:
 load_sprites:
 	ld 		hl,sprt_play					;first sprite
 	ld 		de,SPRTBL
-	ld 		bc,3*2*32 + 32	+ (6*32) + (6*32) + (4*32) + (6*32)		;16x16
+	ld 		bc,3*2*32 + 32	+ (6*32) + (6*32) + (4*32) + (5*2*32)		;16x16
 	call 	0x005c							;copy to video memory
 
 	ret

@@ -107,7 +107,7 @@ test_sram:
 	cpl
 	cp		e
 	ret		nz
-	ld		e,[hl]			;restore original value
+	ld		[hl],e			;restore original value
 	
 	;checking if it's just RAM
 	xor		a

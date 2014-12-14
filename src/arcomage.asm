@@ -852,7 +852,7 @@ battle_ends_resolution_player_wins:
 	ld		[quest_current_enemy],a
 		
 	ld		b,a	
-	ld		a,25	
+	ld		a,15	
 	ld		c,a
 battle_ends_resolution_player_wins_loop:
 	add		c
@@ -1027,7 +1027,7 @@ battle_check_victory_conditions:
 	;two conditions
 	;any of the towers is cero
 	;OR
-	;any of both players has 99 in all resources , wall and tower
+	;any of both players has 99 for wall and tower
 	
 	;1)
 	ld		a,[player_tower_height]
@@ -1045,7 +1045,7 @@ battle_check_victory_conditions:
 	jr		nz,battle_check_victory_conditions_check_cpu
 	ld		a,[player_wall_height]
 	cp		99
-	jr		nz,battle_check_victory_conditions_check_cpu
+/*	jr		nz,battle_check_victory_conditions_check_cpu
 	ld		a,[player_foes_value]
 	cp		99
 	jr		nz,battle_check_victory_conditions_check_cpu
@@ -1054,6 +1054,7 @@ battle_check_victory_conditions:
 	jr		nz,battle_check_victory_conditions_check_cpu
 	ld		a,[player_bricks_value]
 	cp		99
+*/
 	jr		z,battle_check_victory_conditions_cpu_loses				;player wins, cpu loses
 
 
@@ -1064,6 +1065,7 @@ battle_check_victory_conditions_check_cpu:
 	jr		nz,battle_check_victory_conditions_not_victory
 	ld		a,[cpu_wall_height]
 	cp		99
+/*	
 	jr		nz,battle_check_victory_conditions_not_victory
 	ld		a,[cpu_foes_value]
 	cp		99
@@ -1073,6 +1075,7 @@ battle_check_victory_conditions_check_cpu:
 	jr		nz,battle_check_victory_conditions_not_victory
 	ld		a,[cpu_bricks_value]
 	cp		99
+*/
 	jr		z,battle_check_victory_conditions_player_loses			;player loses, cpu wins
 	
 		
@@ -1100,12 +1103,12 @@ display_story_mode:
 	call	cls_screen	
 	
 	ld		hl,story_mode_title_txt				;title
-	ld		de,STORY_TITLE+1
+	ld		de,STORY_TITLE+1 + (32*8)
 	ld		bc,5
 	call	0x005c
 
 	ld		hl,story_mode_stage_txt				
-	ld		de,STORY_TITLE + (32*8)
+	ld		de,STORY_TITLE + (32*11)
 	ld		bc,5
 	call	0x005c
 	
@@ -1115,7 +1118,7 @@ display_story_mode:
 	call	calc_two_digits_counter_dest_hl
 
 	ld		hl,shop_action			
-	ld		de,STORY_TITLE + (32*8) + 6
+	ld		de,STORY_TITLE + (32*11) + 6
 	ld		bc,2
 	call	0x005c
 	
@@ -1123,7 +1126,7 @@ display_story_mode:
 	call	set_enemy_name_for_later_flashing_use
 	;shop_action holds enemy name
 	ld		hl,shop_action			
-	ld		de,STORY_TITLE + (32*10) + 1
+	ld		de,STORY_TITLE + (32*13) + 1
 	ld		bc,6
 	call	0x005c
 
@@ -1561,9 +1564,15 @@ setup_player_cpu_max_cards_masks:
 
 
 update_cursor_if_forced_to_drop:
+	;if force to drop flag
 	ld		a,[forced_to_drop]
 	and		a
 	ret		z
+	;and it's player turn
+	ld		a,[turn]
+	and		a
+	ret		nz
+	
 	ld		a,1			;drop always!
 	ld		[cursor_data],a
 
@@ -2000,8 +2009,8 @@ update_weight_if_builds_wallortower_end:
 ; 6 - Card flood water 30, if lowest wall is playerwall will be applied else discarded
 ; 7 - Card copping tech 7, check quarries, dicard if it's not convenient
 ; 8 - Cards 14,16 earth quake and collapse must be discarded if player quarry is just 1
-;
-;
+; 9 - Card gobbling mob(74) or berserker (99) cannot be used if cpu wall+tower =<3
+; 
 ai_medium_play_card:
 
 
@@ -2303,6 +2312,24 @@ ai_medium_play_card_cond8_logic:
 	dec		a
 	jr		z,ai_medium_play_card_discard_and_ret			;if z (->a was 1) discard (don't use it!)
 	ret		
+
+
+ai_medium_play_card_cond9:
+	cp		74							;gobling mob?
+	jr		z,ai_medium_play_card_cond9_logic
+	cp		99							;berserker?
+	ret		nz							;it's neither 14 nor 16
+ai_medium_play_card_cond9_logic:
+	;must be discarded if playerquarry is 1
+	ld		a,[cpu_wall_height]
+	ld		b,a
+	ld		a,[cpu_tower_height]
+	add		b
+	cp		4							;if a<=3 (c set) discard else play
+	jr		c,ai_medium_play_card_discard_and_ret			;if z (->a was 1) discard (don't use it!)
+	ret		
+
+
 
 
 
