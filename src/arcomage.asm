@@ -2009,7 +2009,8 @@ update_weight_if_builds_wallortower_end:
 ; 6 - Card flood water 30, if lowest wall is playerwall will be applied else discarded
 ; 7 - Card copping tech 7, check quarries, dicard if it's not convenient
 ; 8 - Cards 14,16 earth quake and collapse must be discarded if player quarry is just 1
-; 9 - Card gobbling mob(74) or berserker (99) cannot be used if cpu wall+tower =<3
+; 9 - Card gobbling mob(74) cannot be used if cpu wall+tower =<3
+;10 - Card Berserker (99) cannot be used if tower =<3
 ; 
 ai_medium_play_card:
 
@@ -2305,7 +2306,7 @@ ai_medium_play_card_cond8:
 	cp		14
 	jr		z,ai_medium_play_card_cond8_logic
 	cp		16
-	ret		nz							;it's neither 14 nor 16
+	ret		nz							
 ai_medium_play_card_cond8_logic:
 	;must be discarded if playerquarry is 1
 	ld		a,[player_quarry_value]
@@ -2316,20 +2317,25 @@ ai_medium_play_card_cond8_logic:
 
 ai_medium_play_card_cond9:
 	cp		74							;gobling mob?
-	jr		z,ai_medium_play_card_cond9_logic
-	cp		99							;berserker?
-	ret		nz							;it's neither 14 nor 16
-ai_medium_play_card_cond9_logic:
-	;must be discarded if playerquarry is 1
+	jr		nz,ai_medium_play_card_cond10
+	
 	ld		a,[cpu_wall_height]
 	ld		b,a
 	ld		a,[cpu_tower_height]
 	add		b
 	cp		4							;if a<=3 (c set) discard else play
-	jr		c,ai_medium_play_card_discard_and_ret			;if z (->a was 1) discard (don't use it!)
+	jr		c,ai_medium_play_card_discard_and_ret			
 	ret		
 
 
+ai_medium_play_card_cond10:
+	cp		99							;berserker?
+	ret		nz							;is not, ret
+	;if cpu_tower <=3
+	ld		a,[cpu_tower_height]
+	cp		4							;if a<=3 (c set) discard else play
+	jr		c,ai_medium_play_card_discard_and_ret
+	ret									;no problem...apply
 
 
 
