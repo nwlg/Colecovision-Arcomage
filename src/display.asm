@@ -1559,10 +1559,10 @@ shop_display_flashing_tiles_redraw:
 	jr		shop_display_flashing_tiles_check_buy
 shop_display_flashing_tiles_remove:
 	ld		hl,NAMTBL+(256)+32+32+10
-	xor		a
+	ld		a,252					;arrow1 second scene
 	call	0x004D
 	ld		hl,NAMTBL+(256)+32+32++32+10
-	xor		a
+	ld		a,253					;arrow2 second scene
 	call	0x004D
 
 shop_display_flashing_tiles_check_buy:
@@ -1572,21 +1572,21 @@ shop_display_flashing_tiles_check_buy:
 	ld		a,[shop_flashing_flags_counter]
 	bit		7,a
 	jr		z,shop_display_flashing_tiles_remove_buy
-	ld		hl,NAMTBL+(256)+32+32++32+11
+	ld		hl,NAMTBL+(256)+32+32+32+11
 	ld		a,64					;buy text1
 	call	0x004D
-	ld		hl,NAMTBL+(256)+32+32++32+11+1
+	ld		hl,NAMTBL+(256)+32+32+32+11+1
 	ld		a,65					;buy text2
 	call	0x004D
 	
 	ret
 	
 shop_display_flashing_tiles_remove_buy:
-	ld		hl,NAMTBL+(256)+32+32++32+11
-	xor		a
+	ld		hl,NAMTBL+(256)+32+32+32+11
+	ld		a,38							;background
 	call	0x004D
-	ld		hl,NAMTBL+(256)+32+32++32+11+1
-	xor		a
+	ld		hl,NAMTBL+(256)+32+32+32+11+1
+	ld		a,38							;background
 	call	0x004D
 
 	ret
@@ -1620,7 +1620,7 @@ print_shop_action:
 	call	calc_two_digits_counter_dest_hl
 	
 	ld		hl,shop_action+2
-	xor		a
+	ld		a,38					;background
 	ld		[hl],a
 	ld		de,shop_action+3
 	ld		bc,5
@@ -3567,7 +3567,7 @@ main_menu_display_options:
 	call	0x005c
 
 	ld		hl,main_menu_credits_txt			
-	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*13)-7
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*13)-9
 	ld		bc,23
 	call	0x005c
 
@@ -3577,6 +3577,8 @@ main_menu_display_options:
 	
 
 init_main_menu:
+	
+	call	0x41
 	
 	call	PLAYER_OFF
 	
@@ -3597,6 +3599,8 @@ init_main_menu:
 	
 	ld		a,TUNE_MMENU
 	call	start_music
+	
+	call	0x44
 	
 	ret
 	
