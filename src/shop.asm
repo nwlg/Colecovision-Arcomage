@@ -158,7 +158,7 @@ shop_main_loop:
 	
 	ENDIF	
 	
-	call	REPRODUCE_EFECTO
+	;call	REPRODUCE_EFECTO
 
 	jr		shop_main_loop
 
@@ -311,6 +311,10 @@ calculate_cards_in_deck_loop_not_owned:
 ;performs in/out/buy actions at shop
 ;a card number
 ;modifies all basic registers
+;ret	a=0 couldn't do anything
+;		a=1 in
+;		a=2 out
+;		a=3 bought
 shop_action_required:
 
 	call	get_card_address
@@ -342,6 +346,7 @@ shop_action_required:
 shop_action_required_in_not_allowed:
 	pop		af
 	;TODO: special acction (sound , text, etc). Card cannot be removed from player's deck due to deck would be so small
+	xor		a			;ret  coultn't perform action
 	jr.		shop_action_required_done
 	
 shop_action_required_in_allowed:
@@ -355,6 +360,7 @@ shop_action_required_in_allowed:
 	dec		a
 	ld		[shop_cards_in_deck],a
 	pop		af
+	ld		b,2								;ret out done
 	jr		shop_action_required_owned_done
 shop_action_required_in:
 	set		7,a								;in deck
@@ -363,9 +369,11 @@ shop_action_required_in:
 	inc		a
 	ld		[shop_cards_in_deck],a
 	pop		af	
+	ld		b,1								;ret in done
 shop_action_required_owned_done:
+	push	bc
+	
 	ld		[hl],a							;done, already in deck
-
 	;update counters
 	call	print_shop_counters
 	;update deck
@@ -374,8 +382,9 @@ shop_action_required_owned_done:
 	ld		hl,shop_card_list+3
 	ld		a,[hl]
 	call	print_shop_action	
-
 	
+	pop		bc
+	ld		a,b								;ret status set
 	jr		shop_action_required_done
 shop_action_required_buy:
 	;money owned is two bytes (no more than 999)
@@ -400,6 +409,7 @@ shop_action_required_money_lowerbyte:
 	jr		c,shop_action_required_can_buy
 	;we cannot buy this card, not enough money...
 	;any special action!!!!					TODO: do something (sound , message ,etc)
+	xor		a			;ret  coultn't perform action
 	jr		shop_action_required_done
 	
 
@@ -451,6 +461,8 @@ shop_action_required_can_buy:
 	ld		hl,shop_card_list+3
 	ld		a,[hl]
 	call	print_shop_action	
+	
+	ld		a,3						;ret it was bought
 	
 	ret
 

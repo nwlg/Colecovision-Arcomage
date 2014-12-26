@@ -36,7 +36,7 @@ tinymage_eyes_struct:   equ	cursor_sprites_attr		+ 6*4; 2 (tinymage_eyes_struct 
 cursor_flash_struct:	equ	tinymage_eyes_struct	+ 2; 2 (cursor_flash_struct = state , cursor_flash_struct+1=delay counter)
 background_fx_struct:	equ	cursor_flash_struct		+ 2; 12 ;fxnumber, state, counter, max_counter, 4 bytes attr spr1, 4 bytes att spr2 
 flags_fx_struct:		equ	background_fx_struct	+12; 21 ;scene index flag1,scene index flag2,counterflag1,counterflag2,maxcounter,flag1spr1 4 bytes sprattrb,flag1 spr2 4 bytes sprattrb,flag2 spr1/2 4+4
-debris_fx_struct:		equ	flags_fx_struct			+21; 20 ;ct1  ct2   cw1   cw2   c   c    c   c   c   c  x2 (status + counters)
+debris_fx_struct:		equ	flags_fx_struct			+21; 20 ;ct1  ct2   cw1   cw2   c   c    c   c   c   c  x2 (status + counters) ;TODO: this info probably needs to be updated
 debris_fx_spr_struct:	equ	debris_fx_struct		+20; 4*4 +  6*4 = 16+24 = 40
 shop_fire_struct:		equ	cursor_data				+2; ;WARNING, reallocating space!
 														;counterf0,cf1,cf2,cf3,cf4,cf5,
@@ -151,6 +151,7 @@ dump_flags:				equ	background_right		+ 6*6;1
 ;0x10=16->counters
 ;0x20=32->buy is set
 
+music_onoff:			equ	dump_flags				+ 1; 1				;TODO: remove if not needed next reference
 good_rand_offset:		equ	dump_flags				+ 1; 1
 
 IF DEBUG_MODE==1

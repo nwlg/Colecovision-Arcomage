@@ -43,7 +43,7 @@ check_if_cheat_key_pressed_KEY_4:
 	ld		hl,KEY_4
 	call	get_keyboard
 	and		a
-	jr		z,check_if_cheat_key_pressed_end
+	jr		z,check_if_cheat_key_pressed_KEY_M
 
 	ld		a,100;impossible!
 	ld		hl,shop_topcards_template
@@ -55,6 +55,30 @@ check_if_cheat_key_pressed_KEY_4:
 	ldir
 	
 	call	fire_debris_fx
+
+
+
+check_if_cheat_key_pressed_KEY_M:
+	ld		hl,KEY_M
+	call	get_keyboard
+	and		a
+	jr		z,check_if_cheat_key_pressed_end
+	
+	ld		a,[music_onoff]
+	and		a
+	jr		nz,check_if_cheat_key_pressed_KEY_M_MusicOFF
+	;off
+	ld		a,1
+	ld		[music_onoff],a
+	ld		a,TUNE_BATTLE
+	call	start_music
+	jr		check_if_cheat_key_pressed_end
+
+check_if_cheat_key_pressed_KEY_M_MusicOFF:
+	;on
+	xor		a
+	ld		[music_onoff],a
+	call	PLAYER_OFF
 
 
 check_if_cheat_key_pressed_end:

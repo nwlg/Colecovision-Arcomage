@@ -117,10 +117,10 @@ mmenu_keyboard_polling_KEY_DOWN:
 	ld		a,[number_menu_options]
 	call	mmenu_display_cursor
 	
-	;ld		a,0
-	;call	INICIA_SONIDO
-	ld		b,SFX_CURSOR_UPDOWN
-	call	INICIA_EFECTO
+	ld		a,3
+	call	INICIA_SONIDO
+	;ld		b,SFX_CURSOR_UPDOWN
+	;call	INICIA_EFECTO
 	
 	jr		mmenu_keyboard_polling_end
 
@@ -136,10 +136,10 @@ mmenu_keyboard_polling_KEY_UP:
 	ld		a,[number_menu_options]
 	call	mmenu_display_cursor
 	
-	ld		b,SFX_CURSOR_UPDOWN
-	call	INICIA_EFECTO
-	;ld		a,0
-	;call	INICIA_SONIDO
+	;ld		b,SFX_CURSOR_UPDOWN
+	;call	INICIA_EFECTO
+	ld		a,3
+	call	INICIA_SONIDO
 
 	jr		mmenu_keyboard_polling_end
 
@@ -155,8 +155,10 @@ mmenu_keyboard_polling_KEY_SPACE:
 	ld		[seed],a
 
 	;space action
-	ld		b,SFX_ACTION	
-	call	INICIA_EFECTO
+	;ld		b,SFX_ACTION	
+	;call	INICIA_EFECTO
+	ld		a,4
+	call	INICIA_SONIDO		
 	
 	call	mmenu_perform_action
 		
@@ -220,8 +222,11 @@ shop_keyboard_polling_KEY_RIGHT:
 
 	;update filter in memory
 	
-	ld		b,SFX_CURSOR_LEFTRIGHT	
-	call	INICIA_EFECTO
+	;;;ld		b,SFX_CURSOR_LEFTRIGHT	
+	;call	INICIA_EFECTO
+	
+	ld		a,4
+	call	INICIA_SONIDO
 
 	
 	call	shop_move_filter_right
@@ -247,8 +252,12 @@ shop_keyboard_polling_KEY_LEFT:
 
 	;update filter left
 
-	ld		b,SFX_CURSOR_LEFTRIGHT	
-	call	INICIA_EFECTO
+	;ld		b,SFX_CURSOR_LEFTRIGHT	
+	;call	INICIA_EFECTO
+	ld		a,4
+	call	INICIA_SONIDO
+	
+	
 	;update filter in memory
 	call	shop_move_filter_left
 
@@ -271,8 +280,10 @@ shop_keyboard_polling_KEY_DOWN:
 
 	;update card deck down
 	
-	ld		b,SFX_CURSOR_UPDOWN
-	call	INICIA_EFECTO
+	;ld		b,SFX_CURSOR_UPDOWN
+	;call	INICIA_EFECTO
+	ld		a,3
+	call	INICIA_SONIDO
 
 	
 	ld		a,[shop_filter]
@@ -300,7 +311,7 @@ shop_keyboard_polling_KEY_DOWN_Filter_set:
 	or		00001011b
 	ld		[dump_flags],a
 
-	jr		shop_keyboard_polling_end
+	jr.		shop_keyboard_polling_end
 	
 
 shop_keyboard_polling_KEY_UP:
@@ -313,8 +324,10 @@ shop_keyboard_polling_KEY_UP:
 
 	;update card deck up	
 	
-	ld		b,SFX_CURSOR_UPDOWN
-	call	INICIA_EFECTO
+	;ld		b,SFX_CURSOR_UPDOWN
+	;call	INICIA_EFECTO
+	ld		a,3
+	call	INICIA_SONIDO
 
 	
 	ld		a,[shop_filter]
@@ -357,12 +370,37 @@ shop_keyboard_polling_KEY_SPACE:
 
 	;perform action
 	
-	ld		b,SFX_SHOPACTION	
-	call	INICIA_EFECTO
+	;ld		b,SFX_SHOPACTION	
+	;call	INICIA_EFECTO
 
 	
 	ld		a,[shop_card_list+3]
 	call	shop_action_required
+	;returns a=0,1,2 or 3
+;		a=1 in
+;		a=2 out
+;		a=3 bought
+	cp		0
+	jr		z,shop_keyboard_polling_KEY_SPACE_sound_notaction
+	cp		1
+	jr		z,shop_keyboard_polling_KEY_SPACE_sound_in
+	cp		2
+	jr		z,shop_keyboard_polling_KEY_SPACE_sound_out
+	;a=3
+	ld		a,6
+	jr		shop_keyboard_polling_KEY_SPACE_sound_done
+shop_keyboard_polling_KEY_SPACE_sound_notaction:
+	ld		a,4
+	jr		shop_keyboard_polling_KEY_SPACE_sound_done
+shop_keyboard_polling_KEY_SPACE_sound_in:
+	ld		a,7
+	jr		shop_keyboard_polling_KEY_SPACE_sound_done
+shop_keyboard_polling_KEY_SPACE_sound_out:	
+	ld		a,8
+shop_keyboard_polling_KEY_SPACE_sound_done:
+	call	INICIA_SONIDO
+
+
 	;update flags
 	ld		a,[dump_flags]
 	or		00011000b
@@ -440,7 +478,7 @@ keyboard_polling:
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
-	jr		nz,keyboard_polling_KEY_SPACE
+	jr.		nz,keyboard_polling_KEY_SPACE
 
 	ld		hl,KEY_ESC
 	call	get_keyboard
@@ -467,6 +505,10 @@ keyboard_polling_KEY_RIGHT:
 	jr		z,keyboard_polling_KEY_RIGHT_TO_0
 	inc		a
 	ld		[hl],a
+	
+	ld		a,12
+	call	INICIA_SONIDO
+	
 	jr.		keyboard_polling_end
 keyboard_polling_KEY_RIGHT_TO_0:
 	ld		[hl],0
@@ -485,6 +527,10 @@ keyboard_polling_KEY_LEFT:
 	jr		z,keyboard_polling_KEY_LEFT_TO_5
 	dec		a
 	ld		[hl],a
+	
+	ld		a,12
+	call	INICIA_SONIDO
+	
 	jr.		keyboard_polling_end
 keyboard_polling_KEY_LEFT_TO_5:
 	ld		[hl],5
@@ -495,7 +541,7 @@ keyboard_polling_KEY_DOWN:
 
 	call	keyboard_proccess_key
 	and		a
-	jr		z,keyboard_polling_end					;key still pressed , exit
+	jr.		z,keyboard_polling_end					;key still pressed , exit
 
 
 
@@ -505,6 +551,10 @@ keyboard_polling_KEY_DOWN:
 	jr		z,keyboard_polling_KEY_DOWN_TO_1	
 	xor		a
 	ld		[hl],a
+	
+	ld		a,12
+	call	INICIA_SONIDO
+	
 	jr		keyboard_polling_end
 keyboard_polling_KEY_DOWN_TO_1:
 	ld		[hl],1	
@@ -524,6 +574,10 @@ keyboard_polling_KEY_UP:
 	dec		a
 	jr		z,keyboard_polling_KEY_UP_TO_0	
 	ld		[hl],1
+	
+	ld		a,12
+	call	INICIA_SONIDO	
+	
 	jr		keyboard_polling_end
 keyboard_polling_KEY_UP_TO_0:
 	ld		[hl],a	

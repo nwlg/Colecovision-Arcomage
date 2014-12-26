@@ -3789,10 +3789,13 @@ load_battle_screen:
 
 load_sprites:
 	ld 		hl,sprt_play					;first sprite
+	ld		de,SPRTBL
+	call	DEPLET
+	/*	
 	ld 		de,SPRTBL
 	ld 		bc,3*2*32 + 32	+ (6*32) + (6*32) + (4*32) + (5*2*32)		;16x16
 	call 	0x005c							;copy to video memory
-
+*/
 	ret
 	
 
@@ -3810,22 +3813,24 @@ load_battle_patterns:
 	jp		unpack_rle_2_vram
 
 load_battle_patterns_ret_address_1:
-/*
+
 	ld		bc,load_battle_patterns_ret_address_2
 	ld		hl,battle_patterns_colors
 	ld		de,CLRTBL
 	jp		unpack_rle_2_vram
 
 load_battle_patterns_ret_address_2:
-*/
+
 	jp		restore_ram_page3
 	
 
 load_battle_patterns_end:
-
+/*
 	ld		hl,battle_patterns_colors
 	ld		de,CLRTBL
 	call	DEPLET
+*/
+
 
 
 	ret

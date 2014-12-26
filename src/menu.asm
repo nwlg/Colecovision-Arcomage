@@ -10,7 +10,7 @@ mmenu_main_loop:
 	
 	halt
 	
-	call	REPRODUCE_EFECTO
+	;call	REPRODUCE_EFECTO
 	
 	jr		mmenu_main_loop
 
@@ -28,7 +28,7 @@ mmenu_load_save_main_loop:
 	
 	halt
 	
-	call	REPRODUCE_EFECTO
+	;call	REPRODUCE_EFECTO
 	
 	jr		mmenu_load_save_main_loop
 

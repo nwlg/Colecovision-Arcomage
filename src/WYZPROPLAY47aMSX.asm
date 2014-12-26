@@ -446,7 +446,7 @@ REPRODUCE_SONIDO:
                 AND     00001111B
                 LD      [PSG_REG_SEC+5],A
                 LD      A,[HL]
-;[3]             INC		A											;volumen
+[3]             INC		A											;volumen
                 AND     00001111B
                 LD      [PSG_REG_SEC+10],A
                 INC     HL

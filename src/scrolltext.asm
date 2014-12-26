@@ -136,6 +136,23 @@ scrolltext_init_colors:
 	ld		bc,3*256*8
 	ld		hl,CLRTBL
 	call	0x56
+	
+	
+	ld		hl,CLRTBL
+	ld		bc,8
+	ld		a,0x11
+	call	0x56
+
+	ld		hl,CLRTBL + (256*8)
+	ld		bc,8
+	ld		a,0x11
+	call	0x56
+
+	ld		hl,CLRTBL + 2*(256*8)
+	ld		bc,8
+	ld		a,0x11
+	call	0x56
+		
 
 	ret
 	
@@ -426,6 +443,7 @@ scroll_text_load_ASCII_loop:
 	ld		de,text_buffer+(26*8*2)+16+8
 	ld		bc,8
 	call	0x0059
+	
 	
 	ret
 

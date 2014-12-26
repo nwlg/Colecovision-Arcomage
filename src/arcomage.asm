@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -259,6 +259,8 @@ KEY_1			equ 0x0200
 KEY_2			equ 0x0400
 KEY_3			equ 0x0800
 KEY_4			equ 0x1000
+KEY_M           equ 0x0404
+
 
 ;------------------------
 ;original from Ramones (http://karoshi.auic.es/index.php?topic=628.0)
@@ -716,8 +718,10 @@ battle_ends_resolution:
 	halt								
 	
 	
-	ld		b,SFX_SHOPACTION
-	call	INICIA_EFECTO
+	;ld		b,SFX_SHOPACTION
+	;call	INICIA_EFECTO
+	ld		a,10
+	call	INICIA_SONIDO
 	
 	
 	ld		a,[player_tower_height]
@@ -1490,7 +1494,7 @@ battle_main_loop_delay_2:
 	
 	call	display_debris_fx
 	
-	call	REPRODUCE_EFECTO
+	;call	REPRODUCE_EFECTO
 	
 	jr.		battle_main_loop_loop	
 	
@@ -2808,6 +2812,7 @@ apply_card_effects_special_card:
 
 	ld		a,1						;ret a=1 , card applied
 
+	call	fire_buildingup_fx
 	call	fire_debris_fx
 
 	call	update_Y_flags_coord
@@ -2840,6 +2845,9 @@ apply_card_effects:
 	
 	
 apply_card_effects_enough_resources:
+
+	ld		a,9
+	call	INICIA_SONIDO
 
 	call	capture_main_playing_vars_values
 
@@ -3133,6 +3141,7 @@ add_integer_value_just_wall_done_2:
 
 	call	update_Y_flags_coord
 
+	call	fire_buildingup_fx
 	call	fire_debris_fx
 
 	ld		a,1						;ret a=1 , card applied
@@ -3194,6 +3203,43 @@ capture_main_playing_vars_values:
 
 
 
+fire_buildingup_fx:
+;compares previous main vars on shop_topcards_template with the current values. If something is different and effect will be triggered
+	ld		hl,shop_topcards_template
+	ld		b,[hl]
+	ld		a,[player_tower_height]
+	cp		b
+	jr		z,fire_buildingup_fx_check2
+	jr		nc,fire_buildingup_fx_buildup_sound
+fire_buildingup_fx_check2:
+	inc		hl
+	ld		b,[hl]
+	ld		a,[cpu_tower_height]
+	cp		b	
+	jr		z,fire_buildingup_fx_check3
+	jr		nc,fire_buildingup_fx_buildup_sound
+fire_buildingup_fx_check3:	
+	inc		hl
+	ld		b,[hl]
+	ld		a,[player_wall_height]
+	cp		b	
+	jr		z,fire_buildingup_fx_check4
+	jr		nc,fire_buildingup_fx_buildup_sound
+fire_buildingup_fx_check4:	
+	inc		hl
+	ld		b,[hl]
+	ld		a,[cpu_wall_height]
+	cp		b	
+	ret		z
+	ret		c
+		
+fire_buildingup_fx_buildup_sound:	
+	
+	ld		a,11
+	call	INICIA_SONIDO	
+	
+	ret
+
 
 
 
@@ -3218,14 +3264,14 @@ fire_debris_fx_step2:
 	ld		b,[hl]
 	ld		a,[player_wall_height]
 	cp		b
-	jr		c,fire_debris_fx_pw
+	jr.		c,fire_debris_fx_pw
 
 fire_debris_fx_step3:
 	inc		hl
 	ld		b,[hl]
 	ld		a,[cpu_wall_height]
 	cp		b
-	jr		c,fire_debris_fx_cw
+	jr.		c,fire_debris_fx_cw
 
 ;--------------
 fire_debris_fx_step4:
@@ -3269,6 +3315,32 @@ fire_debris_fx_step9:
 	ld		a,[cpu_quarry_value]
 	cp		b
 	jr.		c,fire_debris_fx_cq
+
+
+;sfx
+	ld		hl,debris_fx_struct
+	ld		a,[hl]
+	dec		a
+	jr		z,fire_debris_fx_crumble
+	inc		hl
+	ld		a,[hl]
+	dec		a
+	jr		z,fire_debris_fx_crumble
+	inc		hl
+	ld		a,[hl]
+	dec		a
+	jr		z,fire_debris_fx_crumble
+	inc		hl
+	ld		a,[hl]
+	dec		a
+	jr		z,fire_debris_fx_crumble
+	ret
+
+fire_debris_fx_crumble:
+
+	ld		a,10
+	call	INICIA_SONIDO
+
 
 	ret
 
@@ -4186,6 +4258,8 @@ init_vars:
 		
 	ld		a,1
 	ld		[cpu_quarry_value],a
+	
+	ld		[music_onoff],a
 
 	ld		hl,cursor_data
 	ld		[hl++],0
@@ -4236,6 +4310,7 @@ init_vars:
 
 	ld		[quest_current_enemy],a
 	
+	
 	ret
 
 
@@ -4252,7 +4327,7 @@ init_vars:
 	include	"arcomagerom64k.asm"
 	include	"unpack.asm"
 	include	"WYZPROPLAY47aMSX.asm"
-	include	"sfx.asm"
+	;include	"sfx.asm"
 	include	"music.asm"
 	IF DEBUG_MODE==1
 	include "debug.asm"
@@ -4276,8 +4351,8 @@ cards_regs_packed:
 
 
 
-battle_patterns_colors:
-	incbin	"binary_data/battle_tiles.bin.pletter.col"
+;battle_patterns_colors:
+;	incbin	"binary_data/battle_tiles.bin.pletter.col"
 
 
 	ds      0C000h-$,0FFh       ; Filled up 16KB	
@@ -4287,13 +4362,17 @@ battle_patterns_colors:
 	org	0xc000
 
 title_screen_tiles:
-	incbin	"binary_data/title_screen.bin.til.rle"
-
+	;incbin	"binary_data/title_screen.bin.til.rle"
+	incbin "/home/bitvision/GAMES/MSX/tmp/test_load_arcomage.bin.til.optimized.rle"
 title_screen_colors:
-	incbin	"binary_data/title_screen.bin.col.rle"
-
+	;incbin	"binary_data/title_screen.bin.col.rle"
+	incbin "/home/bitvision/GAMES/MSX/tmp/test_load_arcomage.bin.col.optimized.rle"
 battle_patterns:
-	incbin	"binary_data/battle_tiles.bin.til.rle"
+	;incbin	"binary_data/battle_tiles.bin.til.rle"
+	incbin "/home/bitvision/GAMES/MSX/tmp/battle_tiles.bin.til.optimized.rle"
+battle_patterns_colors:
+	;incbin	"binary_data/battle_tiles.bin.pletter.col"
+	incbin "/home/bitvision/GAMES/MSX/tmp/battle_tiles.bin.col.optimized.rle"
 
 ;battle_patterns_colors:
 ;	incbin	"binary_data/battle_tiles.bin.col.rle"
