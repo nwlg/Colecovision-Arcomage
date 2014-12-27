@@ -97,7 +97,7 @@ INICIO:
 		LD	BC,14
 		LDIR				
                 CALL    REPRODUCE_SONIDO
-          	
+				call	REPRODUCE_EFECTO
                 CALL    PLAY
 
   		RET		
@@ -105,7 +105,7 @@ INICIO:
           	
                
 		
-  		RET
+  		;RET
 
 ;VUELCA BUFFER DE SONIDO AL PSG
 
@@ -431,7 +431,7 @@ REPRODUCE_SONIDO:
 
 		LD      HL,INTERR   
                 BIT     2,[HL]          ;ESTA ACTIVADO EL EFECTO?
-                RET     Z
+                ;RET     Z
                 LD      HL,[PUNTERO_SONIDO]
                 LD      A,[HL]
                 CP      $FF
@@ -446,7 +446,7 @@ REPRODUCE_SONIDO:
                 AND     00001111B
                 LD      [PSG_REG_SEC+5],A
                 LD      A,[HL]
-[3]             INC		A											;volumen
+;[3]             INC		A											;volumen
                 AND     00001111B
                 LD      [PSG_REG_SEC+10],A
                 INC     HL
@@ -469,6 +469,85 @@ FIN_NOPLAYER:	LD      A,10111000B
        		LD      [PSG_REG+7],A
                 RET         
                 
+
+
+;btv's code
+;********************************************************
+INICIA_EFECTO:	LD	A,B
+				LD      HL,TABLA_SONIDOS										;I am gonna use tabla_sonidos too 
+                CALL    EXT_WORD
+                LD      [PUNTERO_EFECTO],HL
+                LD      HL,INTERR
+                SET     3,[HL]
+                RET       
+
+REPRODUCE_EFECTO:
+
+                LD      HL,INTERR   
+                BIT     3,[HL]          						;ESTA ACTIVADO EL EFECTO?
+                RET     Z
+                LD      HL,[PUNTERO_EFECTO]
+                LD      A,[HL]
+                CP      $FF
+                JP      Z,FIN_EFECTO_EFECTO
+                LD      [PSG_REG_SEC+0],A						;FRECUENCIA FINO
+                INC     HL
+                LD	A,[HL]
+                RRCA
+                RRCA
+                RRCA
+                RRCA
+                
+                AND     00001111B
+                LD      [PSG_REG_SEC+1],A
+                LD      A,[HL]
+[3]             INC		A											;volumen
+                AND     00001111B
+                LD      [PSG_REG_SEC+8],A
+                INC     HL
+                LD      A,[HL]
+                AND     A
+                JR      Z,NO_RUIDO_EFECTO
+                LD      [PSG_REG_SEC+6],A
+                LD      A,10011000B
+                JR      SI_RUIDO_EFECTO
+NO_RUIDO_EFECTO:       LD      A,10111000B
+SI_RUIDO_EFECTO:       LD      [PSG_REG_SEC+7],A
+       
+                INC     HL
+                LD      [PUNTERO_EFECTO],HL
+                RET
+
+
+                
+FIN_EFECTO_EFECTO:     LD      HL,INTERR
+                RES     3,[HL]			;DESACTIVA EFECTO
+FIN_NOPLAYER_EFECTO:	LD      A,10111000B
+				LD      [PSG_REG+7],A                
+                             
+                RET
+
+
+
+
+
+
+
+;end btv's code
+;********************************************************
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ;LOCALIZA NOTA CANAL A
@@ -517,7 +596,9 @@ COM_EFECTO:     BIT     1,A             		;EFECTO DE SONIDO
                 INC     HL
                 LD      [IX+PUNTERO_A-PUNTERO_A],L
                 LD      [IX+PUNTERO_A-PUNTERO_A+1],H
+                
                 CALL    INICIA_SONIDO
+                
                 RET
 
 COM_ENVOLVENTE: BIT     2,A
@@ -615,7 +696,9 @@ LOCALIZA_EFECTO:LD      L,[IX+0]       ;HL=[PUNTERO_P]
                 INC     HL
                 LD      [IX+00],L
                 LD      [IX+01],H
+
                 CALL    INICIA_SONIDO
+                   
                 RET
             
               

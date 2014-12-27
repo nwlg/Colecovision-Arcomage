@@ -117,10 +117,14 @@ mmenu_keyboard_polling_KEY_DOWN:
 	ld		a,[number_menu_options]
 	call	mmenu_display_cursor
 	
-	ld		a,3
-	call	INICIA_SONIDO
+	;ld		a,3
+	;call	INICIA_SONIDO
 	;ld		b,SFX_CURSOR_UPDOWN
 	;call	INICIA_EFECTO
+	ld		b,3
+	call	INICIA_EFECTO
+
+	
 	
 	jr		mmenu_keyboard_polling_end
 
@@ -138,8 +142,10 @@ mmenu_keyboard_polling_KEY_UP:
 	
 	;ld		b,SFX_CURSOR_UPDOWN
 	;call	INICIA_EFECTO
-	ld		a,3
-	call	INICIA_SONIDO
+	;ld		a,3
+	;call	INICIA_SONIDO
+	ld		b,3
+	call	INICIA_EFECTO
 
 	jr		mmenu_keyboard_polling_end
 
@@ -157,8 +163,11 @@ mmenu_keyboard_polling_KEY_SPACE:
 	;space action
 	;ld		b,SFX_ACTION	
 	;call	INICIA_EFECTO
-	ld		a,4
-	call	INICIA_SONIDO		
+	;ld		a,4
+	;call	INICIA_SONIDO		
+	ld		b,4
+	call	INICIA_EFECTO
+
 	
 	call	mmenu_perform_action
 		
@@ -225,8 +234,10 @@ shop_keyboard_polling_KEY_RIGHT:
 	;;;ld		b,SFX_CURSOR_LEFTRIGHT	
 	;call	INICIA_EFECTO
 	
-	ld		a,4
-	call	INICIA_SONIDO
+	;ld		a,4
+	;call	INICIA_SONIDO
+	ld		b,4
+	call	INICIA_EFECTO
 
 	
 	call	shop_move_filter_right
@@ -254,8 +265,10 @@ shop_keyboard_polling_KEY_LEFT:
 
 	;ld		b,SFX_CURSOR_LEFTRIGHT	
 	;call	INICIA_EFECTO
-	ld		a,4
-	call	INICIA_SONIDO
+	;ld		a,4
+	;call	INICIA_SONIDO
+	ld		b,4
+	call	INICIA_EFECTO
 	
 	
 	;update filter in memory
@@ -282,8 +295,10 @@ shop_keyboard_polling_KEY_DOWN:
 	
 	;ld		b,SFX_CURSOR_UPDOWN
 	;call	INICIA_EFECTO
-	ld		a,3
-	call	INICIA_SONIDO
+	;ld		a,3
+	;call	INICIA_SONIDO
+	ld		b,3
+	call	INICIA_EFECTO
 
 	
 	ld		a,[shop_filter]
@@ -326,8 +341,10 @@ shop_keyboard_polling_KEY_UP:
 	
 	;ld		b,SFX_CURSOR_UPDOWN
 	;call	INICIA_EFECTO
-	ld		a,3
-	call	INICIA_SONIDO
+	;ld		a,3
+	;call	INICIA_SONIDO
+	ld		b,3
+	call	INICIA_EFECTO
 
 	
 	ld		a,[shop_filter]
@@ -387,18 +404,19 @@ shop_keyboard_polling_KEY_SPACE:
 	cp		2
 	jr		z,shop_keyboard_polling_KEY_SPACE_sound_out
 	;a=3
-	ld		a,6
+	ld		b,6
 	jr		shop_keyboard_polling_KEY_SPACE_sound_done
 shop_keyboard_polling_KEY_SPACE_sound_notaction:
-	ld		a,4
+	ld		b,4
 	jr		shop_keyboard_polling_KEY_SPACE_sound_done
 shop_keyboard_polling_KEY_SPACE_sound_in:
-	ld		a,7
+	ld		b,7
 	jr		shop_keyboard_polling_KEY_SPACE_sound_done
 shop_keyboard_polling_KEY_SPACE_sound_out:	
-	ld		a,8
+	ld		b,8
 shop_keyboard_polling_KEY_SPACE_sound_done:
-	call	INICIA_SONIDO
+	;call	INICIA_SONIDO
+	call	INICIA_EFECTO
 
 
 	;update flags
@@ -506,8 +524,12 @@ keyboard_polling_KEY_RIGHT:
 	inc		a
 	ld		[hl],a
 	
-	ld		a,12
-	call	INICIA_SONIDO
+	;ld		a,12
+	;call	INICIA_SONIDO
+	ld		b,12
+	call	INICIA_EFECTO
+
+	
 	
 	jr.		keyboard_polling_end
 keyboard_polling_KEY_RIGHT_TO_0:
@@ -528,8 +550,12 @@ keyboard_polling_KEY_LEFT:
 	dec		a
 	ld		[hl],a
 	
-	ld		a,12
-	call	INICIA_SONIDO
+	;ld		a,12
+	;call	INICIA_SONIDO
+	ld		b,12
+	call	INICIA_EFECTO
+	
+	
 	
 	jr.		keyboard_polling_end
 keyboard_polling_KEY_LEFT_TO_5:
@@ -543,7 +569,8 @@ keyboard_polling_KEY_DOWN:
 	and		a
 	jr.		z,keyboard_polling_end					;key still pressed , exit
 
-
+	ld		b,12
+	call	INICIA_EFECTO
 
 	ld		hl,cursor_data
 	ld		a,[hl]
@@ -552,8 +579,11 @@ keyboard_polling_KEY_DOWN:
 	xor		a
 	ld		[hl],a
 	
-	ld		a,12
-	call	INICIA_SONIDO
+	;ld		a,12
+	;call	INICIA_SONIDO
+
+
+	
 	
 	jr		keyboard_polling_end
 keyboard_polling_KEY_DOWN_TO_1:
@@ -569,14 +599,20 @@ keyboard_polling_KEY_UP:
 	jr		z,keyboard_polling_end					;key still pressed , exit
 
 
+	ld		b,12
+	call	INICIA_EFECTO
+
 	ld		hl,cursor_data
 	ld		a,[hl]
 	dec		a
 	jr		z,keyboard_polling_KEY_UP_TO_0	
 	ld		[hl],1
 	
-	ld		a,12
-	call	INICIA_SONIDO	
+	;ld		a,12
+	;call	INICIA_SONIDO	
+
+	
+	
 	
 	jr		keyboard_polling_end
 keyboard_polling_KEY_UP_TO_0:

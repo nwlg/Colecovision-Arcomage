@@ -720,9 +720,10 @@ battle_ends_resolution:
 	
 	;ld		b,SFX_SHOPACTION
 	;call	INICIA_EFECTO
-	ld		a,10
-	call	INICIA_SONIDO
-	
+	;ld		a,10
+	;call	INICIA_SONIDO
+	ld		b,10
+	call	INICIA_EFECTO
 	
 	ld		a,[player_tower_height]
 	and		a
@@ -1445,6 +1446,8 @@ battle_main_after_render_left_card:
 	ld		de,NAMTBL+(32*14)+17
 	call	0x05c
 	
+	ld		b,8
+	call	INICIA_EFECTO
 	
 	
 battle_main_after_render_right_card:	
@@ -2846,8 +2849,11 @@ apply_card_effects:
 	
 apply_card_effects_enough_resources:
 
-	ld		a,9
-	call	INICIA_SONIDO
+	;ld		a,9
+	;call	INICIA_SONIDO
+	ld		b,9
+	call	INICIA_EFECTO
+
 
 	call	capture_main_playing_vars_values
 
@@ -3235,8 +3241,10 @@ fire_buildingup_fx_check4:
 		
 fire_buildingup_fx_buildup_sound:	
 	
-	ld		a,11
-	call	INICIA_SONIDO	
+	;ld		a,11
+	;call	INICIA_SONIDO	
+	ld		b,11
+	call	INICIA_EFECTO
 	
 	ret
 
@@ -3338,8 +3346,10 @@ fire_debris_fx_step9:
 
 fire_debris_fx_crumble:
 
-	ld		a,10
-	call	INICIA_SONIDO
+	;ld		a,10
+	;call	INICIA_SONIDO
+	ld		b,10
+	call	INICIA_EFECTO
 
 
 	ret
@@ -4362,17 +4372,17 @@ cards_regs_packed:
 	org	0xc000
 
 title_screen_tiles:
-	;incbin	"binary_data/title_screen.bin.til.rle"
-	incbin "/home/bitvision/GAMES/MSX/tmp/test_load_arcomage.bin.til.optimized.rle"
+	incbin	"binary_data/title_screen.bin.til.rle"
+	;incbin "/home/bitvision/GAMES/MSX/tmp/test_load_arcomage.bin.til.optimized.rle"
 title_screen_colors:
-	;incbin	"binary_data/title_screen.bin.col.rle"
-	incbin "/home/bitvision/GAMES/MSX/tmp/test_load_arcomage.bin.col.optimized.rle"
+	incbin	"binary_data/title_screen.bin.col.rle"
+	;incbin "/home/bitvision/GAMES/MSX/tmp/test_load_arcomage.bin.col.optimized.rle"
 battle_patterns:
-	;incbin	"binary_data/battle_tiles.bin.til.rle"
-	incbin "/home/bitvision/GAMES/MSX/tmp/battle_tiles.bin.til.optimized.rle"
+	incbin	"binary_data/battle_tiles.bin.til.rle"
+	;incbin "/home/bitvision/GAMES/MSX/tmp/battle_tiles.bin.til.optimized.rle"
 battle_patterns_colors:
-	;incbin	"binary_data/battle_tiles.bin.pletter.col"
-	incbin "/home/bitvision/GAMES/MSX/tmp/battle_tiles.bin.col.optimized.rle"
+	incbin	"binary_data/battle_tiles.bin.col.rle"
+	;incbin "/home/bitvision/GAMES/MSX/tmp/battle_tiles.bin.col.optimized.rle"
 
 ;battle_patterns_colors:
 ;	incbin	"binary_data/battle_tiles.bin.col.rle"
