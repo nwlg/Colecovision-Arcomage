@@ -431,7 +431,7 @@ REPRODUCE_SONIDO:
 
 		LD      HL,INTERR   
                 BIT     2,[HL]          ;ESTA ACTIVADO EL EFECTO?
-                ;RET     Z
+                RET     Z
                 LD      HL,[PUNTERO_SONIDO]
                 LD      A,[HL]
                 CP      $FF

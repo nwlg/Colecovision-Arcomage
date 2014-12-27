@@ -103,8 +103,8 @@ init_music:
 	LD      HL,buffer_player + $30       	
 	LD      [CANAL_P],HL 
 
-	LD      A,0             	;REPRODUCIR LA CANCION Nº 0
-	CALL    CARGA_CANCION
+	;LD      A,0             	;REPRODUCIR LA CANCION Nº 0
+	;CALL    CARGA_CANCION
 
 	
 ;INICIA INTERRUPCIONES
