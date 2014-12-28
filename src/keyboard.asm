@@ -467,12 +467,17 @@ shop_keyboard_polling_end:
 
 
 
-
-
-
-
-
 keyboard_polling:
+
+	ld		hl,KEY_M
+	call	get_keyboard
+	and		a
+	jr.		nz,keyboard_polling_KEY_M
+
+	ld		a,[turn]
+	and		a
+	jr		nz,keyboard_polling_clean_pressed_flag
+
 	ld		hl,KEY_RIGHT
 	call	get_keyboard
 	and		a
@@ -481,12 +486,12 @@ keyboard_polling:
 	ld		hl,KEY_DOWN
 	call	get_keyboard
 	and		a
-	jr		nz,keyboard_polling_KEY_DOWN
+	jr.		nz,keyboard_polling_KEY_DOWN
 		
 	ld		hl,KEY_UP
 	call	get_keyboard
 	and		a
-	jr		nz,keyboard_polling_KEY_UP
+	jr.		nz,keyboard_polling_KEY_UP
 
 	ld		hl,KEY_LEFT
 	call	get_keyboard
@@ -504,13 +509,37 @@ keyboard_polling:
 	jr.		nz,keyboard_polling_KEY_ESC
 	
 
-	
+keyboard_polling_clean_pressed_flag:	
 	;no key was pressed , we should unset keyboard_pressed to 0
 	ld		hl,keyboard_pressed
 	xor		a
 	ld		[hl],a
 	
 	jr.		keyboard_polling_end_dont_update_player_card
+	
+
+keyboard_polling_KEY_M:
+	call	keyboard_proccess_key
+	and		a
+	jr.		z,keyboard_polling_end					;key still pressed , exit
+
+	ld		a,[music_onoff]
+	and		a
+	jr		nz,keyboard_polling_KEY_M_MusicOFF
+	;off
+	ld		a,1
+	ld		[music_onoff],a
+	ld		a,TUNE_BATTLE
+	call	start_music
+	jr.		keyboard_polling_end_dont_update_player_card
+
+keyboard_polling_KEY_M_MusicOFF:
+	;on
+	xor		a
+	ld		[music_onoff],a
+	call	PLAYER_OFF
+	
+	
 keyboard_polling_KEY_RIGHT:
 
 	call	keyboard_proccess_key
@@ -702,7 +731,9 @@ keyboard_polling_end:
 	call	print_card	
 	
 	;call	rand
-	
+	;jr		keyboard_polling_end_dont_update_player_card
+
+
 	
 keyboard_polling_end_dont_update_player_card:
 

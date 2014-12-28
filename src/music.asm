@@ -128,6 +128,9 @@ start_music:
 	cp		TUNE_SHOP
 	jr		z,start_song_TUNE_SHOP
 	;TUNE_BATTLE
+	ld		a,[music_onoff]								;battle music on/off?
+	and		a
+	ret		z
 	ld		hl,SONG_0
 	ld		[TABLA_SONG],hl
 	ld		hl,TABLA_PAUTAS0
