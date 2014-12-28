@@ -572,7 +572,7 @@ display_towerflags_fx:
 
 ;a= BFX0 || BFX1
 ;BFX0 perseids
-;BFX1 thunder
+;BFX1 thunder ;TODO: not implemented yet!!!!
 background_fx_init:
 	ld		[background_fx_struct],a					;save fx number
 	cp		BFX0
@@ -731,6 +731,34 @@ display_background_fx:
 
 
 
+;z flag , 0=check_right, 1=check left
+;l , current y coord
+;ret l, fixed
+fix_Y_perseids:
+	jr		z,fix_Y_perseids_right
+	;left
+	ld		a,[player_tower_height]
+	cp		70									;90 or more=> fix!
+	jr		nc,fix_Y_perseids_fix
+	ld		a,[player_wall_height]
+	cp		70									
+	jr		nc,fix_Y_perseids_fix
+	ret
+
+fix_Y_perseids_right:
+	ld		a,[cpu_tower_height]
+	cp		70									;90 or more=> fix!
+	jr		nc,fix_Y_perseids_fix
+	ld		a,[cpu_wall_height]
+	cp		70									
+	jr		nc,fix_Y_perseids_fix
+	ret
+
+fix_Y_perseids_fix:
+	ld		a,l
+	and		00001111b							;no more than 16!
+	ld		l,a	
+	ret
 
 
 
@@ -753,8 +781,14 @@ get_random_background_position:
 	ld		l,a
 	pop		af
 	bit		0,a
+	
+	push	af
+	call	fix_Y_perseids
+	pop		af
+		
 	jr		nz,get_random_background_position_left
 	add		208								;display it on the right
+
 get_random_background_position_left:
 	ld		h,a
 
