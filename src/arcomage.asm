@@ -2319,7 +2319,7 @@ ai_medium_play_card_cond8_logic:
 
 
 ai_medium_play_card_cond9:
-	cp		74							;gobling mob?
+	cp		73							;gobling mob?
 	jr		nz,ai_medium_play_card_cond10
 	
 	ld		a,[cpu_wall_height]
@@ -2332,7 +2332,7 @@ ai_medium_play_card_cond9:
 
 
 ai_medium_play_card_cond10:
-	cp		99							;berserker?
+	cp		98							;berserker?
 	ret		nz							;is not, ret
 	;if cpu_tower <=3
 	ld		a,[cpu_tower_height]
