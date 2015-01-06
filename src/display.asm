@@ -3825,11 +3825,17 @@ load_sprites:
 	ld 		hl,sprt_play					;first sprite
 	ld		de,SPRTBL
 	call	DEPLET
-	/*	
-	ld 		de,SPRTBL
-	ld 		bc,3*2*32 + 32	+ (6*32) + (6*32) + (4*32) + (5*2*32)		;16x16
-	call 	0x005c							;copy to video memory
-*/
+	
+	ret
+	
+	
+set_spr_attrb_4_title_scr:
+	
+	ld		hl,load_screen_sprites_attribs
+	ld		de,SPRATR
+	ld		bc,10*4
+	call	0x05c
+	
 	ret
 	
 

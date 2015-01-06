@@ -59,11 +59,11 @@ LOOP:		JP	LOOP
 
 
 ;archivo de instrumentos
-
-	include	"battle_track1.mus.asm"		
+	include 	"/home/bitvision/GAMES/MSX/tmp/def18s_main3.mus.asm"
+	;include	"battle_track1.mus.asm"		
 	;include	"short_battle.mus.asm"								
 						
-SONG_0:		incbin	"battle_track1.mus"	;modulo del WYZplayer
+SONG_0:		incbin	"/home/bitvision/GAMES/MSX/tmp/def18s_main3.mus";incbin	"battle_track1.mus"	;modulo del WYZplayer
 ;SONG_0:		incbin	"short_battle.mus"	;modulo del WYZplayer
 
 TABLA_SONG:     DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 

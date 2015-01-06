@@ -150,7 +150,7 @@ start_song_TUNE_SHOP:
 
 start_song_end:
 	ld		de,TABLA_PAUTAS
-	ld		bc,8*2
+	ld		bc,7*2
 	ldir
 
 	LD      A,0             	;REPRODUCIR LA CANCION Nº 0

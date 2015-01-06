@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -260,7 +260,7 @@ KEY_2			equ 0x0400
 KEY_3			equ 0x0800
 KEY_4			equ 0x1000
 KEY_M           equ 0x0404
-
+KEY_P           equ 0x2004
 
 ;------------------------
 ;original from Ramones (http://karoshi.auic.es/index.php?topic=628.0)
@@ -307,8 +307,12 @@ BEGIN:
 
 	call	setup_page3_activation
 
+	call	set_new_palette_if_P_pressed
+
 	call 	screen2x16
-		
+	
+	call	load_sprites
+	call	set_spr_attrb_4_title_scr
 	call	display_title_screen
 	
 	call 	screen2x16
@@ -327,7 +331,6 @@ BEGIN:
 	;call	clean_vram
 	
 	call	cls_sprites
-	call	load_sprites
 
 	;call	show_all_sprites
 	;jr		$
@@ -361,7 +364,41 @@ clean_wyz_ram:
 	
 
 	ret
+	
+	
+set_new_palette_if_P_pressed:
 
+	ld		hl,KEY_P
+	call	get_keyboard
+	and		a
+	ret		z				;not pressed
+	
+	ld	a,[0x002d]			; read MSX version
+	or	a					; is it MSX1?
+	ret	z					; then there's no need to use it anyway
+	ld	a,[0x0007]			; get first VDP write port
+	ld	c,a
+	inc	c					; prepare to write register data
+	di						; interrupts could screw things up
+	xor	a					; from color 0
+	out	(c),a
+	ld	a,128+16			; write R#16
+	out	(c),a
+	ei
+	inc	c					; prepare to write palette data
+	ld	b,32				; 16 color * 2 bytes for palette data
+	ld	hl,paletteMSX1
+	otir
+	ret
+
+/*
+paletteMSX2:
+		dw	$000,$000,$611,$733,$117,$327,$151,$627
+		dw	$171,$373,$661,$664,$411,$265,$555,$777	
+*/
+paletteMSX1:
+		dw	$000,$000,$612,$724,$226,$336,$262,$727
+		dw	$272,$373,$562,$674,$512,$266,$666,$777	
 
 
 ;hl	dest
@@ -4341,8 +4378,7 @@ init_vars:
 ;TABLA_SONG:     
 ;	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
 SONG_0:		;BATTLE MUSIC
-
-	incbin	"../music/battle_track.mus"
+	incbin	"../music/battle_track.mus"	
 SONG_1:		;MENU MUSIC
 	incbin	"../music/menu_track.mus"	
 SONG_2:		;SHOP MUSIC
@@ -4369,19 +4405,13 @@ cards_regs_packed:
 
 title_screen_tiles:
 	incbin	"binary_data/title_screen.bin.til.rle"
-	;incbin "/home/bitvision/GAMES/MSX/tmp/test_load_arcomage.bin.til.optimized.rle"
 title_screen_colors:
 	incbin	"binary_data/title_screen.bin.col.rle"
-	;incbin "/home/bitvision/GAMES/MSX/tmp/test_load_arcomage.bin.col.optimized.rle"
 battle_patterns:
 	incbin	"binary_data/battle_tiles.bin.til.rle"
-	;incbin "/home/bitvision/GAMES/MSX/tmp/battle_tiles.bin.til.optimized.rle"
 battle_patterns_colors:
 	incbin	"binary_data/battle_tiles.bin.col.rle"
-	;incbin "/home/bitvision/GAMES/MSX/tmp/battle_tiles.bin.col.optimized.rle"
 
-;battle_patterns_colors:
-;	incbin	"binary_data/battle_tiles.bin.col.rle"
 	
 shop_patterns:	
 	incbin	"binary_data/shop_tiles.bin.til.rle"

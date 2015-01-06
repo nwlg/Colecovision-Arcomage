@@ -510,5 +510,19 @@ fire_scene:
 	db	94,102,110,118,126 ;,118,110,102
 
 
+load_screen_sprites_attribs:
+	;y,x,pattern,color
+	db	168-1,40,156,1
+	db	72-1,16,160,1
+	db	72-1,64,164,6
+	db	40-1,16,168,4		;error?
+	db	56-1,16,172,4
+	db	72-1,16,176,4
+	db	88-1,16,180,1
+	db	104-1,16,184,1
+	db	120-1,24,188,1
+	db	32-1,48,192,1
+
+
 sprt_play:
 	incbin "binary_data/sprites.bin.pletter"
