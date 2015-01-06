@@ -1091,6 +1091,11 @@ display_logo_loop:
 	ld		hl,NAMTBL+32+29
 	call	0x04d
 
+	ld		a,85
+	ld		hl,NAMTBL+32+29+32
+	call	0x04d
+
+
 	ret
 
 

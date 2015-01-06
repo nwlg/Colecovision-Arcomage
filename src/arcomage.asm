@@ -323,7 +323,7 @@ BEGIN:
 	
 	call	load_cards_regs
 	
-	call	load_battle_patterns	
+	;call	load_battle_patterns	
 	;call	shop_load_patterns
 	;call	show_all_patterns
 	;jr		$-4
