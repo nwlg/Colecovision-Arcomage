@@ -989,7 +989,7 @@ card_var_length_10:     db " STURDY   WALL",0
 card_var_length_10t:    db "+4 WALL",0
 card_var_length_11:     db "  INNO-  VATION",0
 card_var_length_11t:    db "+1 ALL  PLAYERS QUARRY. YOU GAIN4 GEMS",0
-card_var_length_12:     db " FUNDA-  TIONS",0
+card_var_length_12:     db "FOUNDA-  TIONS",0
 card_var_length_12t:    db "IF WALL = 0 THEN+6 WALL ELSE    +3 WALL",0
 card_var_length_13:     db "TREMORS",0
 card_var_length_13t:    db "ALL WALLTAKE 5  DAMAGE. PLAY    AGAIN",0
