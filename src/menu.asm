@@ -312,6 +312,7 @@ mmenu_init_shop:
 	call	shop_display_init_screen
 	
 	call	init_shop_fire_fx
+	call	set_shop_sprites
 	
 	ld		a,TUNE_SHOP
 	call	start_music

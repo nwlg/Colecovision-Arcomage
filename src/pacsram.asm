@@ -107,7 +107,7 @@ test_sram:
 	cpl
 	cp		e
 	ret		nz
-	ld		[hl],e			;restore original value
+	ld		[hl],e							;restore original value
 	
 	;checking if it's just RAM
 	xor		a
@@ -130,7 +130,7 @@ test_sram:
 nosubslots:
 	ld		a,d
 	call	change_slot_page1
-	push	de									;preserve e
+	push	de								;preserve e
 	call	test_sram
 	pop		de
 	

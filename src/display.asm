@@ -11,6 +11,20 @@ hide_shop_sprites_loop:
 
 	ret
 
+shop_sprites_attrb:
+	db	#8f,#70,#88,#0f
+	db	#8f,#e8,#8c,#0e
+	db	#8f,#70,#84,#06
+
+set_shop_sprites:
+	ld	hl,shop_sprites_attrb
+	ld	de,SPRATR+(4*12)
+	ld	bc,12
+	call	0x05c
+
+	ret
+
+
 SHOP_FIRE_PERIOD	equ		3
 
 init_shop_fire_fx:

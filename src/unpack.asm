@@ -394,11 +394,13 @@ unpack_rle_2_vram_loop:
 				ld		b,[hl]				;counter set
 unpack_rle_2_vram_token_loop:
 				out		(VDP_DATA),a
+				nop
 				djnz	unpack_rle_2_vram_token_loop
 				jr		unpack_rle_2_vram_loop
 				
 unpack_rle_2_vram_not_token_found:
 				out		(VDP_DATA),a
+				nop
 				jr		unpack_rle_2_vram_loop
 								
 unpack_rle_2_vram_end:
