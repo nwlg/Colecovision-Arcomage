@@ -9,6 +9,12 @@ hide_shop_sprites_loop:
 	add		hl,de
 	djnz	hide_shop_sprites_loop
 
+
+	ld		a,193
+	ld		bc,4*3
+	ld		hl,SPRATR+(4*12)
+	call	0x56
+
 	ret
 
 shop_sprites_attrb:
