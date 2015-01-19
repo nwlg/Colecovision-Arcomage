@@ -4359,6 +4359,7 @@ init_vars:
 
 
 
+	include	"arcomagerom64k.asm"
 	include "menu.asm"	
 	include "keyboard.asm"
 	include "display.asm"
@@ -4366,8 +4367,6 @@ init_vars:
 	include "scrolltext.asm"
 	include	"saveloadgame.asm"
 	include	"tape.asm"
-
-	include	"arcomagerom64k.asm"
 	include	"unpack.asm"
 	include	"WYZPROPLAY47aMSX.asm"
 	;include	"sfx.asm"

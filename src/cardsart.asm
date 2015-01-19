@@ -11,8 +11,7 @@ card_graph2:
 	dw	card_tiles35
 card_color2:
 	incbin "binary_data/luckycache.bin.pletter.col"	
-;card_tiles2:
-;	incbin "binary_data/luckycache.bin.pletter.til"
+
 
 
 card_graph3:

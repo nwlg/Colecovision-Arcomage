@@ -334,7 +334,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_32
 	dw  card_var_length_32t
-	dw  card_graph1
+	dw  card_graph32
 
 	;card 33
 	db  0x00,0x01,0xA8,0x0E
@@ -469,7 +469,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x01,0x00
 	dw  card_var_length_47
 	dw  card_var_length_47t
-	dw  card_graph2
+	dw  card_graph47
 
 	;card 48
 	db  0x00,0x22,0x78,0x07
@@ -505,7 +505,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x81,0x00
 	dw  card_var_length_51
 	dw  card_var_length_51t
-	dw  card_graph2
+	dw  card_graph51
 
 	;card 52
 	db  0x00,0x02,0x88,0x07
@@ -568,7 +568,7 @@ cards_regs:
 	db  0x00,0x00,0x01,0x00,0x00,0x00
 	dw  card_var_length_58
 	dw  card_var_length_58t
-	dw  card_graph1
+	dw  card_graph58
 
 	;card 59
 	db  0x00,0x02,0xB3,0x10
@@ -586,7 +586,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_60
 	dw  card_var_length_60t
-	dw  card_graph1
+	dw  card_graph60
 
 	;card 61
 	db  0x00,0x02,0xB7,0x11
@@ -640,7 +640,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_66
 	dw  card_var_length_66t
-	dw  card_graph1
+	dw  card_graph66
 
 	;card 67
 	db  0x00,0x22,0x96,0x0B
@@ -739,7 +739,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_77
 	dw  card_var_length_77t
-	dw  card_graph2
+	dw  card_graph77
 
 	;card 78
 	db  0x00,0xC4,0x9B,0x05
@@ -748,7 +748,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_78
 	dw  card_var_length_78t
-	dw  card_graph1
+	dw  card_graph6
 
 	;card 79
 	db  0x00,0x04,0x9E,0x06
@@ -793,7 +793,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_83
 	dw  card_var_length_83t
-	dw  card_graph2
+	dw  card_graph83
 
 	;card 84
 	db  0x00,0x04,0xBE,0x06
@@ -802,7 +802,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_84
 	dw  card_var_length_84t
-	dw  card_graph1
+	dw  card_graph84
 
 	;card 85
 	db  0x00,0x04,0x90,0x06
@@ -892,7 +892,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_94
 	dw  card_var_length_94t
-	dw  card_graph1
+	dw  card_graph94
 
 	;card 95
 	db  0x00,0x04,0xBE,0x11
@@ -964,7 +964,7 @@ cards_regs:
 	db  0x00,0x81,0x00,0x00,0x00,0x00
 	dw  card_var_length_102
 	dw  card_var_length_102t
-	dw  card_graph1
+	dw  card_graph102
 	
 
 card_var_length_1:     db " BRICK  SHORTAGE",0

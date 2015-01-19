@@ -3,6 +3,14 @@
 
 
 
+card_graph32:
+	dw	card_tiles1
+card_color32:
+	incbin "binary_data/barracks.bin.pletter.col"
+
+
+
+
 card_graph36:
 	dw	card_tiles36
 card_color36:
@@ -19,12 +27,26 @@ card_tiles44:
 
 
 
+
+card_graph47:
+	dw	card_tiles23
+card_color47:
+	incbin "binary_data/harmonicvibe.bin.pletter.col"
+
+
+
+
+card_graph51:
+	dw	card_tiles28
+card_color51:
+	incbin "binary_data/shatterer.bin.pletter.col"
+
+
 card_graph53:
 	dw	card_tiles44
 card_color53:
 	incbin "binary_data/sapphire.bin.pletter.col"
-card_tiles53:
-	;incbin "binary_data/sapphire.bin.pletter.til"
+
 
 
 
@@ -45,6 +67,26 @@ card_color59:
 	incbin "binary_data/diamond.bin.pletter.col"
 card_tiles59:
 	;incbin "binary_data/diamond.bin.pletter.til"
+
+
+
+
+card_graph58:
+	dw	card_tiles49
+card_color58:
+	incbin "binary_data/empathygem.bin.pletter.col"
+
+card_graph60:
+	dw	card_tiles49
+card_color60:
+	incbin "binary_data/apprentice.bin.pletter.col"
+
+card_graph66:
+	dw	card_tiles49
+card_color66:
+	incbin "binary_data/sanctuary.bin.pletter.col"
+
+
 
 
 
@@ -74,6 +116,41 @@ card_tiles38:
 
 
 
+card_graph83:
+	;dw	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;,0,0,0;card_tiles83
+	dw	card_tiles83
+card_color83:
+	incbin "binary_data/slasher.bin.pletter.col"
+card_tiles83:
+	incbin "binary_data/slasher.bin.pletter.til"
+
+
+
+
+card_graph84:
+	dw	card_tiles83
+card_color84:
+	incbin "binary_data/ogre.bin.pletter.col"
+
+
+
+card_graph77:
+	dw	card_tiles83
+card_color77:
+	incbin "binary_data/orc.bin.pletter.col"
+
+
+
+card_graph94:
+	dw	card_tiles83
+card_color94:
+	incbin "binary_data/stonegiant.bin.pletter.col"
+
+
+
+
+
+
 card_graph89:
 	dw	card_tiles82
 card_color89:
@@ -91,3 +168,9 @@ card_color101:
 card_tiles101:
 	incbin "binary_data/pegasus.bin.pletter.til"
 
+
+
+card_graph102:
+	dw	card_tiles40
+card_color102:
+	incbin "binary_data/rockstompers.bin.pletter.col"
