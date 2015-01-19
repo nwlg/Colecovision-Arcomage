@@ -343,7 +343,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_33
 	dw  card_var_length_33t
-	dw  card_graph2
+	dw  card_graph26				;great wall
 
 	;card 34
 	db  0x00,0x21,0xB4,0x11
@@ -388,7 +388,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x01,0x00
 	dw  card_var_length_38
 	dw  card_var_length_38t
-	dw  card_graph1
+	dw  card_graph38
 
 	;card 39
 	db  0x01,0x02,0xC8,0x02
@@ -532,7 +532,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x81,0x81
 	dw  card_var_length_54
 	dw  card_var_length_54t
-	dw  card_graph1
+	dw  card_graph54
 
 	;card 55
 	db  0x00,0x02,0x84,0x0D
@@ -559,7 +559,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_57
 	dw  card_var_length_57t
-	dw  card_graph2
+	dw  card_graph57
 
 	;card 58
 	db  0x00,0x02,0xAF,0x0E
@@ -622,7 +622,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_64
 	dw  card_var_length_64t
-	dw  card_graph1
+	dw  card_graph64
 
 	;card 65
 	db  0x00,0xC2,0x7A,0x00
@@ -676,7 +676,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_70
 	dw  card_var_length_70t
-	dw  card_graph1
+	dw  card_graph70
 
 	;card 71
 	db  0x00,0xC4,0x9A,0x01
@@ -685,7 +685,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_71
 	dw  card_var_length_71t
-	dw  card_graph2
+	dw  card_graph74
 
 	;card 72
 	db  0x00,0xC4,0xB6,0x03
@@ -712,7 +712,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_74
 	dw  card_var_length_74t
-	dw  card_graph1
+	dw  card_graph74
 
 	;card 75
 	db  0x00,0x04,0x96,0x04
@@ -721,7 +721,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_75
 	dw  card_var_length_75t
-	dw  card_graph2
+	dw  card_graph74
 
 	;card 76
 	db  0x00,0x0C,0x6C,0x06
@@ -766,7 +766,7 @@ cards_regs:
 	db  0x00,0x00,0x02,0x00,0x00,0x00
 	dw  card_var_length_80
 	dw  card_var_length_80t
-	dw  card_graph1
+	dw  card_graph29
 
 	;card 81
 	db  0x00,0x04,0x9C,0x08
@@ -847,7 +847,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_89
 	dw  card_var_length_89t
-	dw  card_graph2
+	dw  card_graph89
 
 	;card 90
 	db  0x00,0x24,0xA8,0x09
@@ -910,7 +910,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x81,0x00,0x00
 	dw  card_var_length_96
 	dw  card_var_length_96t
-	dw  card_graph1
+	dw  card_graph96
 
 	;card 97
 	db  0x00,0xE4,0x30,0x02
@@ -946,7 +946,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_100
 	dw  card_var_length_100t
-	dw  card_graph1
+	dw  card_graph100
 
 	;card 101
 	db  0x00,0x04,0xC8,0x12
@@ -955,7 +955,7 @@ cards_regs:
 	db  0x00,0x00,0x00,0x00,0x00,0x00
 	dw  card_var_length_101
 	dw  card_var_length_101t
-	dw  card_graph2
+	dw  card_graph101
 
 	;card 102
 	db  0x00,0x04,0xBD,0x0B
@@ -1013,7 +1013,7 @@ card_var_length_22:     db "CRYSTAL  ROCKS",0
 card_var_length_22t:    db "+7 WALL +7 GEMS",0
 card_var_length_23:     db "HARMONIC  ORE",0
 card_var_length_23t:    db "+6 WALL +3 TOWER",0
-card_var_length_24:     db " MONGO    WALL",0
+card_var_length_24:     db " MONDO    WALL",0
 card_var_length_24t:    db "+12 WALL",0
 card_var_length_25:     db "FOCUSED DESIGNS",0
 card_var_length_25t:    db "+8 WALL +5 TOWER",0

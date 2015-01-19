@@ -184,7 +184,20 @@ setup_page3_activation:
 	cpl
 	and		0x3f
 	or		c
+
+[2]	sra		c
+	and		11001111b
+	or		c
+	
+[2]	sra		c
+	and		11110011b
+	or		c
+	
+	
 	ld		c,a						;ready subslot
+	
+	;ld		c,01010100b
+	
 	ld		[rom_cfg],bc
 
 	ret

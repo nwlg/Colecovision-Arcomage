@@ -267,7 +267,7 @@ KEY_P           equ 0x2004
 ENASLT:   		equ  024h
 RSLREG: 		equ 0138h
 EXPTBL: 		equ 0FCC1h ; Bios Slot / Expansion Slot
-SLTTBL 			equ 0FCC5h
+SLTTBL:			equ 0FCC5h
 ;original from Ramones END
 ;-----------------------
 

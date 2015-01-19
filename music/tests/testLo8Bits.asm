@@ -1,5 +1,5 @@
 
-                OUTPUT "testLo8Bits.rom"
+                OUTPUT "testLo8its.rom"
                 defpage 1, $4000 , $8000
                 
                 page 1

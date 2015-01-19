@@ -6,12 +6,13 @@ card_color1:
 card_tiles1:
 	incbin "binary_data/brickshortage.bin.pletter.til"
 	
+	
 card_graph2:
-	dw	card_tiles2
+	dw	card_tiles35
 card_color2:
 	incbin "binary_data/luckycache.bin.pletter.col"	
-card_tiles2:
-	incbin "binary_data/luckycache.bin.pletter.til"
+;card_tiles2:
+;	incbin "binary_data/luckycache.bin.pletter.til"
 
 
 card_graph3:
@@ -124,11 +125,11 @@ card_tiles15:
 
 
 card_graph16:
-	dw	card_tiles16
+	dw	card_tiles9			;set basic wall pic
 card_color16:
-	incbin "binary_data/bigwall.bin.pletter.col"
+	incbin "binary_data/basicwall_color2.bin.pletter.col"
 card_tiles16:
-	incbin "binary_data/bigwall.bin.pletter.til"
+	;incbin "binary_data/bigwall.bin.pletter.til"
 
 
 
@@ -158,11 +159,11 @@ card_tiles19:
 
 
 card_graph20:
-	dw	card_tiles20
+	dw	card_tiles10		;sturdy wall pic
 card_color20:
-	incbin "binary_data/reinforcedwall.bin.pletter.col"
+	incbin "binary_data/sturdywall_color2.bin.pletter.col"
 card_tiles20:
-	incbin "binary_data/reinforcedwall.bin.pletter.til"
+	;incbin "binary_data/reinforcedwall.bin.pletter.til"
 
 
 
@@ -191,11 +192,11 @@ card_tiles23:
 
 
 card_graph24:
-	dw	card_tiles24
+	dw	card_tiles9			;set basic wall pic
 card_color24:
-	incbin "binary_data/mongowall.bin.pletter.col"
+	incbin "binary_data/basicwall_color3.bin.pletter.col"
 card_tiles24:
-	incbin "binary_data/mongowall.bin.pletter.til"
+	;incbin "binary_data/mongowall.bin.pletter.til"
 
 
 
@@ -255,6 +256,7 @@ card_color31:
 	incbin "binary_data/floodwater.bin.pletter.col"
 card_tiles31:
 	incbin "binary_data/floodwater.bin.pletter.til"
+
 
 
 card_graph34:
@@ -344,6 +346,16 @@ card_tiles55:
 
 
 
+card_graph57:
+	dw	card_tiles57
+card_color57:
+	incbin "binary_data/crystalshield.bin.pletter.col"
+card_tiles57:
+	incbin "binary_data/crystalshield.bin.pletter.til"
+
+
+
+
 card_graph61:
 	dw	card_tiles61
 card_color61:
@@ -359,6 +371,8 @@ card_color62:
 	incbin "binary_data/dragonseye.bin.pletter.col"
 card_tiles62:
 	incbin "binary_data/dragonseye.bin.pletter.til"
+
+
 
 
 card_graph65:
@@ -385,6 +399,16 @@ card_color69:
 card_tiles69:
 	incbin "binary_data/madcow.bin.pletter.til"
 
+	
+	
+	
+card_graph70:
+	dw	card_tiles76
+card_color70:
+	incbin "binary_data/faerie.bin.pletter.col"
+;card_tiles70:
+;	incbin "binary_data/gobblingmob.bin.pletter.til"
+	
 	
 
 card_graph72:
@@ -436,12 +460,14 @@ card_tiles88:
 	incbin "binary_data/werewolf.bin.pletter.til"
 
 
+
+
 card_graph90:
-	dw	card_tiles90
+	dw	card_tiles101
 card_color90:
 	incbin "binary_data/unicorn.bin.pletter.col"
-card_tiles90:
-	incbin "binary_data/unicorn.bin.pletter.til"
+;card_tiles90:
+;	incbin "binary_data/unicorn.bin.pletter.til"
 
 
 
@@ -462,3 +488,27 @@ card_tiles95:
 	incbin "binary_data/vampire.bin.pletter.til"
 	
 	
+card_graph74:
+	dw	card_tiles74
+card_color74:
+	incbin "binary_data/gobblingmob.bin.pletter.col"
+card_tiles74:
+	incbin "binary_data/gobblingmob.bin.pletter.til"
+	
+	
+	
+card_graph96:
+	dw	card_tiles96
+card_color96:
+	incbin "binary_data/dragon.bin.pletter.col"
+card_tiles96:
+	incbin "binary_data/dragon.bin.pletter.til"	
+	
+
+
+card_graph100:
+	dw	card_tiles100
+card_color100:
+	incbin "binary_data/warlord.bin.pletter.col"
+card_tiles100:
+	incbin "binary_data/warlord.bin.pletter.til"	

@@ -54,7 +54,7 @@ PAUTA_41:	DB	7,0,8,0,8,0,7,0,129
 ;Instrumento 'Chip2'
 PAUTA_51:	DB	3,0,69,0,5,0,36,0,3,0,2,0,129
 ;Instrumento 'Kui'
-PAUTA_61:	DB	26,1,10,0,9,0,8,0,129
+PAUTA_61:	DB	10,1,10,0,9,0,8,0,129
 
 
 

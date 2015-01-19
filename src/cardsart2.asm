@@ -28,6 +28,17 @@ card_tiles53:
 
 
 
+card_graph54:
+	dw	card_tiles54
+card_color54:
+	incbin "binary_data/discord.bin.pletter.col"
+card_tiles54:
+	incbin "binary_data/discord.bin.pletter.til"
+
+
+
+
+
 card_graph59:
 	dw	card_tiles44
 card_color59:
@@ -36,9 +47,47 @@ card_tiles59:
 	;incbin "binary_data/diamond.bin.pletter.til"
 
 
+
+card_graph64:
+	dw	card_tiles64
+card_color64:
+	incbin "binary_data/bagofbubbles.bin.pletter.col"
+card_tiles64:
+	incbin "binary_data/bagofbubbles.bin.pletter.til"
+
+
 card_graph37:
 	dw	card_tiles44
 card_color37:
 	incbin "binary_data/amethyst.bin.pletter.col"
 card_tiles37:
 	;incbin "binary_data/diamond.bin.pletter.til"
+
+
+card_graph38:
+	dw	card_tiles38
+card_color38:
+	incbin "binary_data/spellweavers.bin.pletter.col"
+card_tiles38:
+	incbin "binary_data/spellweavers.bin.pletter.til"
+
+
+
+
+card_graph89:
+	dw	card_tiles82
+card_color89:
+	incbin "binary_data/corrosioncloud.bin.pletter.col"
+;card_tiles89:
+;	incbin "binary_data/werewolf.bin.pletter.til"
+
+
+
+
+card_graph101:
+	dw	card_tiles101
+card_color101:
+	incbin "binary_data/pegasus.bin.pletter.col"
+card_tiles101:
+	incbin "binary_data/pegasus.bin.pletter.til"
+
