@@ -122,8 +122,8 @@ card_art_buffer_color	equ	card_art_buffer			+ (24*8)+1	;(24*8)
 dump_step:				equ	card_art_buffer_color	+ (24*8)	;1
 txt_ptr:				equ	dump_step				+ 1	;2			;text-endtext
 odd:					equ	txt_ptr					+ 2	;1			;0=false, 1=true		
-font_buffer:			equ	odd						+ 1	;56*8		
-txtscrolllin:			equ	font_buffer				+ 56*8	;1			
+	
+txtscrolllin:			equ	odd				+ 1	;1			
 ;scroll text end
 
 ;slot vars
@@ -153,7 +153,8 @@ dump_flags:				equ	background_right		+ 6*6;1
 
 music_onoff:			equ	dump_flags				+ 1; 1				;TODO: remove if not needed next reference
 good_rand_offset:		equ	dump_flags				+ 1; 1
-
+font_buffer:			equ	music_onoff				+ 1	;56*8	
+music_buffer:			equ	music_onoff				+ 1; 1318
 IF DEBUG_MODE==1
 debug_buffer1:			equ	good_rand_offset		+ 1	;3
 show_debug_vars:		equ debug_buffer1			+ 3 ;1					

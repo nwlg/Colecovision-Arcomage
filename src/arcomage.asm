@@ -4379,9 +4379,9 @@ init_vars:
 SONG_0:		;BATTLE MUSIC
 	incbin	"../music/battle_track.mus"	
 SONG_1:		;MENU MUSIC
-	incbin	"../music/menu_track.mus"	
+	incbin	"../music/menu_track.mus.pletter"	
 SONG_2:		;SHOP MUSIC
-	incbin	"../music/shop_track.mus"
+	incbin	"../music/shop_track.mus.pletter"
 	include "cdata.asm"	
 	;include "cards.asm"
 cards_regs_packed:

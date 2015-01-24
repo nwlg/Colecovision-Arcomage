@@ -138,12 +138,22 @@ start_music:
 
 start_song_TUNE_MMENU:
 	ld		hl,SONG_1
+	ld		de,music_buffer
+	call	unpack
+	
+	ld		hl,music_buffer
+	
 	ld		[TABLA_SONG],hl
 	ld		hl,TABLA_PAUTAS1
 	jr		start_song_end
 
 start_song_TUNE_SHOP:
 	ld		hl,SONG_2
+	ld		de,music_buffer
+	call	unpack
+	
+	ld		hl,music_buffer	
+	
 	ld		[TABLA_SONG],hl
 	ld		hl,TABLA_PAUTAS2
 	jr		start_song_end
