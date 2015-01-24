@@ -1535,10 +1535,78 @@ display_player_gameover_finalboss_defeated:
 	call	cls_screen
 	;call	hide_cursor_sprites
 
-	ld		hl,battle_player_win_gameover
-	ld		de,BATTLE_PLAYER_LOSES
-	ld		bc,10
+	;11,4
+	ld		hl,battle_player_win_gameover1
+	ld		de,NAMTBL+(4*32+5)
+	ld		bc,25
 	call	0x005c
+	ld		hl,battle_player_win_gameover2
+	ld		de,NAMTBL+(5*32+5)
+	ld		bc,24
+	call	0x005c
+	ld		hl,battle_player_win_gameover3
+	ld		de,NAMTBL+(6*32+11)
+	ld		bc,11
+	call	0x005c
+
+
+
+
+	
+	;12,9
+	ld		hl,NAMTBL+(9*32+11)
+	ld		[graphics_buffer+8],hl
+	ld		a,96
+	ld		b,5
+.loop_outter:
+	push	bc
+	ld		hl,graphics_buffer
+	ld		b,8
+.loop_inner:
+	push	bc
+	ld		[hl],a
+	inc		hl
+	inc		a
+	pop		bc
+	djnz	.loop_inner
+	
+	ld		de,[graphics_buffer+8]
+	ld		hl,graphics_buffer
+	ld		bc,8
+	push	af
+	call	0x05c
+	pop		af
+	
+	ld		de,[graphics_buffer+8]
+	ld		hl,32
+	add		hl,de
+	ld		[graphics_buffer+8],hl
+
+	pop		bc
+	djnz	.loop_outter
+
+
+
+	ld		hl,display_player_gameover_finalboss_defeated_end
+	push	hl								;ret value
+
+	call	activate_rom_page3
+
+	ld		bc,display_player_gameover_finalboss_defeated_1
+	ld		hl,finale_patterns
+	ld		de,CHRTBL+(256*8)+(96*8)
+	jp		unpack_rle_2_vram
+display_player_gameover_finalboss_defeated_1:		
+
+	ld		bc,display_player_gameover_finalboss_defeated_2
+	ld		hl,finale_colors
+	ld		de,CLRTBL+(256*8)+(96*8)
+	jp		unpack_rle_2_vram
+display_player_gameover_finalboss_defeated_2:
+
+	jp		restore_ram_page3
+
+display_player_gameover_finalboss_defeated_end:
 
 	halt
 
@@ -1547,7 +1615,6 @@ display_player_gameover_finalboss_defeated:
 
 
 
-	
 
 ;TODO: please sort this out
 display_update_shop:

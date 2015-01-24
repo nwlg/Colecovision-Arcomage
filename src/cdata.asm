@@ -226,8 +226,12 @@ main_menu_saveload_nofound:
 battle_quest_gameover:
 	db  "GAME OVER"
 
-battle_player_win_gameover:
-	db  "QUEST DONE"
+battle_player_win_gameover1:
+	db	"AND",0,"THE",0,"ARCOMAGE",0,"BETRAYED"
+battle_player_win_gameover2:
+	db	"HIS",0,"PEOPLE",0,"AND",0,"TOOK",0,"OVER"
+battle_player_win_gameover3:
+	db	"OF",0,"THE",0,"LAND" 
 
 story_mode_title_txt:
 	db	"QUEST"

@@ -352,7 +352,7 @@ main_menu_entry_point:
 
 
 
-
+/*
 clean_wyz_ram:
 	ld		hl,buffer_player
 	ld		a,0
@@ -364,7 +364,7 @@ clean_wyz_ram:
 	
 
 	ret
-	
+	*/
 	
 set_new_palette_if_P_pressed:
 
@@ -4415,6 +4415,10 @@ battle_patterns_colors:
 shop_patterns:	
 	incbin	"binary_data/shop_tiles.bin.til.rle"
 
+finale_patterns:
+	incbin	"binary_data/finale.bin.til.rle"
+finale_colors:	
+	incbin	"binary_data/finale.bin.col.rle"
 	
 	ds      10000h-$,0FFh       ; Filled up 16KB	
 	
