@@ -1557,7 +1557,7 @@ display_player_gameover_finalboss_defeated:
 	ld		hl,NAMTBL+(9*32+11)
 	ld		[graphics_buffer+8],hl
 	ld		a,96
-	ld		b,5
+	ld		b,6
 .loop_outter:
 	push	bc
 	ld		hl,graphics_buffer
