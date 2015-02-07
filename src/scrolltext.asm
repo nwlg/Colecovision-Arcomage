@@ -59,7 +59,7 @@ scrolltext_main_loop:
 	//ei
 	
 	ld		hl,txtscrolllin
-	ld		a,70;112;
+	ld		a,52								;number of lines to scroll
 	cp		[hl]
 	jr		z,scroll_text_no_more_scroll
 	inc		[hl]
@@ -450,4 +450,6 @@ scroll_text_load_ASCII_loop:
 
 
 TEXT:
-	incbin	"binary_data/story_txt.bin.pletter"
+	;incbin	"binary_data/story_txt.bin.pletter"
+	incbin	"binary_data/final_text.bin.pletter"
+	

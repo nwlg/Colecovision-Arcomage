@@ -6,7 +6,7 @@
     ;defpage 3, $C000, $4000 
 
 
-DEBUG_MODE	equ	1							;0 = false, 1 = debug mode
+DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
 
 ;-----------------------------------------------
 ;- vram address labels
@@ -307,7 +307,7 @@ BEGIN:
 
 	call	setup_page3_activation
 
-	call	set_new_palette_if_P_pressed
+	;call	set_new_palette_if_P_pressed
 
 	call 	screen2x16
 	
@@ -365,7 +365,8 @@ clean_wyz_ram:
 
 	ret
 	*/
-	
+
+/*	
 set_new_palette_if_P_pressed:
 
 	ld		hl,KEY_P
@@ -391,15 +392,11 @@ set_new_palette_if_P_pressed:
 	otir
 	ret
 
-/*
-paletteMSX2:
-		dw	$000,$000,$611,$733,$117,$327,$151,$627
-		dw	$171,$373,$661,$664,$411,$265,$555,$777	
-*/
 paletteMSX1:
 		dw	$000,$000,$612,$724,$226,$336,$262,$727
 		dw	$272,$373,$562,$674,$512,$266,$666,$777	
 
+*/
 
 ;hl	dest
 ;a		lines

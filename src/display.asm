@@ -2177,7 +2177,7 @@ shop_display_card_detail_card_loop:
 	dec		a
 	jr		nz,shop_display_card_detail_card_loop
 	
-	
+	halt										;sync
 	;load card art on vram
 	ld		hl,card_art_buffer+1
 	ld		de,CHRTBL+8
