@@ -4185,53 +4185,28 @@ load_cards_regs:
 init_vars_for_battle:
 	ld		a,25
 	ld		[player_tower_height],a
-
-	ld		a,15
-	ld		[player_wall_height],a
-
-	ld		a,25
 	ld		[cpu_tower_height],a
-
-	ld		a,10
-	ld		[cpu_wall_height],a
-
-	ld		a,15
-	ld		[player_foes_value],a
 
 	ld		a,1
 	ld		[player_dungeon_value],a
-
-	ld		a,15
-	ld		[cpu_foes_value],a
-
-	ld		a,1
-	ld		[cpu_dungeon_value],a
-
-	ld		a,15
-	ld		[player_gems_value],a
-
-	ld		a,1
 	ld		[player_magic_value],a
-
-	ld		a,15
-	ld		[cpu_gems_value],a
-
-	ld		a,1
 	ld		[cpu_magic_value],a
-
-	ld		a,15
-	ld		[player_bricks_value],a
-
-	ld		a,1
+	ld		[cpu_dungeon_value],a
 	ld		[player_quarry_value],a
-
-	ld		a,15
-	ld		[cpu_bricks_value],a
-		
-	ld		a,1
 	ld		[cpu_quarry_value],a
 
 
+
+	ld		a,15
+	ld		[cpu_foes_value],a
+	ld		[player_gems_value],a
+	ld		[cpu_gems_value],a
+	ld		[player_bricks_value],a
+	ld		[cpu_bricks_value],a
+	ld		[player_wall_height],a
+	ld		[player_foes_value],a
+	ld		[cpu_wall_height],a
+		
 
 
 	ld		hl,cursor_data
@@ -4249,56 +4224,15 @@ init_vars_for_battle:
 
 
 
+
+
+
+
 init_vars:
 
-	ld		a,25
-	ld		[player_tower_height],a
-
-	ld		a,10
-	ld		[player_wall_height],a
-
-	ld		a,25
-	ld		[cpu_tower_height],a
-
-	ld		a,10
-	ld		[cpu_wall_height],a
-
-	ld		a,15
-	ld		[player_foes_value],a
-
-	ld		a,1
-	ld		[player_dungeon_value],a
-
-	ld		a,15
-	ld		[cpu_foes_value],a
-
-	ld		a,1
-	ld		[cpu_dungeon_value],a
-
-	ld		a,15
-	ld		[player_gems_value],a
-
-	ld		a,1
-	ld		[player_magic_value],a
-
-	ld		a,15
-	ld		[cpu_gems_value],a
-
-	ld		a,1
-	ld		[cpu_magic_value],a
-
-	ld		a,15
-	ld		[player_bricks_value],a
-
-	ld		a,1
-	ld		[player_quarry_value],a
-
-	ld		a,15
-	ld		[cpu_bricks_value],a
+	call	init_vars_for_battle
 		
 	ld		a,1
-	ld		[cpu_quarry_value],a
-	
 	ld		[music_onoff],a
 
 	ld		hl,cursor_data
@@ -4306,14 +4240,17 @@ init_vars:
 	ld		[hl],0
 	
 	xor		a
+	ld		[keyboard_pressed],a
 	ld		[turn],a
 	ld		[play_again],a
 	ld		[dump_flags],a
-
+	ld		[shop_filter],a
+	ld		[mmenu_option],a	
+	ld		[quest_current_enemy],a
+	
+	
 	call	init_rand
 	
-	ld		hl,keyboard_pressed
-	ld		[hl],0
 
 	ld		hl,cpu_delay
 	ld		[hl],120
@@ -4321,16 +4258,13 @@ init_vars:
 	;shop
 	ld		hl,shop_card_list
 	xor		a
-
-	REPEAT	6
+	ld		b,6
+.local_loop:
 	ld		[hl],a
 	inc		hl
 	inc		a
-	ENDREPEAT
+	djnz	.local_loop
 	
-	ld		hl,shop_filter
-	ld		a,0
-	ld		[hl],a
 	
 	
 	ld		hl,shop_coins
@@ -4344,12 +4278,6 @@ init_vars:
 	inc		hl
 	ld		a,0;0x03
 	ld		[hl],a	
-	
-	ld		a,0
-	ld		[mmenu_option],a	
-
-	ld		[quest_current_enemy],a
-	
 	
 	ret
 
