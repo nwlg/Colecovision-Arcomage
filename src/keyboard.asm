@@ -686,8 +686,16 @@ keyboard_polling_call_discard:
 	call	discard_player_selected_card	
 	and		a							;was card discarded?
 	jr		nz,keyboard_polling_call_discard_done
+	;not allowed SFX
+	ld		b,13;******************************************************************************
+	call	INICIA_EFECTO
+
 	jr		keyboard_polling_end
 keyboard_polling_call_discard_done:		;player still playing	
+	;drop SFX 
+	ld		b,8
+	call	INICIA_EFECTO
+	
 	ld		a,1
 	ld		[turn],a					;cpu turn
 	jr		keyboard_polling_end
