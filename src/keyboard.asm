@@ -546,6 +546,10 @@ keyboard_polling_KEY_RIGHT:
 	and		a
 	jr.		z,keyboard_polling_end					;key still pressed , exit
 
+	ld		b,12
+	call	INICIA_EFECTO
+
+
 	ld		hl,cursor_data+1
 	ld		a,[hl]
 	cp		5
@@ -553,10 +557,6 @@ keyboard_polling_KEY_RIGHT:
 	inc		a
 	ld		[hl],a
 	
-	;ld		a,12
-	;call	INICIA_SONIDO
-	ld		b,12
-	call	INICIA_EFECTO
 
 	
 	
@@ -572,18 +572,15 @@ keyboard_polling_KEY_LEFT:
 	jr.		z,keyboard_polling_end					;key still pressed , exit
 
 
+	ld		b,12
+	call	INICIA_EFECTO
+
 	ld		hl,cursor_data+1
 	ld		a,[hl]
 	and		a			;0?
 	jr		z,keyboard_polling_KEY_LEFT_TO_5
 	dec		a
 	ld		[hl],a
-	
-	;ld		a,12
-	;call	INICIA_SONIDO
-	ld		b,12
-	call	INICIA_EFECTO
-	
 	
 	
 	jr.		keyboard_polling_end

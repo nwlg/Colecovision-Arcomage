@@ -555,8 +555,14 @@ look_for_deadlocks_cannot_be_dropped_no_more_checks:
 
 
 
-;updates battle background music tempo depending of the player wall+tower
+;updates battle background music tempo depending on player wall+tower
 if_about_to_die:
+	
+	;is music on?
+	ld		a,[music_onoff]
+	and		a
+	ret		z
+	
 	;if (ptower+pwall =< 5 and about_to_die!=2) {about_to_die==2, set tempo 4) 
 	;if (ptower+pwall =< 10 and about_to_die!=1) {about_to_die==1, set tempo 5)
 	;if (ptower+pwall > 10 and about_to_die!=0) {about_to_die==0, set tempo 6)
@@ -2343,7 +2349,7 @@ ai_medium_play_card_cond8:
 	cp		14
 	jr		z,ai_medium_play_card_cond8_logic
 	cp		16
-	ret		nz							
+	jr		nz,ai_medium_play_card_cond9							
 ai_medium_play_card_cond8_logic:
 	;must be discarded if playerquarry is 1
 	ld		a,[player_quarry_value]
@@ -2879,8 +2885,7 @@ apply_card_effects:
 	
 apply_card_effects_enough_resources:
 
-	;ld		a,9
-	;call	INICIA_SONIDO
+
 	ld		b,9
 	call	INICIA_EFECTO
 

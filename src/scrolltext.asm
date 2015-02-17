@@ -52,6 +52,13 @@ scrolltext_main_loop:
 	call	scrolltext_dump_lines
 		
 	pop		bc
+	ld		a,b
+	cp		1
+	jr		nz,.newhalt
+	jr		.loop_end
+.newhalt:
+	halt	
+.loop_end:	
 	djnz	scrolltext_main_loop
 	//di
 	
