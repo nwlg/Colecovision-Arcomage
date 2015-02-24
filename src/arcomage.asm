@@ -925,7 +925,7 @@ battle_ends_resolution_display:
 battle_ends_resolution_gameover_finalboss_defeated:	
 	call	display_player_gameover_finalboss_defeated
 	call	wait_press_space
-	ld		a,1
+	ld		a,2				;1
 	
 	ret
 
@@ -1359,6 +1359,12 @@ battle_common_setup:
 	
 	call	set_enemy_name_for_later_flashing_use	
 	
+	ld		a,209
+	ld		bc,64*4
+	ld		hl,SPRATR
+	call	0x0056						;disables all sprites
+	
+	
 	call	ENASCR
 	
 	ret
@@ -1407,7 +1413,7 @@ battle_main_loop_cpu_turn:						;cpu turn
 	ld		[cpu_delay],a
 	jr		nz,battle_main_loop_turn_check_end	;delay (cpu logic will be apply later) (delay)
 	call	cpu_turn
-	ld		a,120								;reset delay
+	ld		a,60;120								;reset delay
 	ld		[cpu_delay],a
 battle_main_loop_turn_check_end:
 

@@ -177,7 +177,7 @@ display_debris_fx:
 
 
 
-ACTIVE_WIZARD_PERIOD	equ		10
+ACTIVE_WIZARD_PERIOD	equ		5
 
 ;active wizard name will be flashing
 ;the other will stand still
