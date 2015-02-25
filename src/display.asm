@@ -615,11 +615,6 @@ background_fx_init_BFX0
 	ld		[ix+2],a					;counter
 	ld		[ix+3],a					;max counter
 
-	;a=5
-	ld		[ix+7],a					;color spr1
-	ld		a,15
-	ld		[ix+11],a					;color spr2
-
 	ret
 
 
@@ -674,6 +669,13 @@ update_background_fx_BFX0_st1:
 	ld		a,28										;spr1(first scene 7*4)
 	ld		[ix+6],a
 		
+
+	ld		a,15
+	ld		[ix+7],a					;color spr1
+	ld		a,5
+	ld		[ix+11],a					;color spr2
+		
+		
 	ld		a,2
 	jr		update_background_fx_end
 update_background_fx_BFX0_st2:
@@ -686,6 +688,16 @@ update_background_fx_BFX0_st2:
 	ld		a,[ix+4]
 	ld		[ix+8],a					;spr2 Y	
 
+
+
+
+	ld		a,5
+	ld		[ix+7],a					;color spr1
+	ld		a,15
+	ld		[ix+11],a					;color spr2
+
+
+
 	ld		a,3
 	jr		update_background_fx_end
 update_background_fx_BFX0_st3:
@@ -694,7 +706,15 @@ update_background_fx_BFX0_st3:
 	ld		[ix+6],a
 	ld		a,44										;spr2 scene
 	ld		[ix+10],a
-	
+
+/*
+	ld		a,5
+	ld		[ix+7],a					;color spr1
+	ld		a,15
+	ld		[ix+11],a					;color spr2
+*/
+
+
 	ld		a,4	
 	jr		update_background_fx_end
 	
@@ -704,6 +724,14 @@ update_background_fx_BFX0_st4:
 	ld		[ix+10],a
 	ld		a,193
 	ld		[ix+4],a					;spr1 Y hidden 
+
+
+	ld		a,15
+	ld		[ix+7],a					;color spr1
+	ld		a,5
+	ld		[ix+11],a					;color spr2
+
+
 
 	ld		a,5
 	

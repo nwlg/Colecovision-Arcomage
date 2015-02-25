@@ -453,10 +453,10 @@ battle_background3:
 
 
 
-TINIMAGE_EYES_COLOR_LIST_SIZE	equ		5
+TINIMAGE_EYES_COLOR_LIST_SIZE	equ		8;5
 
 tinymage_eyes_colors:
-	db	1,6,8,8,8,6
+	db	1,1,1,1,6,8,8,8,6
 	
 	
 FLAG_SCENE_LIST_SIZE			equ		3
