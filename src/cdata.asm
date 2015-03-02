@@ -188,6 +188,12 @@ generic_player_name:
 main_menu_cursor:
 	db	41,42
 	
+	
+		IF DEMO_MODE==1
+demo_label:
+	db	"-- DEMO VERSION --"
+		ENDIF
+	
 main_menu_option0_txt:
 	db	"QUEST"
 main_menu_option1_txt:
@@ -242,7 +248,11 @@ story_mode_stage_txt:
 combat_finished_txt:
 	db	15,"COMBAT FINISHED"
 
+deadlock_player:
+	db	15,"PLAYER DEADLOCK"
 
+deadlock_enemy:
+	db	14,"ENEMY DEADLOCK"
 
 
 ;Enemies definitions
@@ -305,7 +315,12 @@ enemy10_name:
 training_enemy_l1_list_ptr:								;l1 - 40 cards
 	dw	deck_shitty
 	dw	deck_damage_to_tower
+	IF DEMO_MODE==0
 	dw	deck_defensive
+	ENDIF
+	IF DEMO_MODE==1
+	dw	deck_tower_killer
+	ENDIF
 ;	dw	deck_tactics
 ;	dw	deck_damage_to_tower
 ;	dw	deck_defensive	
@@ -405,7 +420,7 @@ deck_long_turn_hard:
 	db	1,2,12,13,34,35,38,69,72,75,4,17,25,46,49,59,79,89,93,94,20,27,32,33,67
 	
 deck_tower_killer:
-	db	0,31
+	db	2,31
 	db	4,5,17,27,30,33,35,37,38,40,42,44,46,47,49,50,53,54,61,65,66,71,72,74,75,78,79,81,90,91,100
 	
 deck_bloody_wall:

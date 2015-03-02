@@ -203,12 +203,14 @@ shop_keyboard_polling:
 	call	get_keyboard
 	and		a
 	jr		nz,shop_keyboard_polling_KEY_LEFT
-
+	
+	IF	DEMO_MODE==0
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
 	jr.		nz,shop_keyboard_polling_KEY_SPACE
-
+	ENDIF
+	
 	ld		hl,KEY_ESC
 	call	get_keyboard
 	and		a

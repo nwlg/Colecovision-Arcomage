@@ -3694,6 +3694,14 @@ calc_three_digits_counter:
 ;
 
 main_menu_display_options:
+
+	IF DEMO_MODE==1
+	ld		hl,demo_label			
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*11)-6
+	ld		bc,18
+	call	0x005c
+	ENDIF
+
 	;options
 	ld		hl,main_menu_option0_txt			
 	ld		de,NAMTBL+MMENU_FIRST_OPTION_START

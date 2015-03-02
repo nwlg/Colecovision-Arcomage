@@ -124,8 +124,8 @@ shop_update_flashing_flags_counter_change:
 
 	ret
 
-
-
+	
+	
 shop_main_loop:
 ;Following Jon Cortazar advices 
 	
@@ -165,7 +165,7 @@ shop_main_loop:
 
 	ret
 
-
+	
 	
 	
 ;this routine must be called after shop_move_filter_right or shop_move_filter_left

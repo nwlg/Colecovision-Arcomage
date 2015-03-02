@@ -7,7 +7,7 @@
 
 
 DEBUG_MODE	equ	0							;0 = false, 1 = debug mode
-
+DEMO_MODE	equ	0							
 ;-----------------------------------------------
 ;- vram address labels
 CHRTBL equ 0x0000
@@ -740,7 +740,26 @@ next_tinymage_eyes_color_after_setting_index:
 battle_ends_resolution:	
 	;/////////////////
 	;TODO: it must show very clear why game is finished. So far just a delay. Sound + message + press key/space/whatever?
+
 	push	af
+	
+	cp		3
+	jr		z,.set_enemy_deadlock_message
+	cp		4
+	jr		z,.set_player_deadlock_message
+	jr		.show_must_go_on
+.set_enemy_deadlock_message:	
+	ld		hl,deadlock_enemy
+	jr		.carryon
+.set_player_deadlock_message:	
+	ld		hl,deadlock_player	
+	
+.carryon:	
+	ld		de,NAMTBL+(32*12)+9
+	call	display_enemyname
+	
+.show_must_go_on:	
+	
 	
 	
 	ld		a,0
@@ -1179,7 +1198,7 @@ display_story_mode:
 
 
 	
-	
+	IF DEMO_MODE==0
 story_mode_setup:
 
 	ld		a,1
@@ -1218,6 +1237,7 @@ story_mode_setup:
 
 	ret		;TODO: not needed
 
+	ENDIF
 ;Story mode routines END
 
 
@@ -1299,6 +1319,12 @@ battle_common_setup:
 ;	call	display_player_hand						;already displayed
 
 	call	build_player_deck_for_battle
+	
+	IF	DEMO_MODE==1
+	ld		hl,player_cards_deck
+	ld		a,94					;vampire
+	ld		[hl],a
+	ENDIF
 	
 	ld		hl,[enemy_current_deck_pointer]
 	call	setup_player_cpu_max_cards_masks
@@ -2060,7 +2086,7 @@ update_weight_if_builds_wallortower_end:
 ; 8 - Cards 14,16 earth quake and collapse must be discarded if player quarry is just 1
 ; 9 - Card gobbling mob(74) cannot be used if cpu wall+tower =<3
 ;10 - Card Berserker (99) cannot be used if tower =<3
-; 
+;11 - Card Tremors (12) must not be used when player has wall 0
 ai_medium_play_card:
 
 
@@ -2232,22 +2258,33 @@ ai_medium_play_card_end:
 	ld		a,[cpu_quarry_value]
 	cp		9							;a-9, if a>=9 nc, else (a<9) c
 	jr		nc,ai_medium_play_card_cond1_quarry
+validate_magic:
 	ld		a,[cpu_magic_value]
 	cp		9							;a-9, if a>=9 nc, else (a<9) c
 	jr		nc,ai_medium_play_card_cond1_magic	
+validate_dungeon:
 	ld		a,[cpu_dungeon_value]
 	cp		9							;a-9, if a>=9 nc, else (a<9) c
 	jr		nc,ai_medium_play_card_cond1_dungeon
+validate_end:
 	jr.		ai_medium_play_card_cond2	;condition 1 not detected, go to check next condition
+
+
 
 ai_medium_play_card_cond1_quarry:
 	ld		a,14						;card register + 14 contains the owner quarry value
+	ld		hl,validate_magic
+	push	hl
 	jr		ai_medium_play_card_cond1_flavorset
 ai_medium_play_card_cond1_magic:
 	ld		a,18
+	ld		hl,validate_dungeon
+	push	hl
 	jr		ai_medium_play_card_cond1_flavorset
 ai_medium_play_card_cond1_dungeon:
 	ld		a,16
+	ld		hl,validate_end
+	push	hl
 ai_medium_play_card_cond1_flavorset:
 
 	push	af
@@ -2268,9 +2305,12 @@ ai_medium_play_card_cond1_flavorset:
 	and		a							;0?
 	jr		z,ai_medium_play_card_cond1_not_fulfilled
 	;so this card it's trying to increase  quarry/magic/dungeon ... no way!... discard
+	pop		hl							;restore stack
 	jr.		ai_medium_play_card_discard_and_ret							
 
 ai_medium_play_card_cond1_not_fulfilled:
+	pop		hl							;restore ret value to check another condition
+	jp		hl
 ai_medium_play_card_cond2:
 
 	;Special conditions 1)
@@ -2379,7 +2419,7 @@ ai_medium_play_card_cond9:
 
 ai_medium_play_card_cond10:
 	cp		98							;berserker?
-	ret		nz							;is not, ret
+	jr		nz,ai_medium_play_card_cond11
 	;if cpu_tower <=3
 	ld		a,[cpu_tower_height]
 	cp		4							;if a<=3 (c set) discard else play
@@ -2387,8 +2427,14 @@ ai_medium_play_card_cond10:
 	ret									;no problem...apply
 
 
+ai_medium_play_card_cond11:				;tremors?
+	cp		12
+	ret		nz
 
-
+	ld		a,[player_wall_height]
+	and		a
+	jr		z,ai_medium_play_card_discard_and_ret
+	ret
 
 
 
@@ -3083,13 +3129,13 @@ add_integer_value_just_wall_done_2:
 	ld		c,BRICKS_VALUE_OFFSET
 	push	bc
 	add		hl,bc
-	ld		bc,0xff00				;a set, bc set , hl set
+	ld		bc,0x6300				;a set, bc set , hl set
 	call	add_integer_value
 	pop		bc
 	ld		h,d
 	ld		l,e
 	add		hl,bc					;enemy var (de+bc)
-	ld		bc,0xff00
+	ld		bc,0x6300
 	ld		a,[ix+9]				;enemy bricks
 	call	add_integer_value	
 	pop		hl
@@ -3100,13 +3146,13 @@ add_integer_value_just_wall_done_2:
 	ld		c,FOES_VALUE_OFFSET
 	push	bc
 	add		hl,bc
-	ld		bc,0xff00				;a set, bc set , hl set
+	ld		bc,0x6300				;a set, bc set , hl set
 	call	add_integer_value
 	pop		bc
 	ld		h,d
 	ld		l,e
 	add		hl,bc					;enemy var (de+bc)
-	ld		bc,0xff00
+	ld		bc,0x6300
 	ld		a,[ix+11]				;enemy foes
 	call	add_integer_value
 
@@ -3118,13 +3164,13 @@ add_integer_value_just_wall_done_2:
 	ld		c,GEMS_VALUE_OFFSET
 	push	bc
 	add		hl,bc
-	ld		bc,0xff00				;a set, bc set , hl set
+	ld		bc,0x6300				;a set, bc set , hl set
 	call	add_integer_value
 	pop		bc
 	ld		h,d
 	ld		l,e
 	add		hl,bc					;enemy var (de+bc)
-	ld		bc,0xff00
+	ld		bc,0x6300
 	ld		a,[ix+13]				;enemy gems
 	call	add_integer_value	
 	pop		hl	

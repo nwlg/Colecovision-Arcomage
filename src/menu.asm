@@ -80,21 +80,28 @@ mmenu_perform_action:
 	ld		a,[mmenu_option]	
 	jr		nz,mmenu_perform_action_saveload
 
-
+	IF DEMO_MODE==0
 	cp		0
 	jr.		z,story_mode_setup
+	ENDIF
 	
 	cp		1
 	jr.		z,mmenu_init_shop
+		
 	
 	cp		2
 	jr.		z,battle_training_setup
 	
+	IF DEMO_MODE==0
 	cp		3
 	jr.		z,mmenu_save
 	
 	cp		4
 	jr.		z,mmenu_load
+	ENDIF
+	IF DEMO_MODE==1
+	ret
+	ENDIF
 	
 mmenu_perform_action_saveload:
 
@@ -317,6 +324,14 @@ mmenu_init_shop:
 	ld		a,TUNE_SHOP
 	call	start_music
 	
+	IF DEMO_MODE==1
+	ld		hl,player_deck_status
+	xor		a
+	ld		[hl],a
+	ld		hl,player_deck_status+94
+	ld		a,0xc0	
+	ld		[hl],a	
+	ENDIF
 	call	shop_main_loop
 	ret
 
