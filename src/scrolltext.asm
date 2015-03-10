@@ -66,7 +66,7 @@ scrolltext_main_loop:
 	//ei
 	
 	ld		hl,txtscrolllin
-	ld		a,52								;number of lines to scroll
+	ld		a,50								;number of lines to scroll
 	cp		[hl]
 	jr		z,scroll_text_no_more_scroll
 	inc		[hl]

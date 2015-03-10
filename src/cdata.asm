@@ -176,6 +176,7 @@ drop_text:
 
 arcomage_id:
 	db	"ARCOMAGE"
+	;db	"PIRATE.."
 
 
 
@@ -206,7 +207,7 @@ main_menu_option4_txt:
 	db	"LOAD"
 main_menu_credits_txt:
 	db	"BITVISION SOFTWARE 2015"
-	
+	;db	"VERSION FOR GUANTXIPMSX"
 	
 	
 main_menu_save_load_tape:

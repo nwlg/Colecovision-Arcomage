@@ -1581,8 +1581,8 @@ display_player_gameover_finalboss_defeated:
 
 
 	
-	;12,9
-	ld		hl,NAMTBL+(9*32+11)
+	;13,9
+	ld		hl,NAMTBL+(9*32+13)
 	ld		[graphics_buffer+8],hl
 	ld		a,96
 	ld		b,6

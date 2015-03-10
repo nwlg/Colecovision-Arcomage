@@ -119,7 +119,7 @@ CURSOR_Y	equ 130		;131
 CURSOR_X_F	equ 60		;First
 
 PLAYER_ABOUT_TO_DIE_THRESHOLD	equ	6
-PLAYER_ABOUT_TO_DIE_NEARLY_THRESHOLD	equ	11
+PLAYER_ABOUT_TO_DIE_NEARLY_THRESHOLD	equ	16
 AI_ABOUT_TO_DIE_THRESHOLD	equ	5
 AI_ABOUT_TO_DIE_WEIGHT_UPDATE	equ	15
 AI_CARD45_MIN_CPU_TOWER	equ	15
@@ -570,10 +570,12 @@ if_about_to_die:
 	ld		b,a
 	ld		a,[player_tower_height]
 	add		b
+	ld		b,a			;save a for later (if we need to restore volume)
+	
 	cp		PLAYER_ABOUT_TO_DIE_THRESHOLD
 	jr		c,if_about_to_die_set_status_abouttodie
-	cp		PLAYER_ABOUT_TO_DIE_NEARLY_THRESHOLD
-	jr		c,if_about_to_die_set_status_nearlyabouttodie
+	;cp		PLAYER_ABOUT_TO_DIE_NEARLY_THRESHOLD
+	;jr		c,if_about_to_die_set_status_nearlyabouttodie
 	
 	ld		a,[about_to_die]
 	and		a
@@ -597,7 +599,7 @@ if_about_to_die_set_status_abouttodie:
 	
 	ret
 
-
+/*
 if_about_to_die_set_status_nearlyabouttodie:
 	ld		a,[about_to_die]
 	cp		1
@@ -613,9 +615,14 @@ if_about_to_die_set_status_nearlyabouttodie:
 	dec		a
 	ld		[TEMPO],a
 	ret
-
+*/
 	
 if_about_to_die_set_status_notabouttodie:
+	ld		a,b
+	cp		PLAYER_ABOUT_TO_DIE_NEARLY_THRESHOLD
+	ret		c
+	;will restore music speed if is over PLAYER_ABOUT_TO_DIE_NEARLY_THRESHOLD
+	
 	xor		a
 	ld		[about_to_die],a
 	ld		a,[SONG_0]						;first byte is default tempo
