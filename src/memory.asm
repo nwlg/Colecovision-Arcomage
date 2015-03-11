@@ -123,11 +123,11 @@ dump_step:				equ	card_art_buffer_color	+ (24*8)	;1
 txt_ptr:				equ	dump_step				+ 1	;2			;text-endtext
 odd:					equ	txt_ptr					+ 2	;1			;0=false, 1=true		
 	
-txtscrolllin:			equ	odd				+ 1	;1			
+txtscrolllin:			equ	odd						+ 1	;1			
 ;scroll text end
-
+cheat:					equ	txtscrolllin			+ 1 ;1		;0 no, 1 yes
 ;slot vars
-slotvar: 				equ txtscrolllin			+ 1 ;1 My Rom slot
+slotvar: 				equ cheat					+ 1 ;1 My Rom slot
 sram_slot_page1:		equ	slotvar 				+ 1	;1 byte
 sram_found:				equ	sram_slot_page1 		+ 1	;1 byte
 ram_cfg:				equ	sram_found				+ 1 ;2 byte

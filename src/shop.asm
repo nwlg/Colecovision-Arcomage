@@ -415,10 +415,15 @@ shop_action_required_money_lowerbyte:
 
 
 shop_action_required_can_buy:
-	IF	DEBUG_MODE==1
+	push	af
+	ld		a,[cheat]
+	and		a
+	jr		z,.continue
+	;IF	DEBUG_MODE==1
 	ld		c,0							;price always 0
-	ENDIF
-	
+	;ENDIF
+.continue:
+	pop		af
 	; c holds price
 	;let's subtract
 	ld		d,0

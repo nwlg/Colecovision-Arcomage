@@ -261,6 +261,7 @@ KEY_3			equ 0x0800
 KEY_4			equ 0x1000
 KEY_M           equ 0x0404
 KEY_P           equ 0x2004
+KEY_C           equ 0x0103
 
 ;------------------------
 ;original from Ramones (http://karoshi.auic.es/index.php?topic=628.0)
@@ -308,6 +309,7 @@ BEGIN:
 	call	setup_page3_activation
 
 	;call	set_new_palette_if_P_pressed
+	call	check_cheat_mode
 
 	call 	screen2x16
 	
@@ -397,6 +399,21 @@ paletteMSX1:
 		dw	$272,$373,$562,$674,$512,$266,$666,$777	
 
 */
+
+check_cheat_mode:
+	xor		a
+	ld		[cheat],a
+	
+	ld		hl,KEY_C 
+	call	get_keyboard 
+	and		a
+	ret		z		
+
+	ld		a,1
+	ld		[cheat],a
+
+	ret
+
 
 ;hl	dest
 ;a		lines
@@ -660,10 +677,12 @@ check_if_battle_ends_look_for_deadlocks:
 	;rewards punishments etc
 
 check_if_battle_ends_finish:
+
 	pop		af 										;mmloop ret address is in the stack
 	pop		af										;TODO:do that updating the stack pointer
 	pop		af
 	pop		af
+	
 	jr.		main_menu_entry_point
 
 
@@ -1582,8 +1601,9 @@ battle_main_loop_delay_2:
 	
 ;takes into account player_max_cards_mask
 ;returns a = card number
-;Modifies all basic registers (af,bc,de,hl)
+;Modifies all basic registers (af,bc,de)
 select_random_card_for_player:
+	push	hl
 	ld		a,[shop_cards_in_deck]
 	ld		h,a
 	
@@ -1597,7 +1617,7 @@ select_random_card_for_player:
 	ld		e,a
 	add		hl,de
 	ld		a,[hl]
-
+	pop		hl
 	ret
 	
 	
@@ -1607,6 +1627,7 @@ select_random_card_for_player:
 ;hl = enemy deck
 ;returns a=card number
 select_random_card_for_ai:
+	push	hl
 	ld		a,[hl]
 	push	hl
 	ld		h,a						;h number of cards in deck
@@ -1622,6 +1643,7 @@ select_random_card_for_ai:
 	ld		e,a
 	add		hl,de
 	ld		a,[hl]
+	pop		hl
 	
 	ret
 
@@ -4191,43 +4213,38 @@ MulLoop:                         ; adding DE to HL exactly B times
 	
 init_player_and_cpu_hand:
 	;random cards for player
-
+	ld		hl,player_hand
 	call	select_random_card_for_player	
-	ld		[player_hand],a
+	ld		[hl],a
+	inc		hl
 	call	select_random_card_for_player
-	ld		[player_hand+1],a
+	ld		[hl],a
+	inc		hl
 	call	select_random_card_for_player
-	ld		[player_hand+2],a
+	ld		[hl],a
+	inc		hl
 	call	select_random_card_for_player
-	ld		[player_hand+3],a
+	ld		[hl],a
+	inc		hl
 	call	select_random_card_for_player
-	ld		[player_hand+4],a
+	ld		[hl],a
+	inc		hl
 	call	select_random_card_for_player
-	ld		[player_hand+5],a
+	ld		[hl],a
 	
 
 	;random cards for enemy
 	ld		hl,[enemy_current_deck_pointer]
-	push	hl
 	call	select_random_card_for_ai
 	ld		[cpu_hand],a
-	pop		hl
-	push	hl
 	call	select_random_card_for_ai
 	ld		[cpu_hand+1],a
-	pop		hl
-	push	hl
 	call	select_random_card_for_ai
 	ld		[cpu_hand+2],a
-	pop		hl
-	push	hl
 	call	select_random_card_for_ai
 	ld		[cpu_hand+3],a
-	pop		hl
-	push	hl
 	call	select_random_card_for_ai
 	ld		[cpu_hand+4],a
-	pop		hl
 
 	call	select_random_card_for_ai
 	ld		[cpu_hand+5],a
