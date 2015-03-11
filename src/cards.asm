@@ -1085,7 +1085,7 @@ card_var_length_58:     db "EMPATHY   GEM",0
 card_var_length_58t:    db "+8 TOWER+1      DUNGEON",0
 card_var_length_59:     db "DIAMOND",0
 card_var_length_59t:    db "+15     TOWER",0
-card_var_length_60:     db "SANTUARY",0
+card_var_length_60:     db "SANCTUM",0
 card_var_length_60t:    db "+10     TOWER   +5 WALL +5 ARMY",0
 card_var_length_61:     db "  LAVA   JEWEL",0
 card_var_length_61t:    db "+12     TOWER   6 DAMAGETO ENEMY",0
