@@ -223,7 +223,7 @@ mmenu_tape_action_load_delay:
 	
 	
 	
-mmenu_sram_action:
+mmenu_sram_action:/*
 	ld		a,[menu_save_or_load]
 	and		a			;a==0 -> save	
 	jr		nz,mmenu_sram_action_load
@@ -250,10 +250,10 @@ mmenu_sram_action_save_delay:
 	djnz	mmenu_sram_action_save_delay	
 
 	call	remove_loadsave_status	
-	
+	*/
 	ret
 
-mmenu_sram_action_load:	
+mmenu_sram_action_load:	/*
 	;load sram
 	ld		a,[sram_found]
 	inc		a
@@ -285,7 +285,7 @@ mmenu_sram_action_load_delay:
 	call	remove_loadsave_status	
 
 	call	shop_init_counters							;recalculates counters
-
+*/
 	ret
 	
 	

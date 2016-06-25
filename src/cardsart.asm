@@ -1,4 +1,18 @@
 ;cards graphics & color
+
+
+
+/*
+	COLECO
+	45,46 	pag 3
+	93,102	pag 2
+	1-68	pag 2
+	69-101	pag	3
+
+
+*/
+
+
 card_graph1:
 	dw	card_tiles1
 card_color1:
@@ -258,6 +272,17 @@ card_tiles31:
 
 
 
+card_graph32:
+	dw	card_tiles1
+card_color32:
+	incbin "binary_data/barracks.bin.pletter.col"
+
+
+
+
+
+
+
 card_graph34:
 	dw	card_tiles34
 card_color34:
@@ -272,6 +297,36 @@ card_color35:
 	incbin "binary_data/quartz.bin.pletter.col"
 card_tiles35:
 	incbin "binary_data/quartz.bin.pletter.til"
+
+
+
+
+card_graph36:
+	dw	card_tiles36
+card_color36:
+	incbin "binary_data/smokyquartz.bin.pletter.col"
+card_tiles36:
+	incbin "binary_data/smokyquartz.bin.pletter.til"
+	
+	
+
+card_graph37:
+	dw	card_tiles44
+card_color37:
+	incbin "binary_data/amethyst.bin.pletter.col"
+card_tiles37:
+	;incbin "binary_data/diamond.bin.pletter.til"
+	
+	
+	
+
+card_graph38:
+	dw	card_tiles38
+card_color38:
+	incbin "binary_data/spellweavers.bin.pletter.col"
+card_tiles38:
+	incbin "binary_data/spellweavers.bin.pletter.til"
+		
 
 
 
@@ -319,6 +374,32 @@ card_tiles43:
 
 
 
+
+card_graph44:
+	dw	card_tiles44
+card_color44:
+	incbin "binary_data/ruby.bin.pletter.col"
+card_tiles44:
+	incbin "binary_data/ruby.bin.pletter.til"
+
+
+
+
+card_graph47:
+	dw	card_tiles23
+card_color47:
+	incbin "binary_data/harmonicvibe.bin.pletter.col"
+
+
+
+card_graph48:
+	dw	card_tiles38
+card_color48:
+	incbin "binary_data/parity.bin.pletter.col"
+
+
+
+
 card_graph49:
 	dw	card_tiles49
 card_color49:
@@ -327,12 +408,52 @@ card_tiles49:
 	incbin "binary_data/emerald.bin.pletter.til"
 
 
+
+
+
 card_graph50:
 	dw	card_tiles50
 card_color50:
 	incbin "binary_data/pearlofwisdom.bin.pletter.col"
 card_tiles50:
 	incbin "binary_data/pearlofwisdom.bin.pletter.til"
+
+
+
+
+
+card_graph51:
+	dw	card_tiles28
+card_color51:
+	incbin "binary_data/shatterer.bin.pletter.col"
+
+
+
+card_graph52:
+	dw	card_tiles61
+card_color52:
+	incbin "binary_data/crumblestone.bin.pletter.col"
+
+
+
+card_graph53:
+	dw	card_tiles44
+card_color53:
+	incbin "binary_data/sapphire.bin.pletter.col"
+
+
+
+
+card_graph54:
+	dw	card_tiles54
+card_color54:
+	incbin "binary_data/discord.bin.pletter.col"
+card_tiles54:
+	incbin "binary_data/discord.bin.pletter.til"
+
+
+
+
 
 
 
@@ -345,12 +466,46 @@ card_tiles55:
 
 
 
+
+
+
+
+
 card_graph57:
 	dw	card_tiles57
 card_color57:
 	incbin "binary_data/crystalshield.bin.pletter.col"
 card_tiles57:
 	incbin "binary_data/crystalshield.bin.pletter.til"
+
+
+
+
+
+card_graph58:
+	dw	card_tiles49
+card_color58:
+	incbin "binary_data/empathygem.bin.pletter.col"
+
+
+
+
+
+card_graph59:
+	dw	card_tiles44
+card_color59:
+	incbin "binary_data/diamond.bin.pletter.col"
+card_tiles59:
+	;incbin "binary_data/diamond.bin.pletter.til"
+
+
+
+
+card_graph60:
+	dw	card_tiles49
+card_color60:
+	incbin "binary_data/apprentice.bin.pletter.col"
+
 
 
 
@@ -374,12 +529,44 @@ card_tiles62:
 
 
 
+
+card_graph63:
+	dw	card_tiles43
+card_color63:
+	incbin "binary_data/crystalize.bin.pletter.col"
+
+
+
+
+card_graph64:
+	dw	card_tiles64
+card_color64:
+	incbin "binary_data/bagofbubbles.bin.pletter.col"
+card_tiles64:
+	incbin "binary_data/bagofbubbles.bin.pletter.til"
+
+
+
+
+
 card_graph65:
 	dw	card_tiles65
 card_color65:
 	incbin "binary_data/rainbow.bin.pletter.col"
 card_tiles65:
 	incbin "binary_data/rainbow.bin.pletter.til"
+
+
+
+
+
+card_graph66:
+	dw	card_tiles49
+card_color66:
+	incbin "binary_data/sanctuary.bin.pletter.col"
+
+
+
 
 
 card_graph67:
@@ -391,123 +578,30 @@ card_tiles67:
 
 
 
-card_graph69:
-	dw	card_tiles69
-card_color69:
-	incbin "binary_data/madcow.bin.pletter.col"
-card_tiles69:
-	incbin "binary_data/madcow.bin.pletter.til"
-
-	
-	
-	
-card_graph70:
-	dw	card_tiles76
-card_color70:
-	incbin "binary_data/faerie.bin.pletter.col"
-;card_tiles70:
-;	incbin "binary_data/gobblingmob.bin.pletter.til"
-	
-	
-
-card_graph72:
-	dw	card_tiles72
-card_color72:
-	incbin "binary_data/minotaur.bin.pletter.col"
-card_tiles72:
-	incbin "binary_data/minotaur.bin.pletter.til"
-
-
-card_graph76:
-	dw	card_tiles76
-card_color76:
-	incbin "binary_data/shadowfaerie.bin.pletter.col"
-card_tiles76:
-	incbin "binary_data/shadowfaerie.bin.pletter.til"
 
 
 
-card_graph82:
-	dw	card_tiles82
-card_color82:
-	incbin "binary_data/fullmoon.bin.pletter.col"
-card_tiles82:
-	incbin "binary_data/fullmoon.bin.pletter.til"
+card_graph68:
+	dw	card_tiles43
+card_color68:
+	incbin "binary_data/phasejewel.bin.pletter.col"
 
 
-card_graph86:
-	dw	card_tiles86
-card_color86:
-	incbin "binary_data/imp.bin.pletter.col"
-card_tiles86:
-	incbin "binary_data/imp.bin.pletter.til"
-
-
-card_graph87:
-	dw	card_tiles87
-card_color87:
-	incbin "binary_data/spizzer.bin.pletter.col"
-card_tiles87:
-	incbin "binary_data/spizzer.bin.pletter.til"
-	
-	
-card_graph88:
-	dw	card_tiles88
-card_color88:
-	incbin "binary_data/werewolf.bin.pletter.col"
-card_tiles88:
-	incbin "binary_data/werewolf.bin.pletter.til"
-
-
-
-
-card_graph90:
-	dw	card_tiles101
-card_color90:
-	incbin "binary_data/unicorn.bin.pletter.col"
-;card_tiles90:
-;	incbin "binary_data/unicorn.bin.pletter.til"
-
-
-
-card_graph92:
-	dw	card_tiles92
-card_color92:
-	incbin "binary_data/succubus.bin.pletter.col"
-card_tiles92:
-	incbin "binary_data/succubus.bin.pletter.til"
 
 
 	
-card_graph95:
-	dw	card_tiles95
-card_color95:
-	incbin "binary_data/vampire.bin.pletter.col"
-card_tiles95:
-	incbin "binary_data/vampire.bin.pletter.til"
+card_graph93:
+	dw	card_tiles4
+card_color93:
+	incbin "binary_data/thiefs.bin.pletter.col"
 	
 	
-card_graph74:
-	dw	card_tiles74
-card_color74:
-	incbin "binary_data/gobblingmob.bin.pletter.col"
-card_tiles74:
-	incbin "binary_data/gobblingmob.bin.pletter.til"
-	
-	
-	
-card_graph96:
-	dw	card_tiles96
-card_color96:
-	incbin "binary_data/dragon.bin.pletter.col"
-card_tiles96:
-	incbin "binary_data/dragon.bin.pletter.til"	
-	
+card_graph102:
+	dw	card_tiles40
+card_color102:
+	incbin "binary_data/rockstompers.bin.pletter.col"	
 
 
-card_graph100:
-	dw	card_tiles100
-card_color100:
-	incbin "binary_data/warlord.bin.pletter.col"
-card_tiles100:
-	incbin "binary_data/warlord.bin.pletter.til"	
+
+;COLECO
+;sobran unos 487bytes en este bloque ... rutinas parcheo bios? ^_^

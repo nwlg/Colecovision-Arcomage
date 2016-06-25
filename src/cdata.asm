@@ -122,26 +122,26 @@ shop_filter_green_greyout:
 	db	41,42,43,43,43, 44,45,46,46,46, 44,47,46,46,46, 48,49,50,50,50
 
 
-shop_action_in:
+shop_action_in: /*
 	;db	60,61,66,67	
 	;db	62,251,254,255
 	db	60,61,66,67	
 	db	62,251,38,38
+*/
 
-
-shop_action_out:
+shop_action_out: /*
 	;db	60,61,252,253	
 	;db	62,63,68,69	
 	db	60,61,38,38	
 	db	62,63,68,69	
+*/
 
 
-
-tiny_mage_scr:					;23,14
+tiny_mage_scr:			/*		;23,14
 	db	249,250,251,0
 	db	252,253,254,255
 	db	249,250,251,252		;bank 3
-
+*/
 
 battle_finished_boss_gameover:
 	incbin "binary_data/battle_finished_boss_gameover.bin.pletter.scr"
@@ -207,7 +207,7 @@ main_menu_option4_txt:
 	db	"LOAD"
 main_menu_credits_txt:
 	db	"BITVISION SOFTWARE 2015"
-	;db	"VERSION FOR GUANTXIPMSX"
+
 	
 	
 main_menu_save_load_tape:
@@ -257,7 +257,7 @@ deadlock_enemy:
 
 
 ;Enemies definitions
-quest_enemy_list_ptr:
+quest_enemy_list_ptr: 
 	dw	enemy1_name
 	dw	deck_enhaced
 
@@ -314,6 +314,7 @@ enemy10_name:
 
 ;Enemies training definitions
 training_enemy_l1_list_ptr:								;l1 - 40 cards
+	
 	dw	deck_shitty
 	dw	deck_damage_to_tower
 	IF DEMO_MODE==0
@@ -321,7 +322,7 @@ training_enemy_l1_list_ptr:								;l1 - 40 cards
 	ENDIF
 	IF DEMO_MODE==1
 	dw	deck_tower_killer
-	ENDIF
+	ENDIF 
 ;	dw	deck_tactics
 ;	dw	deck_damage_to_tower
 ;	dw	deck_defensive	
@@ -454,13 +455,13 @@ battle_background1:
 	dw	background_tileset1_patterns
 	dw	background_tileset1_colors
 
-battle_background2:
+battle_background2: 
 	dw	background_tileset2_names_left
 	dw	background_tileset2_names_right
 	dw	background_tileset2_patterns
 	dw	background_tileset2_colors
 
-battle_background3:
+battle_background3: 
 	dw	background_tileset3_names_left
 	dw	background_tileset3_names_right
 	dw	background_tileset3_patterns
@@ -469,7 +470,7 @@ battle_background3:
 
 
 
-TINIMAGE_EYES_COLOR_LIST_SIZE	equ		8;5
+TINIMAGE_EYES_COLOR_LIST_SIZE	equ		8
 
 tinymage_eyes_colors:
 	db	1,1,1,1,6,8,8,8,6
@@ -481,7 +482,7 @@ flag_scene:
 	db	52,60,68,60
 	
 	
-debris_initial_values:
+debris_initial_values:  
 	;	y	x	sc	col
 ;towers
 	db	72+16,  0+8, 76, 15  
@@ -505,7 +506,7 @@ debris_initial_values:
 
 	
 	
-shop_fire_initial_values:
+shop_fire_initial_values: 
 	db	32-8,207+1,94,9
 	db	32-8,207+1,98,11
 	
@@ -532,7 +533,7 @@ fire_scene:
 	db	94,102,110,118,126 ;,118,110,102
 
 
-load_screen_sprites_attribs:
+load_screen_sprites_attribs:  
 	;y,x,pattern,color
 	db	168-1,40,156-12,1
 	db	72-1,16,160-12,1

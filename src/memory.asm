@@ -1,4 +1,4 @@
-mem_label_start:		equ	0xc000
+mem_label_start:		equ	0x4000
 cards_regs:				equ mem_label_start
 player_tower_height:	equ	cards_regs				+ 6685;6544
 
@@ -16,8 +16,11 @@ player_magic_value:		equ	player_gems_value		+ 1
 player_bricks_value:	equ	player_magic_value		+ 1
 player_quarry_value:	equ	player_bricks_value 	+ 1
 
-
-cpu_tower_height:		equ	player_quarry_value		+ 1
+int_flags				equ	player_quarry_value		+ 1  ;1			;NEW ... COLECO VERSION
+VDP_MODE_WORD			equ	int_flags				+ 1  ;2 		;NEW ... COLECO VERSION
+card_number_for_bank:	equ	VDP_MODE_WORD			+ 2  ;1  		;NEW ... COLECO VERSION
+current_coleco_page:	equ	card_number_for_bank	+ 1  ;2			;NEW ... COLECO VERSION
+cpu_tower_height:		equ	current_coleco_page		+ 2
 cpu_wall_height:		equ	cpu_tower_height		+ 1
 cpu_foes_value:			equ	cpu_wall_height 		+ 1
 cpu_dungeon_value:		equ	cpu_foes_value 			+ 1

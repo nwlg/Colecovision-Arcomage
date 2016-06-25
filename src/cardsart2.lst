@@ -1,0 +1,386 @@
+Sjasm Z80 Assembler v0.42c - www.xl2s.tk             [2016.06.24 - 16:52:19]
+
+cardsart2.asm
+Errors: 0
+
+       1   00:0000                      ;cards art 2
+       2   00:0000                      ;meant to be on page1
+       3   00:0000                      
+       4   00:0000                      
+       5   00:0000                      
+       6   00:0000                      
+       7   00:0000                      
+       8   00:0000                      
+       9   00:0000                      
+      10   00:0000                      
+      11   00:0000                      
+      12   00:0000                      
+      13   00:0000                      
+      14   00:0000                      card_graph45:
+      15   00:0000  60 15               	dw	card_tiles97
+      16   00:0002                      card_color45:
+      17   00:0002  (006B)              	incbin "binary_data/gemspear.bin.pletter.col"
+      18   00:006D                      
+      19   00:006D                      
+      20   00:006D                      
+      21   00:006D                      card_graph46:
+      22   00:006D  FB 0B               	dw	card_tiles86
+      23   00:006F                      card_color46:
+      24   00:006F  (0063)              	incbin "binary_data/powerburn.bin.pletter.col"
+      25   00:00D2                      
+      26   00:00D2                      
+      27   00:00D2                      
+      28   00:00D2                      
+      29   00:00D2                      
+      30   00:00D2                      
+      31   00:00D2                      
+      32   00:00D2                      
+      33   00:00D2                      	
+      34   00:00D2                      
+      35   00:00D2                      
+      36   00:00D2                      card_graph69:
+      37   00:00D2  47 01               	dw	card_tiles69
+      38   00:00D4                      card_color69:
+      39   00:00D4  (0073)              	incbin "binary_data/madcow.bin.pletter.col"
+      40   00:0147                      card_tiles69:
+      41   00:0147  (0082)              	incbin "binary_data/madcow.bin.pletter.til"
+      42   00:01C9                      
+      43   00:01C9                      	
+      44   00:01C9                      	
+      45   00:01C9                      	
+      46   00:01C9                      card_graph70:
+      47   00:01C9  CA 04               	dw	card_tiles76
+      48   00:01CB                      card_color70:
+      49   00:01CB  (0084)              	incbin "binary_data/faerie.bin.pletter.col"
+      50   00:024F                      ;card_tiles70:
+      51   00:024F                      ;	incbin "binary_data/gobblingmob.bin.pletter.til"
+      52   00:024F                      	
+      53   00:024F                      	
+      54   00:024F                      
+      55   00:024F                      card_graph72:
+      56   00:024F  CB 02               	dw	card_tiles72
+      57   00:0251                      card_color72:
+      58   00:0251  (007A)              	incbin "binary_data/minotaur.bin.pletter.col"
+      59   00:02CB                      card_tiles72:
+      60   00:02CB  (008F)              	incbin "binary_data/minotaur.bin.pletter.til"
+      61   00:035A                      
+      62   00:035A                      
+      63   00:035A                      
+      64   00:035A                      card_graph74:
+      65   00:035A  C1 03               	dw	card_tiles74
+      66   00:035C                      card_color74:
+      67   00:035C  (0065)              	incbin "binary_data/gobblingmob.bin.pletter.col"
+      68   00:03C1                      card_tiles74:
+      69   00:03C1  (007C)              	incbin "binary_data/gobblingmob.bin.pletter.til"
+      70   00:043D                      	
+      71   00:043D                      
+      72   00:043D                      
+      73   00:043D                      
+      74   00:043D                      
+      75   00:043D                      
+      76   00:043D                      card_graph76:
+      77   00:043D  CA 04               	dw	card_tiles76
+      78   00:043F                      card_color76:
+      79   00:043F  (008B)              	incbin "binary_data/shadowfaerie.bin.pletter.col"
+      80   00:04CA                      card_tiles76:
+      81   00:04CA  (00A6)              	incbin "binary_data/shadowfaerie.bin.pletter.til"
+      82   00:0570                      	
+      83   00:0570                      
+      84   00:0570                      
+      85   00:0570                      
+      86   00:0570                      
+      87   00:0570                      card_graph77:
+      88   00:0570  61 09               	dw	card_tiles83
+      89   00:0572                      card_color77:
+      90   00:0572  (0059)              	incbin "binary_data/orc.bin.pletter.col"
+      91   00:05CB                      
+      92   00:05CB                      
+      93   00:05CB                      
+      94   00:05CB                      
+      95   00:05CB                      card_graph79:
+      96   00:05CB  1A 06               	dw	card_tiles79
+      97   00:05CD                      card_color79:
+      98   00:05CD  (004D)              	incbin "binary_data/littlesnakes.bin.pletter.col"
+      99   00:061A                      card_tiles79:
+     100   00:061A  (00C6)              	incbin "binary_data/littlesnakes.bin.pletter.til"
+     101   00:06E0                      
+     102   00:06E0                      
+     103   00:06E0                      
+     104   00:06E0                      
+     105   00:06E0                      
+     106   00:06E0                      
+     107   00:06E0                      card_graph81:
+     108   00:06E0  34 07               	dw	card_tiles81
+     109   00:06E2                      card_color81:
+     110   00:06E2  (0052)              	incbin "binary_data/towergremlin.bin.pletter.col"
+     111   00:0734                      card_tiles81:
+     112   00:0734  (00B4)              	incbin "binary_data/towergremlin.bin.pletter.til"
+     113   00:07E8                      
+     114   00:07E8                      
+     115   00:07E8                      
+     116   00:07E8                      card_graph82:
+     117   00:07E8  63 08               	dw	card_tiles82
+     118   00:07EA                      card_color82:
+     119   00:07EA  (0079)              	incbin "binary_data/fullmoon.bin.pletter.col"
+     120   00:0863                      card_tiles82:
+     121   00:0863  (00A0)              	incbin "binary_data/fullmoon.bin.pletter.til"
+     122   00:0903                      
+     123   00:0903                      
+     124   00:0903                      
+     125   00:0903                      
+     126   00:0903                      
+     127   00:0903                      
+     128   00:0903                      card_graph83:
+     129   00:0903  61 09               	dw	card_tiles83
+     130   00:0905                      card_color83:
+     131   00:0905  (005C)              	incbin "binary_data/slasher.bin.pletter.col"
+     132   00:0961                      card_tiles83:
+     133   00:0961  (00B3)              	incbin "binary_data/slasher.bin.pletter.til"
+     134   00:0A14                      
+     135   00:0A14                      
+     136   00:0A14                      
+     137   00:0A14                      
+     138   00:0A14                      card_graph84:
+     139   00:0A14  61 09               	dw	card_tiles83
+     140   00:0A16                      card_color84:
+     141   00:0A16  (004E)              	incbin "binary_data/ogre.bin.pletter.col"
+     142   00:0A64                      
+     143   00:0A64                      
+     144   00:0A64                      
+     145   00:0A64                      
+     146   00:0A64                      card_graph85:
+     147   00:0A64  E2 0A               	dw	card_tiles85
+     148   00:0A66                      card_color85:
+     149   00:0A66  (007C)              	incbin "binary_data/rabidsheep.bin.pletter.col"
+     150   00:0AE2                      card_tiles85:
+     151   00:0AE2  (00B6)              	incbin "binary_data/rabidsheep.bin.pletter.til"
+     152   00:0B98                      
+     153   00:0B98                      
+     154   00:0B98                      
+     155   00:0B98                      
+     156   00:0B98                      
+     157   00:0B98                      
+     158   00:0B98                      card_graph86:
+     159   00:0B98  FB 0B               	dw	card_tiles86
+     160   00:0B9A                      card_color86:
+     161   00:0B9A  (0061)              	incbin "binary_data/imp.bin.pletter.col"
+     162   00:0BFB                      card_tiles86:
+     163   00:0BFB  (00B2)              	incbin "binary_data/imp.bin.pletter.til"
+     164   00:0CAD                      
+     165   00:0CAD                      
+     166   00:0CAD                      card_graph87:
+     167   00:0CAD  3F 0D               	dw	card_tiles87
+     168   00:0CAF                      card_color87:
+     169   00:0CAF  (0090)              	incbin "binary_data/spizzer.bin.pletter.col"
+     170   00:0D3F                      card_tiles87:
+     171   00:0D3F  (00B3)              	incbin "binary_data/spizzer.bin.pletter.til"
+     172   00:0DF2                      	
+     173   00:0DF2                      	
+     174   00:0DF2                      card_graph88:
+     175   00:0DF2  55 0E               	dw	card_tiles88
+     176   00:0DF4                      card_color88:
+     177   00:0DF4  (0061)              	incbin "binary_data/werewolf.bin.pletter.col"
+     178   00:0E55                      card_tiles88:
+     179   00:0E55  (0093)              	incbin "binary_data/werewolf.bin.pletter.til"
+     180   00:0EE8                      
+     181   00:0EE8                      
+     182   00:0EE8                      
+     183   00:0EE8                      card_graph89:
+     184   00:0EE8  63 08               	dw	card_tiles82
+     185   00:0EEA                      card_color89:
+     186   00:0EEA  (0079)              	incbin "binary_data/corrosioncloud.bin.pletter.col"
+     187   00:0F63                      
+     188   00:0F63                      
+     189   00:0F63                      
+     190   00:0F63                      
+     191   00:0F63                      card_graph90:
+     192   00:0F63  EE 17               	dw	card_tiles101
+     193   00:0F65                      card_color90:
+     194   00:0F65  (0068)              	incbin "binary_data/unicorn.bin.pletter.col"
+     195   00:0FCD                      ;card_tiles90:
+     196   00:0FCD                      ;	incbin "binary_data/unicorn.bin.pletter.til"
+     197   00:0FCD                      
+     198   00:0FCD                      
+     199   00:0FCD                      
+     200   00:0FCD                      
+     201   00:0FCD                      
+     202   00:0FCD                      card_graph91:
+     203   00:0FCD  30 10               	dw	card_tiles91
+     204   00:0FCF                      card_color91:
+     205   00:0FCF  (0061)              	incbin "binary_data/elvenarchers.bin.pletter.col"
+     206   00:1030                      card_tiles91:
+     207   00:1030  (00C1)              	incbin "binary_data/elvenarchers.bin.pletter.til"
+     208   00:10F1                      
+     209   00:10F1                      
+     210   00:10F1                      
+     211   00:10F1                      card_graph92:
+     212   00:10F1  8E 11               	dw	card_tiles92
+     213   00:10F3                      card_color92:
+     214   00:10F3  (009B)              	incbin "binary_data/succubus.bin.pletter.col"
+     215   00:118E                      card_tiles92:
+     216   00:118E  (00C9)              	incbin "binary_data/succubus.bin.pletter.til"
+     217   00:1257                      
+     218   00:1257                      
+     219   00:1257                      
+     220   00:1257                      
+     221   00:1257                      
+     222   00:1257                      
+     223   00:1257                      
+     224   00:1257                      
+     225   00:1257                      
+     226   00:1257                      
+     227   00:1257                      
+     228   00:1257                      
+     229   00:1257                      card_graph94:
+     230   00:1257  61 09               	dw	card_tiles83
+     231   00:1259                      card_color94:
+     232   00:1259  (0057)              	incbin "binary_data/stonegiant.bin.pletter.col"
+     233   00:12B0                      
+     234   00:12B0                      
+     235   00:12B0                      	
+     236   00:12B0                      card_graph95:
+     237   00:12B0  1F 13               	dw	card_tiles95
+     238   00:12B2                      card_color95:
+     239   00:12B2  (006D)              	incbin "binary_data/vampire.bin.pletter.col"
+     240   00:131F                      card_tiles95:
+     241   00:131F  (0098)              	incbin "binary_data/vampire.bin.pletter.til"
+     242   00:13B7                      	
+     243   00:13B7                      	
+     244   00:13B7                      	
+     245   00:13B7                      	
+     246   00:13B7                      card_graph96:
+     247   00:13B7  26 14               	dw	card_tiles96
+     248   00:13B9                      card_color96:
+     249   00:13B9  (006D)              	incbin "binary_data/dragon.bin.pletter.col"
+     250   00:1426                      card_tiles96:
+     251   00:1426  (00C1)              	incbin "binary_data/dragon.bin.pletter.til"	
+     252   00:14E7                      	
+     253   00:14E7                      	
+     254   00:14E7                      	
+     255   00:14E7                      
+     256   00:14E7                      card_graph97:
+     257   00:14E7  60 15               	dw	card_tiles97
+     258   00:14E9                      card_color97:
+     259   00:14E9  (0077)              	incbin "binary_data/spearman.bin.pletter.col"
+     260   00:1560                      card_tiles97:
+     261   00:1560  (00BE)              	incbin "binary_data/spearman.bin.pletter.til"
+     262   00:161E                      	
+     263   00:161E                      	
+     264   00:161E                      
+     265   00:161E                      
+     266   00:161E                      card_graph99:
+     267   00:161E  FB 0B               	dw	card_tiles86
+     268   00:1620                      card_color99:
+     269   00:1620  (0066)              	incbin "binary_data/berserker.bin.pletter.col"
+     270   00:1686                      
+     271   00:1686                      		
+     272   00:1686                      
+     273   00:1686                      
+     274   00:1686                      card_graph100:
+     275   00:1686  EF 16               	dw	card_tiles100
+     276   00:1688                      card_color100:
+     277   00:1688  (0067)              	incbin "binary_data/warlord.bin.pletter.col"
+     278   00:16EF                      card_tiles100:
+     279   00:16EF  (0094)              	incbin "binary_data/warlord.bin.pletter.til"	
+     280   00:1783                      
+     281   00:1783                      
+     282   00:1783                      
+     283   00:1783                      
+     284   00:1783                      card_graph101:
+     285   00:1783  EE 17               	dw	card_tiles101
+     286   00:1785                      card_color101:
+     287   00:1785  (0069)              	incbin "binary_data/pegasus.bin.pletter.col"
+     288   00:17EE                      card_tiles101:
+     289   00:17EE  (00BA)              	incbin "binary_data/pegasus.bin.pletter.til"
+     290   00:18A8                      
+     291   00:18A8                      
+     292   00:18A8                      
+     293   00:18A8                      
+
+    LABELS
+-------------------------------------------------
+00:00000000 X card_graph45
+00:00000002 X card_color45
+00:0000006D X card_graph46
+00:0000006F X card_color46
+00:000000D2 X card_graph69
+00:000000D4 X card_color69
+00:00000147   card_tiles69
+00:000001C9 X card_graph70
+00:000001CB X card_color70
+00:0000024F X card_graph72
+00:00000251 X card_color72
+00:000002CB   card_tiles72
+00:0000035A X card_graph74
+00:0000035C X card_color74
+00:000003C1   card_tiles74
+00:0000043D X card_graph76
+00:0000043F X card_color76
+00:000004CA   card_tiles76
+00:00000570 X card_graph77
+00:00000572 X card_color77
+00:000005CB X card_graph79
+00:000005CD X card_color79
+00:0000061A   card_tiles79
+00:000006E0 X card_graph81
+00:000006E2 X card_color81
+00:00000734   card_tiles81
+00:000007E8 X card_graph82
+00:000007EA X card_color82
+00:00000863   card_tiles82
+00:00000903 X card_graph83
+00:00000905 X card_color83
+00:00000961   card_tiles83
+00:00000A14 X card_graph84
+00:00000A16 X card_color84
+00:00000A64 X card_graph85
+00:00000A66 X card_color85
+00:00000AE2   card_tiles85
+00:00000B98 X card_graph86
+00:00000B9A X card_color86
+00:00000BFB   card_tiles86
+00:00000CAD X card_graph87
+00:00000CAF X card_color87
+00:00000D3F   card_tiles87
+00:00000DF2 X card_graph88
+00:00000DF4 X card_color88
+00:00000E55   card_tiles88
+00:00000EE8 X card_graph89
+00:00000EEA X card_color89
+00:00000F63 X card_graph90
+00:00000F65 X card_color90
+00:00000FCD X card_graph91
+00:00000FCF X card_color91
+00:00001030   card_tiles91
+00:000010F1 X card_graph92
+00:000010F3 X card_color92
+00:0000118E   card_tiles92
+00:00001257 X card_graph94
+00:00001259 X card_color94
+00:000012B0 X card_graph95
+00:000012B2 X card_color95
+00:0000131F   card_tiles95
+00:000013B7 X card_graph96
+00:000013B9 X card_color96
+00:00001426   card_tiles96
+00:000014E7 X card_graph97
+00:000014E9 X card_color97
+00:00001560   card_tiles97
+00:0000161E X card_graph99
+00:00001620 X card_color99
+00:00001686 X card_graph100
+00:00001688 X card_color100
+00:000016EF   card_tiles100
+00:00001783 X card_graph101
+00:00001785 X card_color101
+00:000017EE   card_tiles101
+
+
+ Output: cardsart2.out
+-------------------------------------------------
+
+ Page: 00
+  Org: 00000000  Size: *  Used: 000018A8
+
+   Address   Length Align   Label
+   00000000    6312         card_graph45

@@ -355,10 +355,11 @@ scroll_text_load_ASCII:
 
 	call	activate_rom_page3
 
-	ld		bc,scroll_text_load_ASCII_ret_address_1
+	;ld		bc,scroll_text_load_ASCII_ret_address_1
 	ld		hl,battle_patterns
 	ld		de,CHRTBL
-	jp		unpack_rle_2_vram
+	;jp		unpack_rle_2_vram
+	call	DEPLET
 
 scroll_text_load_ASCII_ret_address_1:
 	jp		restore_ram_page3	

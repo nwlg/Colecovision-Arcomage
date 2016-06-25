@@ -1331,20 +1331,25 @@ display_title_screen:
 
 	call	activate_rom_page3
 
-	ld		bc,ret_address_1
+	;ld		bc,ret_address_1
 	ld		hl,title_screen_tiles
 	ld		de,CHRTBL
-	jp		unpack_rle_2_vram
+	;jp		unpack_rle_2_vram
+	call	DEPLET
 
 ret_address_1:
 
-	ld		bc,ret_address_2
+	;ld		bc,ret_address_2
 	ld		hl,title_screen_colors
 	ld		de,CLRTBL
-	jp		unpack_rle_2_vram
+	;jp		unpack_rle_2_vram
+	call	DEPLET
 
 ret_address_2:
 	jp		restore_ram_page3
+
+
+
 
 	
 display_title_screen_loop:	
@@ -1620,16 +1625,18 @@ display_player_gameover_finalboss_defeated:
 
 	call	activate_rom_page3
 
-	ld		bc,display_player_gameover_finalboss_defeated_1
+	;ld		bc,display_player_gameover_finalboss_defeated_1
 	ld		hl,finale_patterns
 	ld		de,CHRTBL+(256*8)+(96*8)
-	jp		unpack_rle_2_vram
+	;jp		unpack_rle_2_vram
+	call	DEPLET
 display_player_gameover_finalboss_defeated_1:		
 
-	ld		bc,display_player_gameover_finalboss_defeated_2
+	;ld		bc,display_player_gameover_finalboss_defeated_2
 	ld		hl,finale_colors
 	ld		de,CLRTBL+(256*8)+(96*8)
-	jp		unpack_rle_2_vram
+	;jp		unpack_rle_2_vram
+	call	DEPLET
 display_player_gameover_finalboss_defeated_2:
 
 	jp		restore_ram_page3
@@ -2017,10 +2024,11 @@ shop_load_patterns:
 
 	call	activate_rom_page3
 
-	ld		bc,shop_load_patterns_ret_address_1
+	;ld		bc,shop_load_patterns_ret_address_1
 	ld		hl,shop_patterns
 	ld		de,CHRTBL
-	jp		unpack_rle_2_vram
+	;jp		unpack_rle_2_vram
+	call	DEPLET
 
 shop_load_patterns_ret_address_1:
 
@@ -2070,6 +2078,7 @@ shop_display_init_screen:
 ;a card number
 ;card_detail_buffer will hold the card ready to be displayed
 shop_print_card_details_mem:
+	ld		[card_number_for_bank],a						;COLECO VERSION!!!!!!
 	
 	call	get_card_address								;hl = card record address
 	push	hl
@@ -2711,6 +2720,7 @@ display_minicard_loop_end:
 ;doesn't modify VRAM, just gets ready for later use
 ;updating card_art_buffer and card_art_buffer_color buffers
 ;SAVES on card_art_buffer LCARDART_F_TILE or RCARDART_F_TILE  , card_art_buffer+1 starts actual graphics
+
 load_card_art_ram:
 
 	ld		hl,card_art_buffer
@@ -2885,6 +2895,9 @@ display_card:
 ;l (LCARDART_F_TILE or RCARDART_F_TILE)
 ;Updates card_detail_buffer with the 'a' card
 print_card:
+	
+	ld		[card_number_for_bank],a						;COLECO VERSION!!!!!!
+
 	;Left or right?
 	push	af
 	push	hl
@@ -3975,17 +3988,19 @@ load_battle_patterns:
 
 	call	activate_rom_page3
 
-	ld		bc,load_battle_patterns_ret_address_1
+	;ld		bc,load_battle_patterns_ret_address_1
 	ld		hl,battle_patterns
 	ld		de,CHRTBL
-	jp		unpack_rle_2_vram
+	;jp		unpack_rle_2_vram
+	call	DEPLET
 
 load_battle_patterns_ret_address_1:
 
-	ld		bc,load_battle_patterns_ret_address_2
+	;ld		bc,load_battle_patterns_ret_address_2
 	ld		hl,battle_patterns_colors
 	ld		de,CLRTBL
-	jp		unpack_rle_2_vram
+	;jp		unpack_rle_2_vram
+	call	DEPLET
 
 load_battle_patterns_ret_address_2:
 
