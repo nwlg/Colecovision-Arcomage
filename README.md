@@ -1,10 +1,13 @@
 MSX-ArcoMage
+Colecovision-ArcoMage
 
-Attempt of recreating the magic of ArcoMage http://en.wikipedia.org/wiki/Arcomage on MSX
+Attempt of recreating the magic of ArcoMage http://en.wikipedia.org/wiki/Arcomage on MSX/Colecovision
 
 
 **Introduction**
 This is the MSX Arcomage game for first MSX generation computers and compatibles.
+This is the Colecovision Arcomage. Requires SGM , Activision PCB & 128bytes SRAM
+
 
 **Details**
 Brief history. (Extracted excerpts from wikipedia http://en.wikipedia.org/wiki/Arcomage) The orginal Arcomage is a computerized card game produced by The 3DO Company. It originated as a minigame in Might and Magic VII: For Blood and Honor and Might and Magic VIII: Day of the Destroyer, in which it was used to gamble for in-game money or to complete a quest to win games in every tavern. 3DO later released it as a stand-alone game in 2000. In the stand-alone version a single player can play against a computer opponent or two players can play via a LAN or TCP/IP connection. Arcomage uses the fantasy themes of the game in which it is set. Arcomage was developed by Stickman Games. The game was sold to 3DO.
