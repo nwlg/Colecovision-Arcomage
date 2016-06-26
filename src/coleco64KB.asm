@@ -1,11 +1,5 @@
 
 
-
-activate_rom_page3:
-	ret
-	
-restore_ram_page3:
-	ret
 	
 
 
@@ -21,7 +15,7 @@ restore_ram_page3:
 
    1  	 $FF90		second 16KB ROM block
    2	 $FFA0		third  16KB ROM block					cardart1
-   3	 $FFB0		fourth 16KB ROM block					cardart2 + ...
+   3	 $FFB0		fourth 16KB ROM block					cardart2 + stuff use to be on MSX page 3
 
 */
 
@@ -56,7 +50,21 @@ setrompage0:
 
 ;set default page 1 
 recbios:
+restore_ram_page3: ;return to the normal page (1)
 	ld		hl,#FF90
 	ld		a,[hl]			
 	ld		[current_coleco_page],hl	
 	ret
+
+
+
+
+activate_rom_page3:
+	;actually is the 4th page
+	ld		hl,#FFB0
+	ld		a,[hl]			
+	ld		[current_coleco_page],hl	
+	ret
+	
+
+	
