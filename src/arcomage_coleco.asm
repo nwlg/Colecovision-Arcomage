@@ -23,6 +23,8 @@ FILL_VRAM      EQU	#1F82     ; Desc.: Writes DE number of time a byte value in v
                   	          ; AFFECT AF, DE (reset to 0) and C (equal the input value A) 
 
 
+VDP_MODE_WORD  EQU      #73c3		;starting the console
+
 ;-----------------------------------------------
 ;- vram address labels
 CHRTBL equ 0x0000
@@ -30,6 +32,7 @@ NAMTBL equ 0x1800
 CLRTBL equ 0x2000
 SPRTBL equ 0x3800
 SPRATR equ 0x1B00
+VRAM_SPRATTR: equ $1B00					;COLECOVISION PORT
 
 FORCLR equ 0xF3E9  ; Foreground color (+1 = background color , +1 border)
 
@@ -39,8 +42,19 @@ SNSMAT equ 0x0141  ; keyb bios call
 
 CLIKSW equ 0xF3DB  ; bios click switch
 
-VDP_ADDR equ 0x99
-VDP_DATA equ 0x98
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;
+;VDP_ADDR equ 0x99
+;VDP_DATA equ 0x98
+;COLECOVISION version
+
+VDP_ADDR		EQU	#BF
+VDPCTRL			EQU	VDP_ADDR
+
+VDP_DATA		EQU	#BE
+VDPDATA			EQU	VDP_DATA
+;;;;;;;;;;;;;;;;;;;;;;;;;;
+
 
 
 DISSCR equ 0x41
@@ -328,7 +342,8 @@ ENDM
 	org		#8000
 
     ; HEADER
-    db $55,$aa 
+    db $55,$aa 		;no delay
+    ;db	#aa,#55			;delay
     dw 0,0,0,0
     dw BEGIN
 rst_8:
@@ -354,8 +369,7 @@ rst_38:
 
     jp Nmi
     
-    db "PORTED FROM MSX/ ARCOMAGE  /2015"	
-
+    db "PORTED FROM MSX/ ARCOMAGE  /2015"
 
 IRQINT		EI_M
 		RETI
@@ -371,6 +385,7 @@ Nmi:
 		set		7,a
 		ld		[int_flags],a		
 		
+		
 		pop af
 		retn
 
@@ -379,32 +394,6 @@ Nmi:
 
 
 
-
-
-EI_routine:			
-			push	af
-			;lockout flag
-			ld		a,[int_flags]
-			res		0,a
-			ld		[int_flags],a
-			in 		a, ($bf)
-			pop		af
-			ret
-			
-			
-DI_routine:
-			push	af
-			;lockout flag
-			ld		a,[int_flags]
-			set		0,a
-			ld		[int_flags],a
-			;nmi flag
-			;bit		7,a
-			;jr		z,.end
-			in 		a, ($bf)
-.end:			
-			pop		af
-			ret
 
 
 
@@ -417,8 +406,9 @@ BEGIN:
 	di
 	im 		1
 	
-	call	INIT_CART
 	
+	jp	INIT_CART
+BEGIN_GAME:	
 	;ld 		sp,0xF380
 	
 	;call	clean_wyz_ram							;I got some issues with wyz player if I don't clean its working area on some msx models (HB-F9S)
@@ -435,14 +425,28 @@ BEGIN:
 	call 	screen2x16
 	
 	call	load_sprites
+	
 	call	set_spr_attrb_4_title_scr
+	
 	call	display_title_screen
+	
+	ld		a,8
+	ld		[#7000],a		
 	
 	call 	screen2x16
 	
+	ld		a,9
+	ld		[#7000],a	
+	
 	call	scroll_text
 	
+	ld		a,#a
+	ld		[#7000],a	
+	
 	call	cls_screen
+	
+	ld		a,#b
+	ld		[#7000],a	
 	
 	call	load_cards_regs
 	
@@ -473,6 +477,36 @@ main_menu_entry_point:
 	
 	ret
 
+
+
+
+
+
+EI_routine:			
+			push	af
+			;lockout flag
+			ld		a,[int_flags]
+			res		0,a
+			ld		[int_flags],a
+			in 		a, ($bf)
+			
+			pop		af
+			ret
+			
+			
+DI_routine:
+			push	af
+			;lockout flag
+			ld		a,[int_flags]
+			set		0,a
+			ld		[int_flags],a
+			;nmi flag
+			;bit		7,a
+			;jr		z,.end
+			in 		a, ($bf)
+.end:			
+			pop		af
+			ret
 
 
 
@@ -528,15 +562,13 @@ NOTEX3          db    "SUPER GAME MODULE!"
 
 
 INITSGM         LD      SP,#8000;PGMRAM + PGMRAMS
-
 				;we still have BIOS
 
                 ; SET LOW 8K EXTRA MEMORY
                 LD      A,%00001101
                 OUT     (#7F),A
     
-				;;;;;;;;;;;;call	init_bios_redirection
-        
+				call	init_bios_redirection
         
 				;COLECO STUFF
 				;default page 1 set
@@ -545,10 +577,346 @@ INITSGM         LD      SP,#8000;PGMRAM + PGMRAMS
 				ld		[current_coleco_page],hl
 				;;;;;;
         
+				;reset int flags
+				;xor		a
+				;ld		[int_flags],a        
         
 				EI_M
-				ret
+				JP		BEGIN_GAME
 				
+
+
+
+
+
+init_bios_redirection:    
+				;install hooks				
+				;nmi
+				ld		a,#c3
+				ld		hl,Nmi
+				ld		[#66],a
+				ld		[#67],hl
+		
+		
+		
+		
+
+				ld		a,#c3
+				ld		hl,bios_41
+				ld		[#41],a
+				ld		[#42],hl
+
+				;ld		a,#c3
+				ld		hl,bios_44
+				ld		[#44],a
+				ld		[#45],hl
+
+				;ld		a,#c3
+				ld		hl,wrtvdp
+				ld		[#47],a
+				ld		[#48],hl
+
+				;ld		a,#c3
+				ld		hl,wrtvrm
+				ld		[#4d],a
+				ld		[#4e],hl
+
+				;ld		a,#c3
+				ld		hl,FILVRM
+				ld		[#56],a
+				ld		[#57],hl
+
+				;ld		a,#c3
+				ld		hl,ldirmv
+				ld		[#59],a
+				ld		[#5a],hl
+
+				;ld		a,#c3
+				ld		hl,LDIRVM
+				ld		[#5c],a
+				ld		[#5d],hl
+
+
+				;ld		a,#c3
+				ld		hl,SNSMAT
+				ld		[#141],a
+				ld		[#142],hl
+		
+		
+				ret
+
+
+
+
+
+
+
+
+
+
+    
+    
+bios_41:
+				LD      A,(RG1SAV)
+                AND     10111111b
+.GEN            OUT     (VDPCTRL),A
+                LD      (RG1SAV),A
+                LD      A,#80 + 1
+                OUT     (VDPCTRL),A
+                RET
+
+bios_44:
+				LD      A,(RG1SAV)
+                OR      01000000b
+                JR      bios_41.GEN    
+
+
+
+
+wrtvdp:
+                DI_M
+                res     7,c             
+                ld      a,b
+                out     (VDPCTRL),a
+                ld      a,c
+                or      $80
+                out     (VDPCTRL),a
+                EI_M
+
+                push    hl
+                ld      hl,RG0SAV        
+wrtvdp_sav:
+                ld      a,b
+                ld      b,0
+                add     hl,bc
+                ld      (hl),a
+wrtvdp_nosav:
+                pop     hl
+                ret
+
+
+
+
+
+
+wrtvrm:
+                push    af
+                call    setwrt
+                pop     af
+                out     (VDPDATA),a
+                ret
+                
+setwrt:
+                DI_M
+                ld      a,l
+                out     (VDPCTRL),a
+                ld      a,h
+                and     $3F
+                or      $40
+                out     (VDPCTRL),a
+                EI_M
+                ret                
+                
+                
+                
+;- FILVRM --------------
+;- FILL VRAM FAST
+;- HL: POINTER
+;- BC: LENGHT
+;- A: DATA
+
+FILVRM			push	hl
+				PUSH	BC
+				
+                LD      C,VDPCTRL
+                OUT     (C),L
+                SET     6,H
+                NOP
+                NOP
+                OUT     (C),H
+				POP		DE
+                LD      C,VDPDATA
+                LD      H,A
+.LOOP			OUT		(C),H
+				DEC		DE
+				LD		A,D
+				OR		E
+				JP		NZ,.LOOP
+				pop		hl
+				RET                
+
+    
+    
+    
+ldirmv:
+                call    setrd
+                push    hl
+                ex      de,hl
+                dec     bc
+                inc     c
+                ld      a,b
+                ld      b,c
+                inc     a
+                ld      c,VDPDATA
+ldirmv_lp:
+                ; wait (at least) 29 t-states between VRAM accesses
+                ini
+                jp nz, ldirmv_lp
+                dec     a
+                jr      nz,ldirmv_lp
+                pop     hl
+                ret
+    
+    
+    
+setrd:
+                DI_M
+                ld      a,l
+                out     (VDPCTRL),a
+                ld      a,h
+                and     $3F
+                out     (VDPCTRL),a
+                EI_M
+                ret    
+    
+    
+
+;- LDIRVM --------------
+;- TRANSFER TO VRAM FROM MEMORY
+;- HL: DATA		
+;- DE: VRAM POINTER
+;- BC: BYTES	
+;-
+
+LDIRVM          PUSH    BC
+                LD      C,VDPCTRL
+                OUT     (C),E
+                SET     6,D
+                NOP
+                NOP
+                OUT     (C),D
+				POP	BC
+                LD      D,B
+                LD      B,C
+                LD      C,VDPDATA
+                LD      A,B
+                AND     A
+                LD      A,D 
+                JP      Z,.LOOP
+.LOW	        OUTI
+				JP      NZ,.LOW
+                AND     A
+                RET     Z
+.LOOP           LD      B,0
+.HIGH           OUTI    
+                JP      NZ,.HIGH
+                DEC     A
+                JP      NZ,.LOOP
+                RET
+
+
+;- SCRMODE2 ------------
+;- SET SCREEN 2
+;- 16X16 SPRITES NO MAG
+;- SCREEN DISABLED
+;- 
+
+SCRMODE2	LD	HL,DATAMOD2
+
+
+;- SCRMOD --------------
+;- SET SCREEN MODE
+;- HL: MODE DATA
+;- 
+SCRMOD 			LD      DE,RG0SAV
+				LD	BC,#0880
+.LOOP			LD	A,(HL)
+				OUT	(VDPCTRL),A
+                LD      (DE),A
+				INC	HL
+                INC     DE
+				LD	A,C
+				OUT	(VDPCTRL),A
+				INC	C
+				DJNZ	.LOOP
+
+;                - INIT VRAM -> 0
+
+                LD      HL,#0000
+                LD      BC,#4000
+                XOR     A
+                CALL    FILVRM
+
+;                - INIT SCR ATT
+                
+                LD      HL,VRAM_SPRATTR
+                CALL    setwrt
+                LD      B,0
+                LD      C,VDPDATA
+                LD      HL,#300
+.SCRATT         OUT     (C),B
+                INC     B
+                DEC     HL
+                LD      A,H
+                OR      L
+                JP      NZ,.SCRATT
+
+
+;                - INIT SPR ATT
+
+                LD      HL,VRAM_SPRATTR
+                CALL    setwrt
+                LD      B,32
+                LD      C,VDPDATA
+                LD      DE,#0000
+                LD      HL,#D100
+.SPRATT         OUT     (C),H
+                NOP
+                NOP
+                NOP
+                NOP
+                OUT     (C),D
+                INC     D
+                NOP
+                NOP
+                NOP
+                OUT     (C),E
+                LD      A,E
+                ADD     A,4
+                LD      E,A
+                LD      A,#0F
+                OUT     (C),A
+                DJNZ    .SPRATT
+                RET
+
+
+;		- DATA FOR GRAPHIC MODES
+
+;DATAMOD1    db  #00, #82, #06, #80, #00, #36, #07, #00
+DATAMOD2	db	#02, #82, #06, #FF, #03, #36, #07, #00
+DATAMODM	db	#02, #82, #06, #9F, #00, #36, #07, #00
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4602,7 +4970,7 @@ init_vars:
 	include "shop.asm"
 	include "scrolltext.asm"
 	include	"saveloadgame.asm"
-	include	"tape.asm"
+	;include	"tape.asm"
 	include	"unpack.asm"
 	include	"WYZPROPLAY47aMSX.asm"
 	;include	"sfx.asm"
@@ -4637,6 +5005,8 @@ init_vars:
 ;COLECO ..... Second 16KB block
 
 	org		#C000
+cards_regs_packed:
+	incbin	"binary_data/arcomage_cardsinfo.pletter.bin"
 ;TABLA_SONG:     
 ;	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
 SONG_0:		;BATTLE MUSIC
@@ -4649,8 +5019,7 @@ SONG_2:		;SHOP MUSIC
 
 	include "cdata.asm"	
 
-cards_regs_packed:
-	incbin	"binary_data/arcomage_cardsinfo.pletter.bin"
+
 
 
 	ds      10000h-$,0FFh       ; Filled up 16KB
@@ -4699,7 +5068,34 @@ finale_colors:
 	ds      10000h-$,0FFh       ; Filled up 16KB
 	
 	
+	/*
+	org			#c000
+title_screen_tiles:
 	
+title_screen_colors:
+	
+battle_patterns:
+	
+battle_patterns_colors:
+	
+shop_patterns:		
+	
+finale_patterns:
+	
+finale_colors:		
+	*/
+	
+;COLECO ..... Relleno
+/*
+	org		#C000
+	ds      10000h-$,0FFh       ; Filled up 16KB	
+	org		#C000
+	ds      10000h-$,0FFh       ; Filled up 16KB	
+	org		#C000
+	ds      10000h-$,0FFh       ; Filled up 16KB	
+	org		#C000
+	ds      10000h-$,0FFh       ; Filled up 16KB	
+*/	
 
 
 /*

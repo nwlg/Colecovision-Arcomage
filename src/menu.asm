@@ -155,7 +155,7 @@ mmenu_tape_action:
 	call	deck_status2buffer
 	;stop music & fx
 	call	PLAYER_OFF
-	call	savegame_on_tape
+	;call	savegame_on_tape					;;;;COLECOVISION TODO
 	
 	and		a
 	jr		z,mmenu_tape_action_no_error
@@ -186,7 +186,7 @@ mmenu_tape_action_load:
 	
 	;stop music & fx
 	call	PLAYER_OFF
-	call	loadgame_from_tape
+	;call	loadgame_from_tape				;;;;COLECOVISION TODO
 
 	push	af
 

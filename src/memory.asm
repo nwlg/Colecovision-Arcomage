@@ -17,10 +17,11 @@ player_bricks_value:	equ	player_magic_value		+ 1
 player_quarry_value:	equ	player_bricks_value 	+ 1
 
 int_flags				equ	player_quarry_value		+ 1  ;1			;NEW ... COLECO VERSION
-VDP_MODE_WORD			equ	int_flags				+ 1  ;2 		;NEW ... COLECO VERSION
-card_number_for_bank:	equ	VDP_MODE_WORD			+ 2  ;1  		;NEW ... COLECO VERSION
+card_number_for_bank:	equ	int_flags				+ 1  ;1  		;NEW ... COLECO VERSION
 current_coleco_page:	equ	card_number_for_bank	+ 1  ;2			;NEW ... COLECO VERSION
-cpu_tower_height:		equ	current_coleco_page		+ 2
+RG0SAV          		equ current_coleco_page 	+ 2  ;1			;NEW ... COLECO VERSION
+RG1SAV          		equ RG0SAV 					+ 1	 ;1			;NEW ... COLECO VERSION
+cpu_tower_height:		equ	RG1SAV					+ 1
 cpu_wall_height:		equ	cpu_tower_height		+ 1
 cpu_foes_value:			equ	cpu_wall_height 		+ 1
 cpu_dungeon_value:		equ	cpu_foes_value 			+ 1

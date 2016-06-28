@@ -18,7 +18,7 @@ INTERR          EQU     $7200 ;+76;-150          ;INTERRUPTORES 1=ON 0=OFF
 
 ;CONTROL DE LAS INTERRUPCIONES
 
-HOOK            EQU     $FD9F ;TODO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+HOOK            EQU     #0066;$FD9F 			;COLECOVISION VERSION!!!! Attach to NMI hook
 
 ;MUSICA **** EL ORDEN DE LAS VARIABLES ES FIJO ******
 
@@ -86,23 +86,37 @@ ENVOLVENTE	EQU	$7320 ;+76;-150		;DB : FORMA DE LA ENVOLVENTE
 ;______________________________________________________
 
 
-INICIO:		
-		CALL    ROUT
+INICIO:									;COLECOVISION Version!!
 
+		ld		a,[int_flags]
+		bit		0,a
+		jr		nz,.cont
+
+		
+		IN      A,(#BF)					;interrupt ACK
+
+		;regular code with active interrupts 
+		CALL    ROUT
 		LD	HL,PSG_REG
 		LD	DE,PSG_REG_SEC
 		LD	BC,14
 		LDIR				
-                CALL    REPRODUCE_SONIDO
-				call	REPRODUCE_EFECTO
-                CALL    PLAY
-
+		CALL    REPRODUCE_SONIDO
+		call	REPRODUCE_EFECTO
+		CALL    PLAY
+		;;;;;;;;;;;;;;;
+		
+  		
+  		
+.cont:  		
+  		
+  		
   		RET		
                 
           	
                
 		
-  		;RET
+  		
 
 ;VUELCA BUFFER DE SONIDO AL PSG
 

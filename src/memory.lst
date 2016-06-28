@@ -1,0 +1,285 @@
+Sjasm Z80 Assembler v0.42c - www.xl2s.tk             [2016.06.26 - 22:38:04]
+
+memory.asm
+Errors: 3
+
+       1   00:0000  (00:4000)           mem_label_start:		equ	0x4000
+       2   00:0000  (00:4000)           cards_regs:				equ mem_label_start
+       3   00:0000  (00:5A1D)           player_tower_height:	equ	cards_regs				+ 6685;6544
+       4   00:0000                      
+       5   00:0000  (00:5A1E)           number_menu_options:	equ	player_tower_height		+ 1
+       6   00:0000  (00:5A1E)           player_wall_height:		equ	player_tower_height		+ 1
+       7   00:0000                      
+       8   00:0000  (00:5A1F)           action_number_set:		equ	player_wall_height 		+ 1
+       9   00:0000  (00:5A1F)           player_foes_value:		equ	player_wall_height 		+ 1
+      10   00:0000                      
+      11   00:0000  (00:5A20)           menu_save_or_load:		equ player_foes_value		+ 1
+      12   00:0000  (00:5A20)           player_dungeon_value:	equ	player_foes_value		+ 1
+      13   00:0000                      
+      14   00:0000  (00:5A21)           player_gems_value:		equ	player_dungeon_value	+ 1
+      15   00:0000  (00:5A22)           player_magic_value:		equ	player_gems_value		+ 1
+      16   00:0000  (00:5A23)           player_bricks_value:	equ	player_magic_value		+ 1
+      17   00:0000  (00:5A24)           player_quarry_value:	equ	player_bricks_value 	+ 1
+      18   00:0000                      
+      19   00:0000  (00:5A25)           int_flags				equ	player_quarry_value		+ 1  ;1			;NEW ... COLECO VERSION
+      20   00:0000  (00:5A26)           card_number_for_bank:	equ	int_flags				+ 1  ;1  		;NEW ... COLECO VERSION
+      21   00:0000  (00:5A27)           current_coleco_page:	equ	card_number_for_bank	+ 1  ;2			;NEW ... COLECO VERSION
+      22   00:0000  (00:5A29)           RG0SAV          		equ current_coleco_page 	+ 2  ;1			;NEW ... COLECO VERSION
+      23   00:0000  (00:5A2A)           RG1SAV          		equ RG0SAV 					+ 1	 ;1			;NEW ... COLECO VERSION
+      24   00:0000  (00:5A2B)           cpu_tower_height:		equ	RG1SAV					+ 1
+      25   00:0000  (00:5A2C)           cpu_wall_height:		equ	cpu_tower_height		+ 1
+      26   00:0000  (00:5A2D)           cpu_foes_value:			equ	cpu_wall_height 		+ 1
+      27   00:0000  (00:5A2E)           cpu_dungeon_value:		equ	cpu_foes_value 			+ 1
+      28   00:0000  (00:5A2F)           cpu_gems_value:			equ	cpu_dungeon_value		+ 1
+      29   00:0000  (00:5A30)           cpu_magic_value:		equ	cpu_gems_value			+ 1
+      30   00:0000  (00:5A31)           cpu_bricks_value:		equ	cpu_magic_value			+ 1
+      31   00:0000  (00:5A32)           cpu_quarry_value:		equ	cpu_bricks_value		+ 1	
+      32   00:0000                      
+      33   00:0000  (00:5A33)           player_hand:			equ	cpu_quarry_value		+ 1  ;6
+      34   00:0000  (00:5A39)           cpu_hand:				equ	player_hand 			+ 6  ;6
+      35   00:0000                      
+      36   00:0000  (00:5A3F)           cursor_data:			equ	cpu_hand 				+ 6	;2	;+0=0/1 +1=0-5
+      37   00:0000                      
+      38   00:0000  (00:5A41)           cursor_sprites_attr:	equ	cursor_data				+ 2; 6*4 (6 spr x 4 attribs)
+      39   00:0000  (00:5A59)           tinymage_eyes_struct:   equ	cursor_sprites_attr		+ 6*4; 2 (tinymage_eyes_struct = color , tinymage_eyes_struct+1=delay counter)
+      40   00:0000  (00:5A5B)           cursor_flash_struct:	equ	tinymage_eyes_struct	+ 2; 2 (cursor_flash_struct = state , cursor_flash_struct+1=delay counter)
+      41   00:0000  (00:5A5D)           background_fx_struct:	equ	cursor_flash_struct		+ 2; 12 ;fxnumber, state, counter, max_counter, 4 bytes attr spr1, 4 bytes att spr2 
+      42   00:0000  (00:5A69)           flags_fx_struct:		equ	background_fx_struct	+12; 21 ;scene index flag1,scene index flag2,counterflag1,counterflag2,maxcounter,flag1spr1 4 bytes sprattrb,flag1 spr2 4 bytes sprattrb,flag2 spr1/2 4+4
+      43   00:0000  (00:5A7E)           debris_fx_struct:		equ	flags_fx_struct			+21; 20 ;ct1  ct2   cw1   cw2   c   c    c   c   c   c  x2 (status + counters) ;TODO: this info probably needs to be updated
+      44   00:0000  (00:5A92)           debris_fx_spr_struct:	equ	debris_fx_struct		+20; 4*4 +  6*4 = 16+24 = 40
+      45   00:0000  (00:5A41)           shop_fire_struct:		equ	cursor_data				+2; ;WARNING, reallocating space!
+      46   00:0000                      														;counterf0,cf1,cf2,cf3,cf4,cf5,
+      47   00:0000                      														;index0,i1,i2,i3,i4,i5, 
+      48   00:0000                      														;4bytesspr00,4bytesspr01,4bytesspr10,4bytesspr11,4bytesspr20,4bytesspr21,4bytesspr30,4bytesspr31,4bytesspr40,4bytesspr41,4bytesspr50,4bytesspr51
+      49   00:0000                      														;6+ 6 + 4*2*6 = 12 + 48 = 60 bytes
+      50   00:0000                      
+      51   00:0000                      
+      52   00:0000  (00:5ACA)           turn:					equ	debris_fx_spr_struct	+ 56;1	;0=player,1=cpu
+      53   00:0000  (00:5ACB)           prev_turn:				equ	turn					+ 1	;1	;0=player,1=cpu
+      54   00:0000  (00:5ACC)           play_again:				equ	prev_turn				+ 1
+      55   00:0000  (00:5ACD)           forced_to_drop:			equ	play_again				+ 1	;0 not forced , 1 forced
+      56   00:0000                      
+      57   00:0000  (00:5ACE)           keyboard_pressed:		equ	forced_to_drop			+ 1
+      58   00:0000  (00:5ACF)           cpu_delay:				equ	keyboard_pressed		+ 1
+      59   00:0000                      
+      60   00:0000  (00:5AD0)           card_number:			equ	cpu_delay				+ 1
+      61   00:0000                      
+      62   00:0000  (00:5AD1)           about_to_die:			equ	card_number				+ 1  ;1
+      63   00:0000                      
+      64   00:0000  (00:5AD2)           seed:					equ	about_to_die			+ 1  ;2
+      65   00:0000                      
+      66   00:0000  (00:5AD4)           shop_card_list:			equ	seed					+ 2	;7	;initialy 6 , future versions 7 (better scroll)
+      67   00:0000                      
+      68   00:0000                      
+      69   00:0000  (00:5ADB)           player_max_cards_mask:	equ	shop_card_list			+ 7	;1
+      70   00:0000  (00:5ADC)           cpu_max_cards_mask:		equ	player_max_cards_mask	+ 1	;1
+      71   00:0000  (00:5ADD)           player_cards_deck:		equ	cpu_max_cards_mask		+ 1 ;NUMBER_OF_CARDS	;max cards
+      72   00:0000                      
+memory.asm(73) : Label not found: NUMBER_OF_CARDS
+      73   00:0000  (00:5ADD)           enemy_current_deck_pointer	equ	player_cards_deck	+ NUMBER_OF_CARDS ;2
+      74   00:0000  (00:5ADF)           shop_cards_in_deck:		equ	enemy_current_deck_pointer	+ 2	;1
+      75   00:0000  (00:5AE0)           shop_cards_owned:		equ	shop_cards_in_deck		+ 1 ;1
+      76   00:0000  (00:5AE1)           shop_coins:				equ	shop_cards_owned		+ 1 ;2
+      77   00:0000  (00:5AE3)           shop_filter:			equ	shop_coins				+ 2	;1	;0 all, 1 brown 2 blue 3 green 
+      78   00:0000  (00:5AE4)           shop_action:			equ	shop_filter				+ 1	;8	;action message
+      79   00:0000  (00:5AEC)           shop_topcards_template:	equ	shop_action				+ 8 ;90
+      80   00:0000  (00:5B46)           shop_flashing_flags_counter:	equ	shop_topcards_template	+ 90;1	
+      81   00:0000                      
+      82   00:0000                      
+      83   00:0000  (00:5B47)           mmenu_option:			equ	shop_flashing_flags_counter	+ 1	;1	;0-first,..
+      84   00:0000                      
+      85   00:0000  (00:5B48)           quest_current_enemy:	equ	mmenu_option			+ 1	;1	;0-first evil mage, 1-second ....
+      86   00:0000  (00:5B49)           quest_battle:			equ	quest_current_enemy		+ 1	;1	;0-training , 1-quest battle
+      87   00:0000                      
+      88   00:0000                      ;pointer_battle_backgrnd:equ	quest_battle			+ 1; 2
+      89   00:0000  (00:5B4A)           left_backgrnd_buffer:	equ quest_battle			+ 1	;66 (11*6)
+      90   00:0000  (00:5B8C)           right_backgrnd_buffer: 	equ left_backgrnd_buffer 	+ 66; 66
+      91   00:0000                      
+      92   00:0000  (00:5BCE)           pointer_to_buffer:		equ	right_backgrnd_buffer	+ 66;2	;will be tmpbuffer or shop_card_deck_buffer
+      93   00:0000                      
+      94   00:0000  (00:5BD0)           card_detail_buffer:		equ	pointer_to_buffer		+ 2
+      95   00:0000  (00:5BD0)           tmp_buffer:				equ	pointer_to_buffer		+ 2	;300	;max 288 (shop cards)
+      96   00:0000                      
+      97   00:0000  (00:5CFC)           shop_card_deck_buffer:	equ	tmp_buffer				+ 300	;300
+      98   00:0000                      
+      99   00:0000  (00:5E28)           filter_buffer:			equ shop_card_deck_buffer	+ 300
+     100   00:0000  (00:5E28)           tmp_buffer2:			equ	shop_card_deck_buffer	+ 300	;80	
+     101   00:0000                      
+     102   00:0000  (00:5E78)           tmp_buffer3:			equ	tmp_buffer2				+ 80 ;10
+     103   00:0000                      
+     104   00:0000  (00:5E82)           shop_counters_buffer:	equ	tmp_buffer3				+ 10	;9 
+     105   00:0000                      
+     106   00:0000  (00:5E8B)           player_deck_status:		equ	shop_counters_buffer	+ 9	;MAX_CARDS_GAME+1		;describes whether card is owned and in deck (&b01000000 and &b10000000 )
+     107   00:0000                      
+memory.asm(108) : Label not found: MAX_CARDS_GAME
+     108   00:0000  (00:5E8C)           buffer_player:			equ	player_deck_status		+ MAX_CARDS_GAME+1	;0x40		; buffer del player de WYZ
+     109   00:0000                      
+     110   00:0000                      
+     111   00:0000  (00:5ECC)           N_EFECTO:				equ	buffer_player 			+ 0x40	; 1 DB : NUMERO DE SONIDO
+     112   00:0000  (00:5ECD)           PUNTERO_EFECTO:			equ	N_EFECTO 				+ 1		; 2 DW : PUNTERO DEL SONIDO QUE SE REPRODUCE;REPRODUCE EFECTOS
+     113   00:0000  (00:5ECF)           CANAL_EFECTOS:			equ	PUNTERO_EFECTO 			+ 2		;1 DB : 1:CANAL A - 2:CANAL B - OTRO:CANAL C
+     114   00:0000                      
+     115   00:0000  (00:5ED0)           TABLA_SONG				equ	CANAL_EFECTOS			+ 1	;2
+     116   00:0000  (00:5ED2)           TABLA_PAUTAS:			equ	TABLA_SONG				+ 2	;8*2
+     117   00:0000                      
+     118   00:0000                      ;TABLA_SONIDOS:			ds	3*2
+     119   00:0000  (00:5EE2)           saveload_buffer:		equ	TABLA_PAUTAS			+ 8*2
+     120   00:0000  (00:5EE2)           text_buffer:			equ	TABLA_PAUTAS			+ 8*2
+     121   00:0000  (00:5EE2)           graphics_buffer:		equ	TABLA_PAUTAS			+ 8*2	;2240;6144;0xdff;1640
+     122   00:0000  (00:69A2)           card_art_buffer:		equ	graphics_buffer			+ 2240+512;2240	;(24*8)+1
+     123   00:0000  (00:6A63)           card_art_buffer_color	equ	card_art_buffer			+ (24*8)+1	;(24*8)
+     124   00:0000                      
+     125   00:0000                      ;scroll text
+     126   00:0000  (00:6B23)           dump_step:				equ	card_art_buffer_color	+ (24*8)	;1
+     127   00:0000  (00:6B24)           txt_ptr:				equ	dump_step				+ 1	;2			;text-endtext
+     128   00:0000  (00:6B26)           odd:					equ	txt_ptr					+ 2	;1			;0=false, 1=true		
+     129   00:0000                      	
+     130   00:0000  (00:6B27)           txtscrolllin:			equ	odd						+ 1	;1			
+     131   00:0000                      ;scroll text end
+     132   00:0000  (00:6B28)           cheat:					equ	txtscrolllin			+ 1 ;1		;0 no, 1 yes
+     133   00:0000                      ;slot vars
+     134   00:0000  (00:6B29)           slotvar: 				equ cheat					+ 1 ;1 My Rom slot
+     135   00:0000  (00:6B2A)           sram_slot_page1:		equ	slotvar 				+ 1	;1 byte
+     136   00:0000  (00:6B2B)           sram_found:				equ	sram_slot_page1 		+ 1	;1 byte
+     137   00:0000  (00:6B2C)           ram_cfg:				equ	sram_found				+ 1 ;2 byte
+     138   00:0000  (00:6B2E)           rom_cfg:				equ	ram_cfg					+ 2 ;2 byte
+     139   00:0000                      
+     140   00:0000  (00:6B30)           background_left:		equ	rom_cfg					+ 2	;6*6
+     141   00:0000  (00:6B54)           background_right:		equ	background_left			+ 6*6;6*6
+     142   00:0000                      ;redrawing flags
+     143   00:0000  (00:6B78)           dump_flags:				equ	background_right		+ 6*6;1
+     144   00:0000                      ;battle
+     145   00:0000                      ;0x1->left card
+     146   00:0000                      ;0x2->right card
+     147   00:0000                      ;;;;;;;;0x4->towers and walls
+     148   00:0000                      ;0x8->show discarded flag on right card
+     149   00:0000                      ;;;;;;;;;0x10->update tower flags fx
+     150   00:0000                      ;shop
+     151   00:0000                      ;0x1->card detail
+     152   00:0000                      ;0x2->topcards
+     153   00:0000                      ;0x4->filter
+     154   00:0000                      ;0x8->action
+     155   00:0000                      ;0x10=16->counters
+     156   00:0000                      ;0x20=32->buy is set
+     157   00:0000                      
+     158   00:0000  (00:6B79)           music_onoff:			equ	dump_flags				+ 1; 1				;TODO: remove if not needed next reference
+     159   00:0000  (00:6B79)           good_rand_offset:		equ	dump_flags				+ 1; 1
+     160   00:0000  (00:6B7A)           font_buffer:			equ	music_onoff				+ 1	;56*8	
+     161   00:0000  (00:6B7A)           music_buffer:			equ	music_onoff				+ 1; 1318
+memory.asm(162) : Forward reference
+     162   00:0000                      IF DEBUG_MODE==1
+     163   00:0000                    ~ debug_buffer1:			equ	good_rand_offset		+ 1	;3
+     164   00:0000                    ~ show_debug_vars:		equ debug_buffer1			+ 3 ;1					
+     165   00:0000                    ~ ENDIF
+
+    LABELS
+-------------------------------------------------
+00:00004000   mem_label_start
+00:00004000   cards_regs
+00:00005A1D   player_tower_height
+00:00005A1E X number_menu_options
+00:00005A1E   player_wall_height
+00:00005A1F X action_number_set
+00:00005A1F   player_foes_value
+00:00005A20 X menu_save_or_load
+00:00005A20   player_dungeon_value
+00:00005A21   player_gems_value
+00:00005A22   player_magic_value
+00:00005A23   player_bricks_value
+00:00005A24   player_quarry_value
+00:00005A25   int_flags
+00:00005A26   card_number_for_bank
+00:00005A27   current_coleco_page
+00:00005A29   RG0SAV
+00:00005A2A   RG1SAV
+00:00005A2B   cpu_tower_height
+00:00005A2C   cpu_wall_height
+00:00005A2D   cpu_foes_value
+00:00005A2E   cpu_dungeon_value
+00:00005A2F   cpu_gems_value
+00:00005A30   cpu_magic_value
+00:00005A31   cpu_bricks_value
+00:00005A32   cpu_quarry_value
+00:00005A33   player_hand
+00:00005A39   cpu_hand
+00:00005A3F   cursor_data
+00:00005A41   cursor_sprites_attr
+00:00005A59   tinymage_eyes_struct
+00:00005A5B   cursor_flash_struct
+00:00005A5D   background_fx_struct
+00:00005A69   flags_fx_struct
+00:00005A7E   debris_fx_struct
+00:00005A92   debris_fx_spr_struct
+00:00005A41 X shop_fire_struct
+00:00005ACA   turn
+00:00005ACB   prev_turn
+00:00005ACC   play_again
+00:00005ACD   forced_to_drop
+00:00005ACE   keyboard_pressed
+00:00005ACF   cpu_delay
+00:00005AD0   card_number
+00:00005AD1   about_to_die
+00:00005AD2   seed
+00:00005AD4   shop_card_list
+00:00005ADB   player_max_cards_mask
+00:00005ADC   cpu_max_cards_mask
+00:00005ADD   player_cards_deck
+00:00005ADD   enemy_current_deck_pointer
+00:00005ADF   shop_cards_in_deck
+00:00005AE0   shop_cards_owned
+00:00005AE1   shop_coins
+00:00005AE3   shop_filter
+00:00005AE4   shop_action
+00:00005AEC   shop_topcards_template
+00:00005B46   shop_flashing_flags_counter
+00:00005B47   mmenu_option
+00:00005B48   quest_current_enemy
+00:00005B49   quest_battle
+00:00005B4A   left_backgrnd_buffer
+00:00005B8C   right_backgrnd_buffer
+00:00005BCE   pointer_to_buffer
+00:00005BD0 X card_detail_buffer
+00:00005BD0   tmp_buffer
+00:00005CFC   shop_card_deck_buffer
+00:00005E28 X filter_buffer
+00:00005E28   tmp_buffer2
+00:00005E78   tmp_buffer3
+00:00005E82   shop_counters_buffer
+00:00005E8B   player_deck_status
+00:00005E8C   buffer_player
+00:00005ECC   N_EFECTO
+00:00005ECD   PUNTERO_EFECTO
+00:00005ECF   CANAL_EFECTOS
+00:00005ED0   TABLA_SONG
+00:00005ED2   TABLA_PAUTAS
+00:00005EE2 X saveload_buffer
+00:00005EE2 X text_buffer
+00:00005EE2   graphics_buffer
+00:000069A2   card_art_buffer
+00:00006A63   card_art_buffer_color
+00:00006B23   dump_step
+00:00006B24   txt_ptr
+00:00006B26   odd
+00:00006B27   txtscrolllin
+00:00006B28   cheat
+00:00006B29   slotvar
+00:00006B2A   sram_slot_page1
+00:00006B2B   sram_found
+00:00006B2C   ram_cfg
+00:00006B2E   rom_cfg
+00:00006B30   background_left
+00:00006B54   background_right
+00:00006B78   dump_flags
+00:00006B79   music_onoff
+00:00006B79 X good_rand_offset
+00:00006B7A X font_buffer
+00:00006B7A X music_buffer
+
+
+ Output: memory.out
+-------------------------------------------------
+
+ Page: 00
+  Org: 00000000  Size: *  Used: 00000000
+
+    No output

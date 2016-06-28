@@ -1,21 +1,15 @@
 	output "cardsdata.bin"
 
-	org	$000
+	org		#C000
 	include "cardsart.asm"
+	ds      10000h-$,0FFh       ; Filled up 
 	
-	ds      04000h-$,0FFh       ; Filled up 
 	
-	;page	1
-	org		0x4000
-	byte "AB"
-	word 0						;BEGIN
-	word 0,0,0,0,0,0
-
+	org		#C000
 	include	"cardsart2.asm"
-	
-	ds      0C000h-$,0FFh       ; Filled up 
+	ds      10000h-$,0FFh       ; Filled up 
 	
 	org $c000
-	include "cards.asm"
+	include "cards.asm" 
 
 

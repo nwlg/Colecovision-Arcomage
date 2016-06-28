@@ -1326,9 +1326,7 @@ battle_update_card_font_color_leftorrightcardalreadyset:
 
 display_title_screen:
 
-	ld		hl,display_title_screen_loop
-	push	hl								;ret value
-
+	DI_M
 	call	activate_rom_page3
 
 	;ld		bc,ret_address_1
@@ -1336,6 +1334,7 @@ display_title_screen:
 	ld		de,CHRTBL
 	;jp		unpack_rle_2_vram
 	call	DEPLET
+
 
 ret_address_1:
 
@@ -1345,20 +1344,85 @@ ret_address_1:
 	;jp		unpack_rle_2_vram
 	call	DEPLET
 
+	EI_M
+
+	ld		hl,title_screen_tiles
+	ld		a,[hl]
+	ld		[#7000],a
+	inc		hl
+	ld		a,[hl]
+	ld		[#7001],a
+	inc		hl
+	ld		a,[hl]
+	ld		[#7002],a
+	inc		hl
+	ld		a,[hl]
+	ld		[#7003],a
+	inc		hl
+
+
 ret_address_2:
-	jp		restore_ram_page3
+	call	restore_ram_page3
+	
+	/*
+	ld		a,#02
+	LD      C,A
+	LD      B,0
+	CALL    WRITE_REGISTER
+
+	ld		a,#62
+	LD      C,A
+	LD      B,1
+	CALL    WRITE_REGISTER
+
+	ld		a,#06
+	LD      C,A
+	LD      B,2
+	CALL    WRITE_REGISTER
+
+	ld		a,#FF
+	LD      C,A
+	LD      B,3
+	CALL    WRITE_REGISTER
+
+	ld		a,#03
+	LD      C,A
+	LD      B,4
+	CALL    WRITE_REGISTER
+
+	ld		a,#36
+	LD      C,A
+	LD      B,5
+	CALL    WRITE_REGISTER
+
+	ld		a,#07
+	LD      C,A
+	LD      B,6
+	CALL    WRITE_REGISTER
+
+	ld		a,#01
+	LD      C,A
+	LD      B,7
+	CALL    WRITE_REGISTER
+	*/
 
 
-
+	jp		$
 
 	
 display_title_screen_loop:	
-	halt	
-	
+	;halt	
+	/*
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
 	ret		nz
+	*/
+
+	ld		a,#CC
+	ld		[#7000],a
+	
+	
 	jr		display_title_screen_loop
 
 
@@ -2013,14 +2077,10 @@ print_filter_color_loop:
 
 
 shop_load_patterns:
-/*
-	ld		hl,shop_patterns
-	ld		de,CHRTBL
-	call	DEPLET
-	*/
 
-	ld		hl,shop_load_patterns_after_tiles
-	push	hl								;ret value
+
+	;ld		hl,shop_load_patterns_after_tiles
+	;push	hl								;ret value
 
 	call	activate_rom_page3
 
@@ -2032,7 +2092,7 @@ shop_load_patterns:
 
 shop_load_patterns_ret_address_1:
 
-	jp		restore_ram_page3
+	call	restore_ram_page3
 
 
 shop_load_patterns_after_tiles:
@@ -2736,14 +2796,14 @@ load_card_art_ram:
 	
 	push	ix
 	
-	di
+	DI_M
 	call	setrompage0
 	
 	ld		de,card_art_buffer_color
 	call	unpack
 	
 	call	recbios
-	ei
+	EI_M
 
 	pop		ix
 ;art colors
@@ -2754,7 +2814,7 @@ load_card_art_ram:
 	push	hl
 	pop		ix
 
-	di
+	DI_M
 	call	setrompage0
 
 	ld		h,[ix+1]		;			
@@ -2765,7 +2825,7 @@ load_card_art_ram:
 	call	unpack
 	
 	call	recbios
-	ei
+	EI_M
 
 	ret
 
@@ -3983,8 +4043,8 @@ set_spr_attrb_4_title_scr:
 
 load_battle_patterns:
 
-	ld		hl,load_battle_patterns_end
-	push	hl								;ret value
+	;ld		hl,load_battle_patterns_end
+	;push	hl								;ret value
 
 	call	activate_rom_page3
 
@@ -4004,15 +4064,11 @@ load_battle_patterns_ret_address_1:
 
 load_battle_patterns_ret_address_2:
 
-	jp		restore_ram_page3
+	call	restore_ram_page3
 	
 
 load_battle_patterns_end:
-/*
-	ld		hl,battle_patterns_colors
-	ld		de,CLRTBL
-	call	DEPLET
-*/
+
 
 
 
@@ -4022,6 +4078,7 @@ load_battle_patterns_end:
 
 
 screen2x16:
+/*
 ;<<inicialisacion>>
 ; Set background and border
 	ld      hl,FORCLR
@@ -4039,14 +4096,46 @@ screen2x16:
 ;- screen 2
 	ld a,2
 	call 0x005f
+*/
 
+	call	SCRMODE2
 
 	ld b,0xe2
 ;ld b,0xe3 
 	ld c,1
 	call 0x47
 
+	call	screen2_helper
+		
+	LD      A,#e2 ;%00100000
+	ld		[RG1SAV],a
+	OUT     (#BF),A
+	LD      A,#80 + 1
+	OUT     (#BF),A      
+	
+	;reset int flags
+	;xor		a
+	;ld		[int_flags],a
+
 	ret
+
+
+;COLECOVISION NEW STUFF!!!!!
+screen2_helper:
+			ld		b,3
+			ld		hl,#1800
+.loop:
+			xor		a
+.loop2:
+			call	#4d
+			inc		hl
+			inc		a
+			jr		nz,.loop2
+			djnz	.loop
+
+			ret
+
+
 
 
 

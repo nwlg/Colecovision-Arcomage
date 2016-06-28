@@ -149,7 +149,7 @@ modes:
 ; Copied from Pepe Vila Cudillero tutorial
 DEPLET:
 
-	di
+	DI_M
 ; VRAM address setup
 	ld a,e
 	;---
@@ -157,14 +157,14 @@ DEPLET:
 	nop
 	;---
 
-	out (099h),a
+	out (VDP_ADDR),a
 	;---
 	nop
 	nop
 	;---
 	ld a,d
 	or 040h
-	out (099h),a
+	out (VDP_ADDR),a
 	;---
 	nop
 	nop
@@ -193,7 +193,7 @@ DEPLET:
 	exx
 	ld iy,loop2
 ; Main depack loop
-literal2: ld c,098h
+literal2: ld c,VDP_DATA
 	outi
 	;---
 	nop
@@ -274,7 +274,7 @@ __loop2:
 	nop
 	;---
 
-	out (099h),a
+	out (VDP_ADDR),a
 	;---
 	nop
 	nop
@@ -282,14 +282,14 @@ __loop2:
 	
 	ld a,h
 	nop ; VDP timing
-	out (099h),a
+	out (VDP_ADDR),a
 	nop ; VDP timing
 	;---
 	nop
 	nop
 	;---
 	
-	in a,(098h)
+	in a,(VDP_DATA)
 	;---
 	nop
 	nop
@@ -303,7 +303,7 @@ __loop2:
 	nop
 	;---
 	
-	out (099h),a
+	out (VDP_ADDR),a
 	;---
 	nop
 	nop
@@ -311,7 +311,7 @@ __loop2:
 
 	ld a,d
 	or 040h
-	out (099h),a
+	out (VDP_ADDR),a
 		;---
 	nop
 	nop
@@ -319,7 +319,7 @@ __loop2:
 
 	ex af,af'
 	nop ; VDP timing
-	out (098h),a
+	out (VDP_DATA),a
 		;---
 	nop
 	nop
@@ -344,7 +344,7 @@ getbitexx2:
 	ret
 ; Depacker exit
 Depack_out2:
-	ei
+	EI_M
 	ret
 modes2:
 	dw offsok2

@@ -90,7 +90,7 @@ init_music:
 
 
 
-	DI
+	DI_M
 	CALL	PLAYER_OFF
 	
 
@@ -119,7 +119,7 @@ init_music:
 	LD      [HOOK+1],HL
 	LD      A,$C3
 	LD      [HOOK],A
-	EI
+	EI_M
 
 	ret
 

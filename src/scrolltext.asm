@@ -169,7 +169,7 @@ scrolltext_init_colors:
 	/*
 ; Adapted from MSX CBIOS	
 setwrt:
-                di
+                DI_M
 ;        IF VDP != TMS99X8
 ;                xor     a
 ;               out     (VDP_ADDR),a
@@ -183,7 +183,7 @@ setwrt:
                 and     $3F
                 or      $40
                 out     (VDP_ADDR),a
-                ei
+                EI_M
 
         ret	
 */
@@ -195,14 +195,14 @@ myldirvm:
                 //call    setwrt
 				;///////////////////////////
 
-				di
+				DI_M
                 ld      a,l
                 out     (VDP_ADDR),a
                 ld      a,h
                 and     $3F
                 or      $40
                 out     (VDP_ADDR),a
-                ei                
+                EI_M               
 
                 ;/////////////////////////
                 

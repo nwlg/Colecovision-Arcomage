@@ -53,7 +53,7 @@ recbios:
 restore_ram_page3: ;return to the normal page (1)
 	ld		hl,#FF90
 	ld		a,[hl]			
-	ld		[current_coleco_page],hl	
+	ld		[current_coleco_page],hl		
 	ret
 
 

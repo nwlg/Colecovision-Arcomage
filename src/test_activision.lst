@@ -1,0 +1,242 @@
+Sjasm Z80 Assembler v0.42c - www.xl2s.tk             [2016.06.27 - 19:40:10]
+
+test_activision.asm
+Errors: 0
+
+       1   00:0000  (00:08C0)           CALC_OFFSET: equ $08c0
+       2   00:0000  (00:1F7F)           LOAD_ASCII: equ $1f7f
+       3   00:0000  (00:1F82)           FILL_VRAM: equ $1f82
+       4   00:0000  (00:1F85)           MODE_1: equ $1f85
+       5   00:0000  (00:1FBE)           PUT_VRAM: equ $1fbe
+       6   00:0000  (00:1FD6)           TURN_OFF_SOUND: equ $1fd6
+       7   00:0000  (00:1FD9)           WRITE_REGISTER: equ $1fd9
+       8   00:0000  (00:1FDC)           READ_REGISTER: equ $1fdc
+       9   00:0000  (00:1FDF)           WRITE_VRAM: equ $1fdf
+      10   00:0000                      
+      11   00:0000                      ; VRAM DEFAULT TABLES
+      12   00:0000  (00:0000)           VRAM_PATTERN: equ $0000
+      13   00:0000  (00:1800)           VRAM_NAME: equ $1800
+      14   00:0000  (00:1B00)           VRAM_SPRATTR: equ $1B00
+      15   00:0000  (00:2000)           VRAM_COLOR: equ $2000
+      16   00:0000  (00:3800)           VRAM_SPRGEN: equ $3800
+      17   00:0000                      
+      18   00:0000                      
+      19   00:0000                      ; 
+      20   00:0000                      ;SLOT_0: equ $FF80
+      21   00:0000  (00:FF90)           SLOT_1: equ $FF90
+      22   00:0000  (00:FFA0)           SLOT_2: equ $FFA0
+      23   00:0000  (00:FFB0)           SLOT_3: equ $FFB0
+      24   00:0000                      
+      25   00:0000                      
+      26   00:0000                          output "test_activision.rom"   
+      27   00:8000                      
+      28   00:8000                      
+      29   00:8000                      
+      30   00:8000                          org $8000
+      31   00:8000                          
+      32   00:8000                          ; HEADER
+      33   00:8000  AA 55                   db $aa,$55 ; $55,$aa
+      34   00:8002                          dw 0,0,0,0
+      34   00:8002  00 00 00 00 00 00 00 00 
+      35   00:800A  45 80                   dw Start
+      36   00:800C                      rst_8:
+      37   00:800C  ED 4D                   reti
+      38   00:800E  00                      nop
+      39   00:800F                      rst_10:
+      40   00:800F  ED 4D                   reti
+      41   00:8011  00                      nop
+      42   00:8012                      rst_18:
+      43   00:8012  ED 4D                   reti
+      44   00:8014  00                      nop
+      45   00:8015                      rst_20:
+      46   00:8015  ED 4D                   reti
+      47   00:8017  00                      nop
+      48   00:8018                      rst_28:
+      49   00:8018  ED 4D                   reti
+      50   00:801A  00                      nop
+      51   00:801B                      rst_30:
+      52   00:801B  ED 4D                   reti
+      53   00:801D  00                      nop
+      54   00:801E                      rst_38:
+      55   00:801E  ED 4D                   reti
+      56   00:8020  00                      nop
+      57   00:8021  C3 9F 80                jp Nmi
+      58   00:8024                          
+      59   00:8024                          db "  BITVISION /SIMPLE TEST 64K/2016"
+      59   00:8024  20 20 42 49 54 56 49 53 49 4F 4E 20 2F 53 49 4D 
+      59   00:8034  50 4C 45 20 54 45 53 54 20 36 34 4B 2F 32 30 31 
+      59   00:8044  36 
+      60   00:8045                      
+      61   00:8045                          ; PROGRAM
+      62   00:8045                      Start:
+      63   00:8045  ED 56                   im 1
+      64   00:8047                          
+      65   00:8047                          ; CLEAR VIDEO MEMORY
+      66   00:8047  21 00 00                ld  hl,$0000
+      67   00:804A  11 00 40                ld  de,$4000
+      68   00:804D  AF                      xor a
+      69   00:804E  CD 82 1F                call FILL_VRAM
+      70   00:8051                          
+      71   00:8051                          ; INIT DEFAULT SCREEN GRAPHIC MODE 1
+      72   00:8051  CD 85 1F                call MODE_1
+      73   00:8054                      
+      74   00:8054                          ; NO SOUND
+      75   00:8054  CD D6 1F                call TURN_OFF_SOUND
+      76   00:8057                      
+      77   00:8057                          ; DEFAULT FONT TO VIDEO MEMORY
+      78   00:8057  CD 7F 1F                call LOAD_ASCII
+      79   00:805A                          
+      80   00:805A                          ; COLOR WHITE ON BLACK BACKGROUND
+      81   00:805A  21 00 20                ld  hl,VRAM_COLOR ; COLOR TABLE
+      82   00:805D  11 20 00                ld  de,32
+      83   00:8060  3E F0                   ld  a,$f0 ; WHITE ON BLACK
+      84   00:8062  CD 82 1F                call FILL_VRAM
+      85   00:8065                      
+      86   00:8065                      
+      87   00:8065                      
+      88   00:8065                      
+      89   00:8065  21 90 FF            	ld hl,SLOT_1
+      90   00:8068  CD B1 80            	call sel_slot
+      91   00:806B  11 00 18                ld  de,VRAM_NAME 
+      92   00:806E  CD 96 80                call Write_text 
+      93   00:8071                          
+      94   00:8071                              
+      95   00:8071                          
+      96   00:8071  21 A0 FF            	ld hl,SLOT_2
+      97   00:8074  CD B1 80            	call sel_slot
+      98   00:8077  11 20 18                ld  de,VRAM_NAME + 32
+      99   00:807A  CD 96 80                call Write_text 
+     100   00:807D                      	
+     101   00:807D                      	
+     102   00:807D  21 B0 FF            	ld hl,SLOT_3
+     103   00:8080  CD B1 80            	call sel_slot
+     104   00:8083  11 40 18                ld  de,VRAM_NAME + 32 + 32
+     105   00:8086  CD 96 80                call Write_text 
+     106   00:8089                      	
+     107   00:8089                      	
+     108   00:8089                          ; 16KB VIDEO MEMORY, 16x16 NORMAL SPRITES, AND TURN ON SCREEN
+     109   00:8089  01 C2 01                ld  bc,$01c2 ; $01e2 ; = AND ENABLE NMI EXECUTION
+     110   00:808C  CD D9 1F                call WRITE_REGISTER
+     111   00:808F                          
+     112   00:808F                      TheEnd:
+     113   00:808F  C3 8F 80                jp  TheEnd
+     114   00:8092                          
+     115   00:8092                      Static_Offset:
+     116   00:8092  11 0A 18                ld  de,VRAM_NAME+10 ; VRAM NAME TABLE + OFFSET
+     117   00:8095  C9                      ret 
+     118   00:8096                      
+     119   00:8096                          
+     120   00:8096                      Write_text:
+     121   00:8096  21 00 C0                ld  hl,#c000
+     122   00:8099  01 0C 00                ld  bc,12 ; COUNT
+     123   00:809C  C3 DF 1F                jp WRITE_VRAM
+     124   00:809F                      
+     125   00:809F                      
+     126   00:809F                      Nmi:
+     127   00:809F                          ; RANDOM COLOR ON BLACK BACKGROUND
+     128   00:809F  21 00 20                ld  hl,VRAM_COLOR ; COLOR TABLE
+     129   00:80A2  11 20 00                ld  de,32
+     130   00:80A5  ED 5F                   ld  a,r ; REFRESH MEMORY STATE USED AS A RANDOM VALUE
+     131   00:80A7  E6 F0                   and $f0 ; BLACK BACKGROUND
+     132   00:80A9  CD 82 1F                call FILL_VRAM
+     133   00:80AC                      
+     134   00:80AC                          ; ABSOLUTELY NEEDED
+     135   00:80AC  CD DC 1F                call READ_REGISTER
+     136   00:80AF  ED 45                   retn
+     137   00:80B1                      	
+     138   00:80B1                      	
+     139   00:80B1                      ; general routines
+     140   00:80B1                      ; Slot selection
+     141   00:80B1                      sel_slot:
+     142   00:80B1  22 00 7C            	ld (slot),hl 
+     143   00:80B4  7E                  	ld a,(hl)
+     144   00:80B5  C9                  	ret
+     145   00:80B6                      
+     146   00:80B6                      	
+     147   00:80B6  00 (16202)          	ds	#c000 - $
+     148   00:C000                      
+     149   00:C000                      
+     150   00:C000                      
+     151   00:C000                      
+     152   00:C000                      
+     153   00:C000                      
+     154   00:C000                      page1:
+     155   00:C000                      	org $C000
+     156   00:C000                          db "HELLO PAGE1!"
+     156   00:C000  48 45 4C 4C 4F 20 50 41 47 45 31 21 
+     157   00:C00C  00 (16372)          	ds	#10000 - $
+     158   00!0000                      page2:
+     159   00!0000                      	org $C000
+     160   00:C000                          db "HELLO PAGE2!"
+     160   00:C000  48 45 4C 4C 4F 20 50 41 47 45 32 21 
+     161   00:C00C  00 (16372)          	ds	#10000 - $
+     162   00!0000                      page3:
+     163   00!0000                      	org $C000
+     164   00:C000                          db "HELLO PAGE3!"
+     164   00:C000  48 45 4C 4C 4F 20 50 41 47 45 33 21 
+     165   00:C00C  00 (16372)          	ds	#10000 - $
+     166   00!0000                      
+     167   00!0000                      
+     168   00!0000                      
+     169   00!0000                      	
+     170   00!0000  (00:7C00)           PGMRAM			EQU	#7C00
+     171   00!0000  (00:7C00)           slot				equ			PGMRAM ; 1
+     172   00!0000                      
+     173   00!0000                      
+     174   00!0000                      
+
+    LABELS
+-------------------------------------------------
+00:000008C0 X CALC_OFFSET
+00:00001F7F   LOAD_ASCII
+00:00001F82   FILL_VRAM
+00:00001F85   MODE_1
+00:00001FBE X PUT_VRAM
+00:00001FD6   TURN_OFF_SOUND
+00:00001FD9   WRITE_REGISTER
+00:00001FDC   READ_REGISTER
+00:00001FDF   WRITE_VRAM
+00:00000000 X VRAM_PATTERN
+00:00001800   VRAM_NAME
+00:00001B00 X VRAM_SPRATTR
+00:00002000   VRAM_COLOR
+00:00003800 X VRAM_SPRGEN
+00:0000FF90   SLOT_1
+00:0000FFA0   SLOT_2
+00:0000FFB0   SLOT_3
+00:0000800C X rst_8
+00:0000800F X rst_10
+00:00008012 X rst_18
+00:00008015 X rst_20
+00:00008018 X rst_28
+00:0000801B X rst_30
+00:0000801E X rst_38
+00:00008045   Start
+00:0000808F   TheEnd
+00:00008092 X Static_Offset
+00:00008096   Write_text
+00:0000809F   Nmi
+00:000080B1   sel_slot
+00:0000C000 X page1
+00:00010000 X page2
+00:00010000 X page3
+00:00007C00   PGMRAM
+00:00007C00   slot
+
+
+ Output: test_activision.out
+-------------------------------------------------
+
+ Page: 00
+  Org: 00008000  Size: *  Used: 00000000
+
+    No output
+
+ Output: test_activision.rom
+-------------------------------------------------
+
+ Page: 00
+  Org: 00008000  Size: *  Used: 00010000
+
+   Address   Length Align   Label
+   00008000   65536         rst_8
