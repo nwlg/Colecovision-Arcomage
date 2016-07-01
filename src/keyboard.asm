@@ -781,7 +781,7 @@ wait_press_space_flashing_eyes:
 	call	update_tinymage_eyes
 
 wait_press_space_flashing_eyes_skip_eyes_update1:
-	halt
+	HALT_COLECO
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
@@ -798,7 +798,7 @@ wait_press_space_flashing_eyes_2:
 
 wait_press_space_flashing_eyes_skip_eyes_update2:	
 	
-	halt
+	HALT_COLECO
 
 	ld		hl,KEY_SPACE
 	call	get_keyboard
@@ -818,14 +818,14 @@ wait_press_space_flashing_eyes_skip_eyes_update2:
 wait_press_space:
 
 	;first if is coming with space pressed ... wait until is released
-	halt
+	HALT_COLECO
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
 	jr		nz,wait_press_space
 	; nothing pressed now or not space
 wait_press_space_2:
-	halt
+	HALT_COLECO
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a

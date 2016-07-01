@@ -34,6 +34,7 @@ scroll_text:
 	pop		af
 	pop		bc
 
+
 scrolltext_main_loop:
 
 	ld		hl,dump_step
@@ -46,10 +47,13 @@ scrolltext_main_loop:
 	
 	call	scroll_font_1_line
 
-	halt
+	;halt
+	HALT_COLECO
 
 	call	scrolltext_load_font
 	call	scrolltext_dump_lines
+		
+		
 		
 	pop		bc
 	ld		a,b
@@ -57,7 +61,8 @@ scrolltext_main_loop:
 	jr		nz,.newhalt
 	jr		.loop_end
 .newhalt:
-	halt	
+	;halt	
+	HALT_COLECO
 .loop_end:	
 	djnz	scrolltext_main_loop
 	//di
@@ -74,14 +79,16 @@ scrolltext_main_loop:
 	ld		b,8
 	
 no_update:	
-	halt
-	
+	;halt
+	HALT_COLECO
+		
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
 	jr		z,scroll_text_another_loop
 scroll_text_wait_until_space_is_released:
-	halt	
+	;halt	
+	HALT_COLECO
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
@@ -98,13 +105,15 @@ scroll_text_another_loop:
 
 scroll_text_no_more_scroll:
 
-	halt
+	;halt
+	HALT_COLECO
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
 	jr		z,scroll_text_no_more_scroll
 scroll_text_wait_until_space_is_released_2:
-	halt	
+	;halt	
+	HALT_COLECO
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
@@ -350,8 +359,8 @@ scroll_font_1_line_loop:
 scroll_text_load_ASCII:
 	;first load game graphics to retrieve font
 	
-	ld		hl,scroll_text_load_ASCII_after_loading_patterns
-	push	hl								;ret value
+	;ld		hl,scroll_text_load_ASCII_after_loading_patterns
+	;push	hl								;ret value
 
 	call	activate_rom_page3
 
@@ -362,8 +371,7 @@ scroll_text_load_ASCII:
 	call	DEPLET
 
 scroll_text_load_ASCII_ret_address_1:
-	jp		restore_ram_page3	
-	
+	call	restore_ram_page3	
 	
 scroll_text_load_ASCII_after_loading_patterns:	
 	

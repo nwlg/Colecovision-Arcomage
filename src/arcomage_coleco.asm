@@ -25,6 +25,22 @@ FILL_VRAM      EQU	#1F82     ; Desc.: Writes DE number of time a byte value in v
 
 VDP_MODE_WORD  EQU      #73c3		;starting the console
 
+;		* KEYPAD JOYSTICK                                            *
+JOYENA          EQU     #C0
+STRB_RST        EQU     #C0
+KEYENA          EQU     #80
+STRB_SET        EQU     #80
+
+JOY1DTA         EQU     #FC
+JOY2DTA         EQU     #FF
+
+
+
+
+
+
+
+
 ;-----------------------------------------------
 ;- vram address labels
 CHRTBL equ 0x0000
@@ -38,7 +54,7 @@ FORCLR equ 0xF3E9  ; Foreground color (+1 = background color , +1 border)
 
 JIFFY  equ 0xFC9E
 
-SNSMAT equ 0x0141  ; keyb bios call	
+;SNSMAT equ 0x0141  ; keyb bios call	
 
 CLIKSW equ 0xF3DB  ; bios click switch
 
@@ -309,12 +325,26 @@ SLTTBL:			equ 0FCC5h
 
 
 
+
+
 MACRO  EI_M
 		call	EI_routine
 ENDM			
 
 MACRO  DI_M
 	   call		DI_routine
+ENDM			
+
+MACRO  HALT_COLECO
+	   ;DI_M
+	   ld		a,1
+	   ld		[halt_helper],a
+	   IN      	A,(#BF)
+	   ;EI_M
+.halt_loop:
+	   ld		a,[halt_helper]
+	   dec		a
+	   jr		z,.halt_loop
 ENDM			
 
 
@@ -331,6 +361,94 @@ ENDM
    3	 $FFB0		fourth 16KB ROM block					cardart2 + ...
 
 ********/
+
+
+
+
+
+
+
+
+
+;COLECO ..... Second 16KB block
+
+	org		#C000
+cards_regs_packed:
+	incbin	"binary_data/arcomage_cardsinfo.pletter.bin"
+;TABLA_SONG:     
+;	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
+SONG_0:		;BATTLE MUSIC
+	incbin	"../music/battle_track.mus"	
+SONG_1:		;MENU MUSIC
+	incbin	"../music/menu_track.mus.pletter"	
+SONG_2:		;SHOP MUSIC
+	incbin	"../music/shop_track.mus.pletter"
+
+
+	include "cdata.asm"	
+
+
+
+
+	ds      10000h-$,0FFh       ; Filled up 16KB
+	
+	
+	
+	
+;COLECO ..... Third 16KB block
+
+	org		#C000
+	
+	include "cardsart.asm"	
+	
+	ds      10000h-$,0FFh       ; Filled up 16KB
+
+
+
+
+;COLECO ..... Fourth 16KB block	
+	
+
+	org		#C000	
+	
+	include "cardsart2.asm"
+	
+
+title_screen_tiles:
+	incbin	"binary_data/title_screen.bin.til.optimized.plet5"
+title_screen_colors:
+	incbin	"binary_data/title_screen.bin.col.optimized.plet5"
+battle_patterns:
+	incbin	"binary_data/battle_tiles.bin.til.optimized.plet5"
+battle_patterns_colors:
+	incbin	"binary_data/battle_tiles.bin.col.optimized.plet5"
+
+	
+shop_patterns:		
+	incbin	"binary_data/shop_tiles.bin.pletter.til"
+finale_patterns:
+	incbin	"binary_data/finale.bin.til.plet5"
+finale_colors:	
+	incbin	"binary_data/finale.bin.col.plet5"
+	
+	
+	
+	ds      10000h-$,0FFh       ; Filled up 16KB
+
+
+
+
+	org		#c000
+	ds      10000h-$,0FFh       ; Filled up 16KB
+	
+	org		#c000
+	ds      10000h-$,0FFh       ; Filled up 16KB
+
+	org		#c000
+	ds      10000h-$,0FFh       ; Filled up 16KB
+
+	org		#c000
+	ds      10000h-$,0FFh       ; Filled up 16KB
 
 
 
@@ -377,10 +495,18 @@ IRQINT		EI_M
 Nmi:
 		push af
 		
+		xor		a
+		ld		[halt_helper],a
+		
+		
+		
 		ld		a,[int_flags]
 		bit		7,a
 		jr		nz,.cont
+		
 		IN      A,(#BF)
+		
+
 .cont:		
 		set		7,a
 		ld		[int_flags],a		
@@ -409,6 +535,7 @@ BEGIN:
 	
 	jp	INIT_CART
 BEGIN_GAME:	
+
 	;ld 		sp,0xF380
 	
 	;call	clean_wyz_ram							;I got some issues with wyz player if I don't clean its working area on some msx models (HB-F9S)
@@ -430,23 +557,15 @@ BEGIN_GAME:
 	
 	call	display_title_screen
 	
-	ld		a,8
-	ld		[#7000],a		
+	ld		a,#DD
+	ld		[#7000],a
+
 	
 	call 	screen2x16
 	
-	ld		a,9
-	ld		[#7000],a	
-	
 	call	scroll_text
 	
-	ld		a,#a
-	ld		[#7000],a	
-	
 	call	cls_screen
-	
-	ld		a,#b
-	ld		[#7000],a	
 	
 	call	load_cards_regs
 	
@@ -563,6 +682,12 @@ NOTEX3          db    "SUPER GAME MODULE!"
 
 INITSGM         LD      SP,#8000;PGMRAM + PGMRAMS
 				;we still have BIOS
+
+                ;OR      %01100000
+                ;LD      C,A
+                ;LD      B,1
+                ;CALL    WRITE_REGISTER
+
 
                 ; SET LOW 8K EXTRA MEMORY
                 LD      A,%00001101
@@ -901,7 +1026,24 @@ DATAMODM	db	#02, #82, #06, #9F, #00, #36, #07, #00
 
 
 
-
+SNSMAT:		
+			cp		8		;row 8 holds space , bit 0
+			jr		nz,.not_pressed
+			
+			OUT (JOYENA),A
+			nop
+			nop
+			IN A,(JOY1DTA)
+			
+			bit		6,a
+			jr		nz,.not_pressed
+			ld		a,11111110b		;space pressed in MSX keyboard
+;			call	always
+			;ld		a,#ff
+			ret
+.not_pressed:
+			ld		a,#ff
+			ret
 
 
 
@@ -1396,7 +1538,7 @@ battle_ends_resolution:
 	ld		a,1
 	call	display_battle_background_tower_and_wall
 	
-	halt								
+	HALT_COLECO								
 	
 	
 	;ld		b,SFX_SHOPACTION
@@ -1423,36 +1565,37 @@ battle_ends_resolution_delay:
 	xor		a
 	call	0x056
 
-	halt
-	halt
-	halt
-	halt
+	HALT_COLECO
+	HALT_COLECO
+	HALT_COLECO
+	HALT_COLECO
 
 	call	update_debris_status_and_scenes
 	call	display_debris_fx	
 
-	halt
-	halt
+	HALT_COLECO
+	HALT_COLECO
 
 		
 	ld		hl,combat_finished_txt
 	ld		de,NAMTBL+(32*10)+9
 	call	display_enemyname
 	
-	halt
-	halt
-	halt
+	HALT_COLECO
+	HALT_COLECO
+	HALT_COLECO
 	
 	call	update_debris_status_and_scenes
 	call	display_debris_fx	
 
-	halt
-	halt
-	halt
+	HALT_COLECO
+	HALT_COLECO
+	HALT_COLECO
 
 	
 	pop		bc
-	djnz	battle_ends_resolution_delay
+	dec		b
+	jr.		nz,battle_ends_resolution_delay
 	
 	
 	call	wait_press_space
@@ -2086,7 +2229,7 @@ battle_main_loop_turn_check_end:
 	call	update_cursor_if_forced_to_drop
 
 	
-	halt								;vdp int after painting screen (dump)
+	HALT_COLECO								;vdp int after painting screen (dump)
 
 	call	display_background_fx
 
@@ -4634,7 +4777,7 @@ discard_player_selected_card_drop:
 	pop		af
 	ld		l,LCARDART_F_TILE
 	call	print_card
-	halt
+	HALT_COLECO
 	call	display_card
 	
 	
@@ -4969,17 +5112,13 @@ init_vars:
 	include "display.asm"
 	include "shop.asm"
 	include "scrolltext.asm"
-	include	"saveloadgame.asm"
+	;include	"saveloadgame.asm"
 	;include	"tape.asm"
 	include	"unpack.asm"
 	include	"WYZPROPLAY47aMSX.asm"
 	;include	"sfx.asm"
 	include	"music.asm"
-	/*
-	IF DEBUG_MODE==1
-	include "debug.asm"
-	ENDIF
-	*/
+
 	
 	
 	;include "cards.asm"
@@ -5002,88 +5141,8 @@ init_vars:
 	
 	
 	
-;COLECO ..... Second 16KB block
-
-	org		#C000
-cards_regs_packed:
-	incbin	"binary_data/arcomage_cardsinfo.pletter.bin"
-;TABLA_SONG:     
-;	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
-SONG_0:		;BATTLE MUSIC
-	incbin	"../music/battle_track.mus"	
-SONG_1:		;MENU MUSIC
-	incbin	"../music/menu_track.mus.pletter"	
-SONG_2:		;SHOP MUSIC
-	incbin	"../music/shop_track.mus.pletter"
-
-
-	include "cdata.asm"	
-
-
-
-
-	ds      10000h-$,0FFh       ; Filled up 16KB
 	
 	
-	
-	
-;COLECO ..... Third 16KB block
-
-	org		#C000
-	
-	include "cardsart.asm"	
-	
-	ds      10000h-$,0FFh       ; Filled up 16KB
-
-
-
-
-;COLECO ..... Fourth 16KB block	
-	
-
-	org		#C000	
-	
-	include "cardsart2.asm"
-	
-
-title_screen_tiles:
-	incbin	"binary_data/title_screen.bin.til.optimized.plet5"
-title_screen_colors:
-	incbin	"binary_data/title_screen.bin.col.optimized.plet5"
-battle_patterns:
-	incbin	"binary_data/battle_tiles.bin.til.optimized.plet5"
-battle_patterns_colors:
-	incbin	"binary_data/battle_tiles.bin.col.optimized.plet5"
-
-	
-shop_patterns:		
-	incbin	"binary_data/shop_tiles.bin.pletter.til"
-finale_patterns:
-	incbin	"binary_data/finale.bin.til.plet5"
-finale_colors:	
-	incbin	"binary_data/finale.bin.col.plet5"
-	
-	
-	
-	ds      10000h-$,0FFh       ; Filled up 16KB
-	
-	
-	/*
-	org			#c000
-title_screen_tiles:
-	
-title_screen_colors:
-	
-battle_patterns:
-	
-battle_patterns_colors:
-	
-shop_patterns:		
-	
-finale_patterns:
-	
-finale_colors:		
-	*/
 	
 ;COLECO ..... Relleno
 /*

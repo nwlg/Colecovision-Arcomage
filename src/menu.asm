@@ -8,7 +8,7 @@ mmenu_main_loop:
 	ld		[action_number_set],a				;action  number set
 	call	mmenu_keyboard_polling
 	
-	halt
+	HALT_COLECO
 	
 	;call	REPRODUCE_EFECTO
 	
@@ -26,7 +26,7 @@ mmenu_load_save_main_loop:
 	ld		[action_number_set],a				;action number set 
 	call	mmenu_keyboard_polling
 	
-	halt
+	HALT_COLECO
 	
 	;call	REPRODUCE_EFECTO
 	
@@ -152,7 +152,7 @@ mmenu_tape_action:
 	and		a			;a==0 -> save	
 	jr		nz,mmenu_tape_action_load
 	;save tape
-	call	deck_status2buffer
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;call	deck_status2buffer
 	;stop music & fx
 	call	PLAYER_OFF
 	;call	savegame_on_tape					;;;;COLECOVISION TODO
@@ -174,7 +174,7 @@ mmenu_tape_action_write_status:
 			
 	ld		b,100
 mmenu_tape_action_save_delay:
-	halt	
+	HALT_COLECO	
 	djnz	mmenu_tape_action_save_delay	
 
 	call	remove_loadsave_status			
@@ -190,7 +190,7 @@ mmenu_tape_action_load:
 
 	push	af
 
-	call	buffer2deck_status
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;call	buffer2deck_status
 
 	pop		bc
 	or		b											;a or b (error1 or error2 !=0 => error)
@@ -212,7 +212,7 @@ mmenu_tape_action_write_status_load:
 
 	ld		b,100
 mmenu_tape_action_load_delay:
-	halt	
+	HALT_COLECO	
 	djnz	mmenu_tape_action_load_delay	
 
 	call	remove_loadsave_status
@@ -246,7 +246,7 @@ mmenu_sram_action_write_status_save:
 	
 	ld		b,100
 mmenu_sram_action_save_delay:
-	halt	
+	HALT_COLECO	
 	djnz	mmenu_sram_action_save_delay	
 
 	call	remove_loadsave_status	
@@ -279,7 +279,7 @@ mmenu_sram_action_load_print_status:
 
 	ld		b,100
 mmenu_sram_action_load_delay:
-	halt	
+	HALT_COLECO	
 	djnz	mmenu_sram_action_load_delay
 	
 	call	remove_loadsave_status	

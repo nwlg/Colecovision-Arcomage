@@ -1024,9 +1024,9 @@ display_quit_dialog_actual_loop:
 	ld		bc,9
 	call	0x005c
 	
-	halt	
-	halt	
-	halt	;beautiful delay
+	HALT_COLECO	
+	HALT_COLECO	
+	HALT_COLECO	;beautiful delay
 
 	ld		bc,32
 	pop		hl		;de
@@ -1058,9 +1058,9 @@ display_restore_quit_loop:
 	ld		bc,9
 	call	0x005c
 	
-	halt	
-	halt	
-	halt	;beautiful delay
+	HALT_COLECO	
+	HALT_COLECO	
+	HALT_COLECO	;beautiful delay
 
 	ld		bc,32
 	pop		hl		;de
@@ -1364,63 +1364,15 @@ ret_address_1:
 ret_address_2:
 	call	restore_ram_page3
 	
-	/*
-	ld		a,#02
-	LD      C,A
-	LD      B,0
-	CALL    WRITE_REGISTER
-
-	ld		a,#62
-	LD      C,A
-	LD      B,1
-	CALL    WRITE_REGISTER
-
-	ld		a,#06
-	LD      C,A
-	LD      B,2
-	CALL    WRITE_REGISTER
-
-	ld		a,#FF
-	LD      C,A
-	LD      B,3
-	CALL    WRITE_REGISTER
-
-	ld		a,#03
-	LD      C,A
-	LD      B,4
-	CALL    WRITE_REGISTER
-
-	ld		a,#36
-	LD      C,A
-	LD      B,5
-	CALL    WRITE_REGISTER
-
-	ld		a,#07
-	LD      C,A
-	LD      B,6
-	CALL    WRITE_REGISTER
-
-	ld		a,#01
-	LD      C,A
-	LD      B,7
-	CALL    WRITE_REGISTER
-	*/
-
-
-	jp		$
-
-	
 display_title_screen_loop:	
-	;halt	
-	/*
+	;halt
+
+	HALT_COLECO
+
 	ld		hl,KEY_SPACE
 	call	get_keyboard
 	and		a
 	ret		nz
-	*/
-
-	ld		a,#CC
-	ld		[#7000],a
 	
 	
 	jr		display_title_screen_loop
@@ -1516,7 +1468,7 @@ display_player_battle_quest_wins:
 	ld		de,NAMTBL+(12*32)+22
 	ld		bc,3
 	call	0x005c	
-	halt
+	HALT_COLECO
 
 	ret
 
@@ -1539,7 +1491,7 @@ display_player_battle_wins:
 	ld		bc,2
 	call	0x005c
 		
-	halt
+	HALT_COLECO
 
 	ret
 	
@@ -1553,7 +1505,7 @@ display_player_battle_lost:
 	ld		hl,battle_finished_training_lose
 	call	display_tinymage_and_message
 
-	halt
+	HALT_COLECO
 
 	ret
 
@@ -1602,7 +1554,7 @@ display_player_battle_quest_lost:
 	ld		bc,8
 	call	0x005c
 
-	halt
+	HALT_COLECO
 
 	ret
 
@@ -1623,7 +1575,7 @@ display_player_battle_quest_gameover:
 	ld		bc,9
 	call	0x005c
 
-	halt
+	HALT_COLECO
 
 	ret
 
@@ -1707,7 +1659,7 @@ display_player_gameover_finalboss_defeated_2:
 
 display_player_gameover_finalboss_defeated_end:
 
-	halt
+	HALT_COLECO
 
 	ret
 
@@ -2274,7 +2226,7 @@ shop_display_card_detail_card_loop:
 	dec		a
 	jr		nz,shop_display_card_detail_card_loop
 	
-	halt										;sync
+	HALT_COLECO										;sync
 	;load card art on vram
 	ld		hl,card_art_buffer+1
 	ld		de,CHRTBL+8

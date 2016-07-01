@@ -87,6 +87,8 @@ ENVOLVENTE	EQU	$7320 ;+76;-150		;DB : FORMA DE LA ENVOLVENTE
 
 
 INICIO:									;COLECOVISION Version!!
+		xor		a
+		ld		[halt_helper],a
 
 		ld		a,[int_flags]
 		bit		0,a

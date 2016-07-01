@@ -135,7 +135,7 @@ shop_main_loop:
 	
 	call	update_shop_fires_fx
 	
-	halt
+	HALT_COLECO
 	
 	call	display_update_shop
 	
