@@ -122,26 +122,26 @@ shop_filter_green_greyout:
 	db	41,42,43,43,43, 44,45,46,46,46, 44,47,46,46,46, 48,49,50,50,50
 
 
-shop_action_in: /*
+shop_action_in: 
 	;db	60,61,66,67	
 	;db	62,251,254,255
 	db	60,61,66,67	
 	db	62,251,38,38
-*/
 
-shop_action_out: /*
+
+shop_action_out: 
 	;db	60,61,252,253	
 	;db	62,63,68,69	
 	db	60,61,38,38	
 	db	62,63,68,69	
-*/
 
 
-tiny_mage_scr:			/*		;23,14
+
+tiny_mage_scr:					;23,14
 	db	249,250,251,0
 	db	252,253,254,255
 	db	249,250,251,252		;bank 3
-*/
+
 
 battle_finished_boss_gameover:
 	incbin "binary_data/battle_finished_boss_gameover.bin.pletter.scr"

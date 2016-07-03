@@ -302,7 +302,7 @@ TINY_MAGE_EYES_PERIOD		equ	20
 ;KEY_SPACE		equ 0x0108
 
 ;COLECO VERSION
-KEY_ESC			equ 0xFF00
+KEY_ESC			equ 0x1000
 KEY_RIGHT		equ 0x0200
 KEY_DOWN		equ 0x0400
 KEY_UP			equ 0x0100
@@ -1073,10 +1073,31 @@ SNSMAT:
 */
 ;COLECO VERSION
 SNSMAT:		
-			OUT (JOYENA),A
+			/*OUT (JOYENA),A
 			nop
+			nop
+			IN A,(JOY1DTA)			
+			
+			OUT (KEYENA),A
+			ld	b,a
 			nop
 			IN A,(JOY1DTA)
+		*/
+			push	bc
+
+			OUT (KEYENA),A
+			ld		b,#FF
+			nop
+			IN A,(JOY1DTA)
+			OUT (JOYENA),A
+			bit		6,a
+			jr		nz,.no_second_fire
+			ld		b,11101111b
+.no_second_fire:
+			IN A,(JOY1DTA)
+			and		b
+			
+			pop		bc
 			
 			ret
 

@@ -23,17 +23,23 @@ setrompage0:
 	push	hl
 
 	ld		a,[card_number_for_bank]
+	cp		44
+	jr		z,.set_page_3
 	cp		45
 	jr		z,.set_page_3
-	cp		46
-	jr		z,.set_page_3
 	
-	cp		93
+	cp		77
 	jr		z,.set_page_2
-	cp		102
+	cp		79
+	jr		z,.set_page_2	
+	cp		97
+	jr		z,.set_page_2	
+	cp		92
+	jr		z,.set_page_2
+	cp		101
 	jr		z,.set_page_2
 	
-	cp		69					;C means a=1-68 else 69-101
+	cp		68					;C means a=1-68 else 69-101
 	jr		c,.set_page_2
 .set_page_3:
 	;ld		hl,#FFB0
