@@ -86,7 +86,10 @@ ENVOLVENTE	EQU	$7320 ;+76;-150		;DB : FORMA DE LA ENVOLVENTE
 ;______________________________________________________
 
 
-INICIO:									;COLECOVISION Version!!
+INICIO:					
+					;COLECOVISION Version!!
+		push	af
+					
 		xor		a
 		ld		[halt_helper],a
 
@@ -111,7 +114,7 @@ INICIO:									;COLECOVISION Version!!
   		
   		
 .cont:  		
-  		
+  		pop		af
   		
   		RET		
                 

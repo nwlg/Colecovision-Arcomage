@@ -20,6 +20,7 @@
 */
 
 setrompage0:
+	push	hl
 
 	ld		a,[card_number_for_bank]
 	cp		45
@@ -47,6 +48,8 @@ setrompage0:
 	;ld		[hl],#ff
 	ld		[current_coleco_page],hl
 
+	pop		hl
+
 	ret
 	
 
@@ -54,23 +57,27 @@ setrompage0:
 ;set default page 1 
 recbios:
 restore_ram_page3: ;return to the normal page (1)
+	push	hl
 	;ld		hl,#FF90
 	ld		hl,SLOT_0
 	ld		a,[hl]			
 	;ld		[hl],#ff
 	ld		[current_coleco_page],hl		
+	pop		hl
 	ret
 
 
 
 
 activate_rom_page3:
+	push	hl
 	;actually is the 4th page
 	;ld		hl,#FFB0
 	ld		hl,SLOT_2
 	ld		a,[hl]			
 	;ld		[hl],#ff
 	ld		[current_coleco_page],hl	
+	pop		hl
 	ret
 	
 

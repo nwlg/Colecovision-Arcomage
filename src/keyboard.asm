@@ -835,7 +835,7 @@ wait_press_space_2:
 	
 	
 
-
+/*
 
 ;hl keycode passed (from equs)
 ;ret a =0 no pressed  ,a=1 pressed
@@ -844,6 +844,21 @@ get_keyboard:
 	push 	hl
 	call 	SNSMAT
 	pop 	hl
+	and 	h
+	jr 		z, key_pressed
+	xor 	a
+	ret
+key_pressed:
+	ld a, 1
+	ret
+*/
+
+;COLECO VERSION
+;hl keycode passed (from equs)
+;ret a =0 no pressed  ,a=1 pressed
+get_keyboard:
+	call 	SNSMAT
+	or	#80		;bit 7 to 1
 	and 	h
 	jr 		z, key_pressed
 	xor 	a

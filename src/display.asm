@@ -3767,6 +3767,8 @@ init_main_menu:
 	
 	call	0x41
 	
+	DI_M
+	
 	call	PLAYER_OFF
 	
 	call	cls_screen
@@ -3786,6 +3788,8 @@ init_main_menu:
 	
 	ld		a,TUNE_MMENU
 	call	start_music
+	
+	EI_M
 	
 	call	0x44
 	

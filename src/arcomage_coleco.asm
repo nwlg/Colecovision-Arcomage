@@ -294,12 +294,22 @@ TINY_MAGE_EYES_PERIOD		equ	20
 
 ;----------------------------------------------
 ;keys
-KEY_ESC			equ 0x0407
-KEY_RIGHT		equ 0x8008
-KEY_DOWN		equ 0x4008
-KEY_UP			equ 0x2008
-KEY_LEFT		equ 0x1008
-KEY_SPACE		equ 0x0108
+;KEY_ESC			equ 0x0407
+;KEY_RIGHT		equ 0x8008
+;KEY_DOWN		equ 0x4008
+;KEY_UP			equ 0x2008
+;KEY_LEFT		equ 0x1008
+;KEY_SPACE		equ 0x0108
+
+;COLECO VERSION
+KEY_ESC			equ 0xFF00
+KEY_RIGHT		equ 0x0200
+KEY_DOWN		equ 0x0400
+KEY_UP			equ 0x0100
+KEY_LEFT		equ 0x0800
+KEY_SPACE		equ 0x4000
+
+
 KEY_1			equ 0x0200
 KEY_2			equ 0x0400
 KEY_3			equ 0x0800
@@ -557,10 +567,6 @@ BEGIN_GAME:
 	
 	call	display_title_screen
 	
-	ld		a,#DD
-	ld		[#7000],a
-
-	
 	call 	screen2x16
 	
 	call	scroll_text
@@ -586,7 +592,8 @@ BEGIN_GAME:
 	call	init_player_deck_status
 	call	shop_init_counters
 	
-	call	init_music
+	call	load_sprites
+	;call	init_music
 	
 main_menu_entry_point:	
 	
@@ -608,6 +615,14 @@ EI_routine:
 			res		0,a
 			ld		[int_flags],a
 			in 		a, ($bf)
+
+			;ld		a,[RG1SAV]
+			;or		00100000b
+			;ld		[RG1SAV],a
+			;out		[VDP_ADDR],a
+			;ld		a,10000001b
+			;out		[VDP_ADDR],a
+
 			
 			pop		af
 			ret
@@ -622,6 +637,16 @@ DI_routine:
 			;nmi flag
 			;bit		7,a
 			;jr		z,.end
+			
+
+			;ld		a,[RG1SAV]
+			;and		11011111b
+			;ld		[RG1SAV],a
+			;out		[VDP_ADDR],a
+			;ld		a,10000001b
+			;out		[VDP_ADDR],a
+			
+			
 			in 		a, ($bf)
 .end:			
 			pop		af
@@ -1025,7 +1050,7 @@ DATAMODM	db	#02, #82, #06, #9F, #00, #36, #07, #00
 
 
 
-
+/*
 SNSMAT:		
 			cp		8		;row 8 holds space , bit 0
 			jr		nz,.not_pressed
@@ -1045,7 +1070,15 @@ SNSMAT:
 			ld		a,#ff
 			ret
 
-
+*/
+;COLECO VERSION
+SNSMAT:		
+			OUT (JOYENA),A
+			nop
+			nop
+			IN A,(JOY1DTA)
+			
+			ret
 
 
 
