@@ -616,7 +616,7 @@ keyboard_polling_KEY_DOWN:
 	jr.		keyboard_polling_end
 keyboard_polling_KEY_DOWN_TO_1:
 	ld		[hl],1	
-	jr		keyboard_polling_end
+	jr.		keyboard_polling_end
 	
 
 keyboard_polling_KEY_UP:
@@ -714,10 +714,11 @@ keyboard_polling_KEY_ESC:
 	
 	call	display_quit_dialog	
 keyboard_polling_KEY_ESC_quit_keyboard_polling:
-	EI_M
+	
 	call	quit_keyboard_polling
-	DI_M
+	HALT_COLECO
 	call	display_quit_cursor
+	
 	jr		keyboard_polling_KEY_ESC_quit_keyboard_polling
 
 keyboard_polling_KEY_ESC_after_quit_keyboard_polling:
@@ -857,8 +858,8 @@ key_pressed:
 ;COLECO VERSION
 ;hl keycode passed (from equs)
 ;ret a =0 no pressed  ,a=1 pressed
-get_keyboard:
-	call 	SNSMAT
+get_keyboard:	
+	call 	SNSMAT	
 	or	#80		;bit 7 to 1
 	and 	h
 	jr 		z, key_pressed

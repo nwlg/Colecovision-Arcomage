@@ -825,7 +825,7 @@ bios_44:
 
 
 wrtvdp:
-                ;DI_M
+                DI_M
                 res     7,c             
                 ld      a,b
                 out     (VDPCTRL),a
@@ -833,7 +833,10 @@ wrtvdp:
                 or      $80
                 out     (VDPCTRL),a
                 ;EI_M
-
+				
+				
+				
+				
                 push    hl
                 ld      hl,RG0SAV        
 wrtvdp_sav:
@@ -850,11 +853,12 @@ wrtvdp_nosav:
 
 
 
-wrtvrm:
+wrtvrm:			DI_M
                 push    af
                 call    setwrt
                 pop     af
                 out     (VDPDATA),a
+                EI_M
                 ret
                 
 setwrt:
@@ -876,7 +880,8 @@ setwrt:
 ;- BC: LENGHT
 ;- A: DATA
 
-FILVRM			push	hl
+FILVRM			DI_M
+				push	hl
 				PUSH	BC
 				
                 LD      C,VDPCTRL
@@ -894,12 +899,13 @@ FILVRM			push	hl
 				OR		E
 				JP		NZ,.LOOP
 				pop		hl
+				EI_M
 				RET                
 
     
     
     
-ldirmv:
+ldirmv:			DI_M
                 call    setrd
                 push    hl
                 ex      de,hl
@@ -916,6 +922,7 @@ ldirmv_lp:
                 dec     a
                 jr      nz,ldirmv_lp
                 pop     hl
+                EI_M
                 ret
     
     
@@ -939,7 +946,9 @@ setrd:
 ;- BC: BYTES	
 ;-
 
-LDIRVM          PUSH    BC
+LDIRVM
+		DI_M
+          PUSH    BC
                 LD      C,VDPCTRL
                 OUT     (C),E
                 SET     6,D
@@ -957,12 +966,14 @@ LDIRVM          PUSH    BC
 .LOW	        OUTI
 				JP      NZ,.LOW
                 AND     A
-                RET     Z
+                JR		Z,.END;RET     Z
 .LOOP           LD      B,0
 .HIGH           OUTI    
                 JP      NZ,.HIGH
                 DEC     A
                 JP      NZ,.LOOP
+.END:                
+				EI_M
                 RET
 
 
@@ -2012,9 +2023,11 @@ display_story_mode:
 	ld		hl,shop_action			
 	ld		de,STORY_TITLE + (32*13) + 1
 	ld		bc,6
-	call	0x005c
+	jp		0x005c
 
-	ret
+	;ret
+
+
 
 
 	
@@ -2055,7 +2068,7 @@ story_mode_setup:
 	call	battle_common_setup
 	call	battle_main_loop
 
-	ret		;TODO: not needed
+	;ret		;TODO: not needed
 
 	ENDIF
 ;Story mode routines END
@@ -2119,7 +2132,7 @@ battle_training_setup_set_enemy_deck:
 
 	call	battle_main_loop
 	
-	ret		;TODO: not needed
+	;ret		;TODO: not needed
 	
 	
 	
@@ -2211,9 +2224,9 @@ battle_common_setup:
 	call	0x0056						;disables all sprites
 	
 	
-	call	ENASCR
+	jp	ENASCR
 	
-	ret
+	;ret
 	
 	
 	
@@ -2224,9 +2237,9 @@ battle_main_loop:
 	ld		[prev_turn],a				;previous turn player , initially 0
 
 battle_main_loop_loop:					;TODO:tidy up this labels, initalization , etc
-	DI_M
+	
 	call	keyboard_polling
-	EI_M
+	
 	
 	ld		a,[prev_turn]							
 	and		a							;how was the previous player/cpu?
@@ -2286,16 +2299,18 @@ battle_main_loop_turn_check_end:
 
 	
 	HALT_COLECO								;vdp int after painting screen (dump)
-
+	
+	
 	call	display_background_fx
-
+	
 ;always
 	;render battle background + towers + walls								;*************************************************************************************************************************************
 	;ld		a,[dump_flags]
 	;cp		0x04
 	;jr		nz,battle_main_after_render_battle_background	;don't render battle background
-
+	
 	ld		a,0
+	
 	call	display_battle_background_tower_and_wall
 	ld		a,1
 	call	display_battle_background_tower_and_wall
@@ -2312,8 +2327,9 @@ battle_main_after_render_battle_background:
 	;ld		hl,tmp_buffer
 	;ld		[pointer_to_buffer],hl
 	;ld		a,LCARDART_F_TILE
+	
 	call	display_card
-
+	
 battle_main_after_render_left_card:
 
 
@@ -2326,10 +2342,13 @@ battle_main_after_render_left_card:
 	;ld		hl,shop_card_deck_buffer
 	;ld		[pointer_to_buffer],hl
 	;ld		a,RCARDART_F_TILE
+	
 	call	display_card
+	
 	ld		a,[dump_flags]
 	bit		3,a										;do we have to render dropped text/fx/whatever?
 	jr		z,battle_main_after_render_right_card
+	
 	ld		hl,drop_text
 	ld		bc,5
 	ld		de,NAMTBL+(32*14)+17
@@ -2345,13 +2364,13 @@ battle_main_after_render_right_card:
 	call	display_one_digits_counters
 	
 
-
+	
 	call	display_cursor
 	call	display_player_hand						;TODO: without this sometimes is now properly rendered
 													;I definitely need to refactor the battle main loop
 													;following Jon Cortazar advice 
 	call	display_towerflags_fx					;*************************************************************************************************************************************
-
+	
 	call	check_if_battle_ends
 
 	
@@ -2383,6 +2402,7 @@ battle_main_loop_delay_2:
 	call	update_cursor_flashing
 	
 	call	update_and_display_wizards_names
+	
 	
 	call	display_debris_fx
 	
@@ -2552,9 +2572,9 @@ update_player_turn_resources:
 	ld		hl,player_bricks_value
 	ld		a,[player_quarry_value]
 	ld		bc,0x6300
-	call	add_integer_value
+	jp	add_integer_value
 
-	ret
+	;ret
 
 
 ;[hl] = [hl] + a 
@@ -2581,9 +2601,9 @@ update_cpu_turn_resources:
 	ld		hl,cpu_bricks_value
 	ld		a,[cpu_quarry_value]
 	ld		bc,0x6300
-	call	add_integer_value
+	jp	add_integer_value
 
-	ret
+	;ret
 
 
 
@@ -3295,8 +3315,8 @@ apply_card_effects_special_card_04_eqgt:
 apply_card_effects_special_card_04_end:
 	ex		de,hl
 	ld		bc,0x0901
-	call	add_integer_value
-	ret
+	jp	add_integer_value
+	;ret
 
 ;"IF QUARRY<EQUARRY QUARRY=ENEMY QUARRY"	
 apply_card_effects_special_card_07:
@@ -3336,8 +3356,8 @@ apply_card_effects_special_card_11_cero:
 	ld		a,6
 apply_card_effects_special_card_11_cero_end:	
 	ld		bc,0x6300
-	call	add_integer_value
-	ret
+	jp	add_integer_value
+	;ret
 	
 	
 
@@ -3401,9 +3421,9 @@ apply_card_effects_special_card_30_dungeon_and_tower:
 	add		hl,bc
 	ld		a,130										;-2
 	ld		bc,0x6300
-	call	add_integer_value
+	jp	add_integer_value
 
-	ret
+	;ret
 	
 
 	
@@ -3511,9 +3531,9 @@ apply_card_effects_special_card_63_eqgt:
 apply_card_effects_special_card_63_end:
 	ex		de,hl
 	ld		bc,0x6300
-	call	add_integer_value
+	jp	add_integer_value
 
-	ret
+	;ret
 
 
 ;"IFTOWER>EWALL 8DAMG ETOWER ELSE 8DAMAGE"
@@ -3538,16 +3558,16 @@ apply_card_effects_special_card_66:
 	ld		bc,TOWER_HEIGHT_OFFSET
 	add		hl,bc
 	ld		bc,0x6300				;a set (-8), bc set , hl set (enemy tower address )
-	call	add_integer_value
-	ret
+	jp	add_integer_value
+	;ret
 
 apply_card_effects_special_card_66_eqlt:	
 	ld		bc,WALL_HEIGHT_OFFSET
 	add		hl,bc
 	ld		bc,0x6300				;a (-8) set, bc set , hl set
-	call	hit_wall_and_tower
+	jp	hit_wall_and_tower
 
-	ret
+	;ret
 
 
 
@@ -3567,9 +3587,9 @@ apply_card_effects_special_card_86_zero:
 	ld		a,10+128	
 apply_card_effects_special_card_86_end:
 	ld		bc,0x6300				;a set, bc set , hl set
-	call	hit_wall_and_tower
+	jp	hit_wall_and_tower
 
-	ret
+	;ret
 
 
 
@@ -3589,9 +3609,9 @@ apply_card_effects_special_card_88_zero:
 	ld		a,7+128
 apply_card_effects_special_card_88_end:
 	ld		bc,0x6300				;a set, bc set , hl set
-	call	hit_wall_and_tower	
+	jp	hit_wall_and_tower	
 
-	ret
+	;ret
 	
 	
 	
@@ -3618,9 +3638,9 @@ apply_card_effects_special_card_89_end:
 	pop		hl			
 	add		hl,bc
 	ld		bc,0x6300				;a set, bc set , hl set
-	call	hit_wall_and_tower	
+	jp	hit_wall_and_tower	
 
-	ret
+	;ret
 	
 	
 	
@@ -3643,16 +3663,16 @@ apply_card_effects_special_card_90
 	ld		bc,TOWER_HEIGHT_OFFSET
 	add		hl,bc
 	ld		bc,0x6300				;a set, bc set , hl set
-	call	hit_wall_and_tower	
+	jp	hit_wall_and_tower	
 	
-	ret
+	;ret
 
 apply_card_effects_special_card_90_a:
 	add		hl,bc
 	ld		bc,0x6300				;a set, bc set , hl set
-	call	hit_wall_and_tower
+	jp	hit_wall_and_tower
 
-	ret
+	;ret
 
 
 
@@ -3673,17 +3693,17 @@ apply_card_effects_special_card_96
 	add		hl,bc
 	ld		a,3+128	
 	ld		bc,0x6300				;a set, bc set , hl set
-	call	hit_wall_and_tower	
+	jp	hit_wall_and_tower	
 	
-	ret
+	;ret
 
 apply_card_effects_special_card_96_a:
 	add		hl,bc
 	ld		a,2+128
 	ld		bc,0x6300				;a set, bc set , hl set
-	call	hit_wall_and_tower
+	jp	hit_wall_and_tower
 
-	ret
+	;ret
 
 
 
@@ -3730,9 +3750,9 @@ apply_card_effects_special_card:
 	call	fire_buildingup_fx
 	call	fire_debris_fx
 
-	call	update_Y_flags_coord
+	jp	update_Y_flags_coord
 
-	ret
+	;ret
 
 
 
@@ -4155,9 +4175,9 @@ fire_buildingup_fx_buildup_sound:
 	;ld		a,11
 	;call	INICIA_SONIDO	
 	ld		b,11
-	call	INICIA_EFECTO
+	jp	INICIA_EFECTO
 	
-	ret
+	;ret
 
 
 
@@ -4260,10 +4280,10 @@ fire_debris_fx_crumble:
 	;ld		a,10
 	;call	INICIA_SONIDO
 	ld		b,10
-	call	INICIA_EFECTO
+	jp	INICIA_EFECTO
 
 
-	ret
+	;ret
 
 ;---------------------------
 
@@ -4677,8 +4697,8 @@ hit_wall_and_tower_hitwall:
 							;a set. hl set , bc set (parm)
 
 hit_wall_and_tower_add:
-	call	add_integer_value	;hit 
-	ret
+	jp	add_integer_value	;hit 
+	;ret
 
 
 
@@ -5051,9 +5071,9 @@ init_player_and_cpu_hand:
 load_cards_regs:
 	ld		hl,cards_regs_packed
 	ld		de,cards_regs
-	call	unpack
+	jp	unpack
 	
-	ret
+	;ret
 
 
 ;For every single battle...

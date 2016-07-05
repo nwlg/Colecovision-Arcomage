@@ -955,7 +955,6 @@ display_quit_cursor_clean:
 	ld		bc,2
 	call	0x0056
 
-
 	ld		a,[graphics_buffer+(9*7*2)+1]
 	and 	a
 	jr		z,display_quit_cursor_at_yes
@@ -966,9 +965,8 @@ display_quit_cursor_at_yes
 	ld		de,NAMTBL+ (11*32)+14
 display_quit_cursor_draw:
 	ld		hl,main_menu_cursor
-	ld		bc,2
-	call	0x005c
-	
+	ld		bc,2	
+	call	0x005c	
 	ret
 	
 	
@@ -1025,11 +1023,11 @@ display_quit_dialog_actual_loop:
 	call	0x005c
 	
 	
-	EI_M
+	;EI_M
 	HALT_COLECO	
 	HALT_COLECO	
 	HALT_COLECO	;beautiful delay
-	DI_M
+	;DI_M
 	
 
 	ld		bc,32
@@ -1238,6 +1236,7 @@ battle_update_card_font_color_leftcard:
 
 battle_update_card_font_color_leftorrightcardalreadyset:
 	;font bank1
+	
 	pop		hl													;retrieves color
 	push	af													;save a color
 	;a set  , color
@@ -1291,7 +1290,8 @@ battle_update_card_font_color_leftorrightcardalreadyset:
 	push	af				
 	ld		bc,27*8
 	call	0x56
-
+	
+	
 
 	pop		af
 	;;;;;;;;;;;;;;;;;;;;;;; TODO: Talk with SPOTA about this. Edges have reverse color
@@ -1320,7 +1320,7 @@ battle_update_card_font_color_leftorrightcardalreadyset:
 	;edge bank2
 	ld		bc,8*8			;8 tiles
 	call	0x56
-
+	
 
 	ret
 
@@ -2500,11 +2500,12 @@ display_cursor_color_end:
 	ld		[ix+17],l		
 	ld		[ix+21],l		
 	
-	
+	DI_M
 	ld 		hl,cursor_sprites_attr
 	ld 		de,SPRATR
 	ld 		bc,6*4 ;(6 sprites * 4 attributes)
 	call 	0x005c		;copia a memoria de video
+	EI_M
 	ret
 
 
@@ -2703,7 +2704,9 @@ display_minicard_loop:
 	push	hl				;
 	push	de				;save hl,bc for later
 	push	af
+	
 	call	0x05c			;draw row on vram
+	
 	pop		af
 	dec		a
 	jr		z,display_minicard_loop_end
@@ -2854,8 +2857,9 @@ card_dump_vram_dump_loop:
 	ld		c,10
 	push	hl					
 	push	de					;save memsrc vramdest  
-
+	
 	call	0x005c
+	
 	ld		b,0
 	ld		c,32
 
@@ -3959,9 +3963,9 @@ shop_load_screen:
 	ld 		hl,graphics_buffer
 	ld 		de,NAMTBL
 	ld 		bc,24*32
-	call 	0x005c		;copy to video memory
+	jp 	0x005c		;copy to video memory
 
-	ret
+	;ret
 
 
 
@@ -3974,9 +3978,9 @@ load_battle_screen:
 	ld 		hl,graphics_buffer
 	ld 		de,NAMTBL
 	ld 		bc,24*32
-	call 	0x005c		;copy to video memory
+	jp 	0x005c		;copy to video memory
 
-	ret
+	;ret
 
 
 
@@ -3985,9 +3989,9 @@ load_battle_screen:
 load_sprites:
 	ld 		hl,sprt_play					;first sprite
 	ld		de,SPRTBL
-	call	DEPLET
+	jp	DEPLET
 	
-	ret
+	;ret
 	
 	
 set_spr_attrb_4_title_scr:
@@ -3995,9 +3999,9 @@ set_spr_attrb_4_title_scr:
 	ld		hl,load_screen_sprites_attribs
 	ld		de,SPRATR
 	ld		bc,10*4
-	call	0x05c
+	jp	0x05c
 	
-	ret
+	;ret
 	
 
 
@@ -4103,15 +4107,15 @@ cls_screen:
 	ld		a,0
 	ld		bc,3*256
 	ld		hl,NAMTBL
-	call	0x56
+	jp	0x56
 
-	ret
+	;ret
 
 
 cls_sprites:
 	ld		a,0
 	ld		bc,4*64
 	ld		hl,SPRATR
-	call	0x56
+	jp	0x56
 
-	ret
+	;ret
