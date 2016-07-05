@@ -510,16 +510,16 @@ Nmi:
 		
 		
 		
-		ld		a,[int_flags]
-		bit		7,a
-		jr		nz,.cont
+;		ld		a,[int_flags]
+;		bit		7,a
+;		jr		nz,.cont
 		
 		IN      A,(#BF)
 		
 
 .cont:		
-		set		7,a
-		ld		[int_flags],a		
+;		set		7,a
+;		ld		[int_flags],a		
 		
 		
 		pop af
@@ -593,7 +593,7 @@ BEGIN_GAME:
 	call	shop_init_counters
 	
 	call	load_sprites
-	;call	init_music
+	call	init_music
 	
 main_menu_entry_point:	
 	
@@ -611,18 +611,19 @@ main_menu_entry_point:
 EI_routine:			
 			push	af
 			;lockout flag
-			ld		a,[int_flags]
-			res		0,a
-			ld		[int_flags],a
+;			ld		a,[int_flags]
+;			res		0,a
+;			ld		[int_flags],a
+;			in 		a, ($bf)
+
+			ld		a,[RG1SAV]
+			or		00100000b
+			ld		[RG1SAV],a
+			out		[VDP_ADDR],a
+			ld		a,10000001b
+			out		[VDP_ADDR],a
+
 			in 		a, ($bf)
-
-			;ld		a,[RG1SAV]
-			;or		00100000b
-			;ld		[RG1SAV],a
-			;out		[VDP_ADDR],a
-			;ld		a,10000001b
-			;out		[VDP_ADDR],a
-
 			
 			pop		af
 			ret
@@ -631,23 +632,23 @@ EI_routine:
 DI_routine:
 			push	af
 			;lockout flag
-			ld		a,[int_flags]
-			set		0,a
-			ld		[int_flags],a
+;			ld		a,[int_flags]
+;			set		0,a
+;			ld		[int_flags],a
 			;nmi flag
 			;bit		7,a
 			;jr		z,.end
 			
 
-			;ld		a,[RG1SAV]
-			;and		11011111b
-			;ld		[RG1SAV],a
-			;out		[VDP_ADDR],a
-			;ld		a,10000001b
-			;out		[VDP_ADDR],a
+			ld		a,[RG1SAV]
+			and		11011111b
+			ld		[RG1SAV],a
+			out		[VDP_ADDR],a
+			ld		a,10000001b
+			out		[VDP_ADDR],a
 			
 			
-			in 		a, ($bf)
+;			in 		a, ($bf)
 .end:			
 			pop		af
 			ret
@@ -824,14 +825,14 @@ bios_44:
 
 
 wrtvdp:
-                DI_M
+                ;DI_M
                 res     7,c             
                 ld      a,b
                 out     (VDPCTRL),a
                 ld      a,c
                 or      $80
                 out     (VDPCTRL),a
-                EI_M
+                ;EI_M
 
                 push    hl
                 ld      hl,RG0SAV        
@@ -857,14 +858,14 @@ wrtvrm:
                 ret
                 
 setwrt:
-                DI_M
+                ;DI_M
                 ld      a,l
                 out     (VDPCTRL),a
                 ld      a,h
                 and     $3F
                 or      $40
                 out     (VDPCTRL),a
-                EI_M
+                ;EI_M
                 ret                
                 
                 
@@ -920,13 +921,13 @@ ldirmv_lp:
     
     
 setrd:
-                DI_M
+                ;DI_M
                 ld      a,l
                 out     (VDPCTRL),a
                 ld      a,h
                 and     $3F
                 out     (VDPCTRL),a
-                EI_M
+                ;EI_M
                 ret    
     
     
@@ -2223,9 +2224,10 @@ battle_main_loop:
 	ld		[prev_turn],a				;previous turn player , initially 0
 
 battle_main_loop_loop:					;TODO:tidy up this labels, initalization , etc
-
+	DI_M
 	call	keyboard_polling
-
+	EI_M
+	
 	ld		a,[prev_turn]							
 	and		a							;how was the previous player/cpu?
 	jr		z,battle_main_loop_previous_player

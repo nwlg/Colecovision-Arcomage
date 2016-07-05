@@ -1,12 +1,13 @@
 scroll_text:
+	DI_M
 	call	DISSCR
 	call	scroll_text_load_ASCII
 
 	call	init_font_buffer
-
+	
 	call	scrolltext_load_font
 	call	scrolltext_init_colors
-
+	
 	call	cls_screen
 	call	load_logo
 	call	display_logo
@@ -33,7 +34,8 @@ scroll_text:
 	call	ENASCR
 	pop		af
 	pop		bc
-
+	
+	EI_M
 
 scrolltext_main_loop:
 
@@ -50,9 +52,10 @@ scrolltext_main_loop:
 	;halt
 	HALT_COLECO
 
+	DI_M
 	call	scrolltext_load_font
 	call	scrolltext_dump_lines
-		
+	EI_M
 		
 		
 	pop		bc
@@ -204,14 +207,14 @@ myldirvm:
                 //call    setwrt
 				;///////////////////////////
 
-				DI_M
+				;DI_M
                 ld      a,l
                 out     (VDP_ADDR),a
                 ld      a,h
                 and     $3F
                 or      $40
                 out     (VDP_ADDR),a
-                EI_M               
+                ;EI_M               
 
                 ;/////////////////////////
                 
@@ -443,6 +446,9 @@ scroll_text_load_ASCII_loop:
 	ld		bc,7
 	ldir
 	
+	
+	
+	
 	ld		hl,CHRTBL+(44*8) + (256*8)
 	ld		de,text_buffer+(26*8*2)+8
 	ld		bc,8
@@ -459,6 +465,7 @@ scroll_text_load_ASCII_loop:
 	ld		de,text_buffer+(26*8*2)+16+8
 	ld		bc,8
 	call	0x0059
+	
 	
 	
 	ret

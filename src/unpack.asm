@@ -344,7 +344,7 @@ getbitexx2:
 	ret
 ; Depacker exit
 Depack_out2:
-	EI_M
+	;EI_M
 	ret
 modes2:
 	dw offsok2

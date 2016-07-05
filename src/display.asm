@@ -1024,9 +1024,13 @@ display_quit_dialog_actual_loop:
 	ld		bc,9
 	call	0x005c
 	
+	
+	EI_M
 	HALT_COLECO	
 	HALT_COLECO	
 	HALT_COLECO	;beautiful delay
+	DI_M
+	
 
 	ld		bc,32
 	pop		hl		;de
@@ -4053,7 +4057,7 @@ screen2x16:
 	ld a,2
 	call 0x005f
 */
-
+	DI_M
 	call	SCRMODE2
 
 	ld b,0xe2
@@ -4072,7 +4076,7 @@ screen2x16:
 	;reset int flags
 	;xor		a
 	;ld		[int_flags],a
-
+	EI_M
 	ret
 
 

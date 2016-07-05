@@ -471,10 +471,10 @@ shop_keyboard_polling_end:
 
 keyboard_polling:
 
-	ld		hl,KEY_M
-	call	get_keyboard
-	and		a
-	jr.		nz,keyboard_polling_KEY_M
+	;ld		hl,KEY_M
+	;call	get_keyboard
+	;and		a
+	;jr.		nz,keyboard_polling_KEY_M
 
 	ld		a,[turn]
 	and		a
@@ -613,7 +613,7 @@ keyboard_polling_KEY_DOWN:
 
 	
 	
-	jr		keyboard_polling_end
+	jr.		keyboard_polling_end
 keyboard_polling_KEY_DOWN_TO_1:
 	ld		[hl],1	
 	jr		keyboard_polling_end
@@ -712,10 +712,11 @@ keyboard_polling_KEY_ESC:
 	xor		a
 	ld		[graphics_buffer+(9*7*2)+1],a
 	
-	
-	call	display_quit_dialog
+	call	display_quit_dialog	
 keyboard_polling_KEY_ESC_quit_keyboard_polling:
+	EI_M
 	call	quit_keyboard_polling
+	DI_M
 	call	display_quit_cursor
 	jr		keyboard_polling_KEY_ESC_quit_keyboard_polling
 

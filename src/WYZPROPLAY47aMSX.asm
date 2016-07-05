@@ -89,13 +89,28 @@ ENVOLVENTE	EQU	$7320 ;+76;-150		;DB : FORMA DE LA ENVOLVENTE
 INICIO:					
 					;COLECOVISION Version!!
 		push	af
-					
+		push	hl
+		push	bc
+		push	de
+		
+		exx
+		ex		af,af'
+
+		push	iy
+		push	ix
+		
+		push	af
+		push	hl
+		push	bc
+		push	de
+
+
 		xor		a
 		ld		[halt_helper],a
 
-		ld		a,[int_flags]
-		bit		0,a
-		jr		nz,.cont
+;		ld		a,[int_flags]
+;		bit		0,a
+;		jr		nz,.cont
 
 		
 		IN      A,(#BF)					;interrupt ACK
@@ -114,7 +129,24 @@ INICIO:
   		
   		
 .cont:  		
+
+		pop		de
+		pop		bc
+		pop		hl
   		pop		af
+  		
+  		
+		pop		ix
+		pop		iy
+  		
+		ex		af,af'
+		exx
+		
+		pop		de
+		pop		bc
+		pop		hl
+  		pop		af
+		
   		
   		RET		
                 
