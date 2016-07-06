@@ -170,10 +170,10 @@ display_debris_fx:
 	ld		hl,debris_fx_spr_struct
 	ld		de,SPRATR+(4*19)
 	ld		bc,40
-	call	0x5c
+	jp	0x5c
 
 
-	ret
+	;ret
 
 
 
@@ -224,9 +224,9 @@ update_and_display_wizards_names_player_show:
 	
 update_and_display_wizards_names_player_after:	
 	;show cpu name always
-	call	display_cpu_name
+	jp	display_cpu_name
 	
-	ret
+	;ret
 	
 	
 	
@@ -263,18 +263,18 @@ display_player_name:
 	ld		hl,generic_player_name
 	ld		de,NAMTBL+0
 	ld		bc,6
-	call	0x5c
+	jp	0x5c
 
-	ret
+	;ret
 
 
 display_cpu_name:
 	ld		hl,shop_action
 	ld		de,NAMTBL+26
 	ld		bc,6
-	call	0x5c
+	jp	0x5c
 	
-	ret
+	;ret
 
 
 ;updates shop_action with its name (6 chars max)
@@ -576,14 +576,14 @@ display_towerflags_fx:
 	ld		hl,flags_fx_struct+5
 	ld		bc,4*4
 	ld		de,SPRATR + (13*4)			;13,14,15,16
-	call	0x05c
+	jp		0x05c
 	
 	;always
 	;ld		a,[dump_flags]
 	;and		11101111b					;off update
 	;ld		[dump_flags],a	
 
-	ret
+	;ret
 
 
 
@@ -2896,16 +2896,18 @@ display_card:
 	;card_detail_buffer LCARDART_F_TILE or RCARDART_F_TILE
 	;card_detail_buffer+1 color flag
 	;card_detail_buffer+2 card drawing begins 
+	
+	
 	call	battle_update_card_font_color
 	
 	;art dump
 	call	display_card_art
 
 	;card dump
-	call	card_dump
+	jp	card_dump
 	
 
-	ret
+	;ret
 
 
 

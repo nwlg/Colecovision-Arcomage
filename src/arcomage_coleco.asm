@@ -349,7 +349,7 @@ MACRO  HALT_COLECO
 	   ;DI_M
 	   ld		a,1
 	   ld		[halt_helper],a
-	   IN      	A,(#BF)
+	   ;IN      	A,(#BF)
 	   ;EI_M
 .halt_loop:
 	   ld		a,[halt_helper]
@@ -611,10 +611,11 @@ main_menu_entry_point:
 EI_routine:			
 			push	af
 			;lockout flag
-;			ld		a,[int_flags]
-;			res		0,a
-;			ld		[int_flags],a
-;			in 		a, ($bf)
+			ld		a,[int_flags]
+			res		0,a
+			ld		[int_flags],a
+			in 		a, ($bf)
+			
 
 			ld		a,[RG1SAV]
 			or		00100000b
@@ -623,7 +624,7 @@ EI_routine:
 			ld		a,10000001b
 			out		[VDP_ADDR],a
 
-			in 		a, ($bf)
+			;in 		a, ($bf)
 			
 			pop		af
 			ret
@@ -632,9 +633,9 @@ EI_routine:
 DI_routine:
 			push	af
 			;lockout flag
-;			ld		a,[int_flags]
-;			set		0,a
-;			ld		[int_flags],a
+			ld		a,[int_flags]
+			set		0,a
+			ld		[int_flags],a
 			;nmi flag
 			;bit		7,a
 			;jr		z,.end
@@ -648,7 +649,7 @@ DI_routine:
 			out		[VDP_ADDR],a
 			
 			
-;			in 		a, ($bf)
+			in 		a, ($bf)
 .end:			
 			pop		af
 			ret
@@ -706,7 +707,7 @@ NOTEX3          db    "SUPER GAME MODULE!"
     
 
 
-INITSGM         LD      SP,#8000;PGMRAM + PGMRAMS
+INITSGM         LD      SP,#3000;PGMRAM + PGMRAMS
 				;we still have BIOS
 
                 ;OR      %01100000
@@ -946,8 +947,10 @@ setrd:
 ;- BC: BYTES	
 ;-
 
-LDIRVM
+LDIRVM	
 		DI_M
+		  ;push	af
+		  ;push	de
           PUSH    BC
                 LD      C,VDPCTRL
                 OUT     (C),E
@@ -972,7 +975,9 @@ LDIRVM
                 JP      NZ,.HIGH
                 DEC     A
                 JP      NZ,.LOOP
-.END:                
+.END:             
+				;pop		de
+				;pop		af
 				EI_M
                 RET
 
@@ -2233,8 +2238,11 @@ battle_common_setup:
 
 ;battle main loop
 battle_main_loop:
+	
 	xor		a
 	ld		[prev_turn],a				;previous turn player , initially 0
+	
+
 
 battle_main_loop_loop:					;TODO:tidy up this labels, initalization , etc
 	
@@ -2279,10 +2287,7 @@ battle_main_loop_turn_check_end:
 
 	call	if_about_to_die						;music stress
 
-;TODO: tower/wall/background must be changed ... just calculated when it's needed, rewriten all the time
-	;ld		hl,battle_background1
-	;ld		[pointer_battle_backgrnd],hl
-	ld		a,0
+	xor		a
 	call	print_battle_background
 	ld		a,1
 	call	print_battle_background
@@ -2297,23 +2302,11 @@ battle_main_loop_turn_check_end:
 	
 	call	update_cursor_if_forced_to_drop
 
+	call	update_cursor_flashing
+
 	
 	HALT_COLECO								;vdp int after painting screen (dump)
 	
-	
-	call	display_background_fx
-	
-;always
-	;render battle background + towers + walls								;*************************************************************************************************************************************
-	;ld		a,[dump_flags]
-	;cp		0x04
-	;jr		nz,battle_main_after_render_battle_background	;don't render battle background
-	
-	ld		a,0
-	
-	call	display_battle_background_tower_and_wall
-	ld		a,1
-	call	display_battle_background_tower_and_wall
 	
 battle_main_after_render_battle_background:
 
@@ -2322,33 +2315,22 @@ battle_main_after_render_battle_background:
 	ld		a,[dump_flags]
 	bit		0,a
 	jr		z,battle_main_after_render_left_card	;don't render left card
-
-
-	;ld		hl,tmp_buffer
-	;ld		[pointer_to_buffer],hl
-	;ld		a,LCARDART_F_TILE
 	
 	call	display_card
 	
 battle_main_after_render_left_card:
-
-
 
 	;render right card
 	ld		a,[dump_flags]
 	bit		1,a
 	jr		z,battle_main_after_render_right_card	;don't render right card
 		
-	;ld		hl,shop_card_deck_buffer
-	;ld		[pointer_to_buffer],hl
-	;ld		a,RCARDART_F_TILE
-	
 	call	display_card
 	
 	ld		a,[dump_flags]
 	bit		3,a										;do we have to render dropped text/fx/whatever?
 	jr		z,battle_main_after_render_right_card
-	
+
 	ld		hl,drop_text
 	ld		bc,5
 	ld		de,NAMTBL+(32*14)+17
@@ -2360,57 +2342,45 @@ battle_main_after_render_left_card:
 	
 battle_main_after_render_right_card:	
 	
+	call	display_background_fx	
+	ld		a,0
+	call	display_battle_background_tower_and_wall
+	ld		a,1
+	call	display_battle_background_tower_and_wall
 	call	display_two_digits_counters
 	call	display_one_digits_counters
 	
+	call	display_cursor
+	
+	
+	
+	
+	;HALT_COLECO
 
 	
-	call	display_cursor
+	
+	
 	call	display_player_hand						;TODO: without this sometimes is now properly rendered
 													;I definitely need to refactor the battle main loop
 													;following Jon Cortazar advice 
 	call	display_towerflags_fx					;*************************************************************************************************************************************
-	
-	call	check_if_battle_ends
 
-	
-
-	IF DEBUG_MODE==1
-	ld		a,[show_debug_vars]
-	and		a
-	jr		z,battle_main_afterdisplayingdebugvalues
-	call	debug_display_counters
-battle_main_afterdisplayingdebugvalues:	
-	call	check_if_cheat_key_pressed
-	ENDIF	
-
-/*
-	;delay
-
-	ld		hl,0
-battle_main_loop_delay:		
-	ld		b,0
-battle_main_loop_delay_2:
-	
-	djnz	battle_main_loop_delay_2
-	dec		hl
-	jr		nz,battle_main_loop_delay
-	;;;;;;;;;;;;;;;
-*/	
-	
-	
-	call	update_cursor_flashing
-	
 	call	update_and_display_wizards_names
-	
-	
 	call	display_debris_fx
 	
-	;call	REPRODUCE_EFECTO
+	call	check_if_battle_ends
 	
 	jr.		battle_main_loop_loop	
 	
-	ret
+
+
+
+
+
+
+
+
+
 
 	
 	

@@ -108,12 +108,15 @@ INICIO:
 		xor		a
 		ld		[halt_helper],a
 
-;		ld		a,[int_flags]
-;		bit		0,a
-;		jr		nz,.cont
-
+		ld		a,[int_flags]
+		bit		0,a
+		jr		nz,.cont
+;;;;;;;;;;;;;;;
+		IN      A,(#BF)					;interrupt ACK		
 		
-		IN      A,(#BF)					;interrupt ACK
+		;ld		a,1
+		;ld		[int_flags],a
+		
 
 		;regular code with active interrupts 
 		CALL    ROUT
@@ -124,7 +127,8 @@ INICIO:
 		CALL    REPRODUCE_SONIDO
 		call	REPRODUCE_EFECTO
 		CALL    PLAY
-		;;;;;;;;;;;;;;;
+		
+		
 		
   		
   		
@@ -148,7 +152,7 @@ INICIO:
   		pop		af
 		
   		
-  		RET		
+  		RETN	
                 
           	
                

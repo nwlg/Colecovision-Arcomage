@@ -149,6 +149,8 @@ modes:
 ; Copied from Pepe Vila Cudillero tutorial
 DEPLET:
 
+
+
 	DI_M
 ; VRAM address setup
 	ld a,e
@@ -345,6 +347,7 @@ getbitexx2:
 ; Depacker exit
 Depack_out2:
 	;EI_M
+	
 	ret
 modes2:
 	dw offsok2
