@@ -104,6 +104,8 @@ INICIO:
 		push	bc
 		push	de
 
+		ld		hl,JIFFY
+		inc		[hl]
 
 		xor		a
 		ld		[halt_helper],a

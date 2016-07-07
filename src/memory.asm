@@ -17,7 +17,8 @@ player_bricks_value:	equ	player_magic_value		+ 1
 player_quarry_value:	equ	player_bricks_value 	+ 1
 
 halt_helper:			equ	player_quarry_value		+ 1
-int_flags				equ	halt_helper				+ 1  ;1			;NEW ... COLECO VERSION
+JIFFY:					equ halt_helper				+ 1	 ;1			;NEW ... COLECO VERSION
+int_flags				equ	JIFFY					+ 1  ;1			;NEW ... COLECO VERSION
 card_number_for_bank:	equ	int_flags				+ 1  ;1  		;NEW ... COLECO VERSION
 current_coleco_page:	equ	card_number_for_bank	+ 1  ;2			;NEW ... COLECO VERSION
 RG0SAV          		equ current_coleco_page 	+ 2  ;1			;NEW ... COLECO VERSION

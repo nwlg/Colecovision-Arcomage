@@ -52,7 +52,7 @@ VRAM_SPRATTR: equ $1B00					;COLECOVISION PORT
 
 FORCLR equ 0xF3E9  ; Foreground color (+1 = background color , +1 border)
 
-JIFFY  equ 0xFC9E
+;JIFFY  equ 0xFC9E
 
 ;SNSMAT equ 0x0141  ; keyb bios call	
 
@@ -508,6 +508,10 @@ Nmi:
 		xor		a
 		ld		[halt_helper],a
 		
+		push	hl
+		ld		hl,JIFFY
+		inc		[hl]
+		pop		hl
 		
 		
 ;		ld		a,[int_flags]
@@ -4911,7 +4915,7 @@ rand:
 
 
 init_rand:
-	ld		a,[JIFFY]
+	ld		a,[JIFFY]		
 	or		0x80
 	ld		[seed],a
 	
