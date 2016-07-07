@@ -730,7 +730,7 @@ keyboard_polling_KEY_ESC_after_quit_keyboard_polling:
 keyboard_polling_end:
 	;update player card call
 	
-	;HALT_COLECO
+	HALT_COLECO
 	
 	ld		hl,cursor_data+1			;draw card TODO: make sub
 	ld		a,[hl]
@@ -742,6 +742,7 @@ keyboard_polling_end:
 	ld		l,LCARDART_F_TILE	
 	call	print_card	
 	
+	HALT_COLECO
 	;call	rand
 	;jr		keyboard_polling_end_dont_update_player_card
 

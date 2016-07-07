@@ -2304,7 +2304,7 @@ battle_main_loop_turn_check_end:
 
 	call	update_cursor_flashing
 
-	
+
 	HALT_COLECO								;vdp int after painting screen (dump)
 	
 	
@@ -2355,7 +2355,7 @@ battle_main_after_render_right_card:
 	
 	
 	
-	;HALT_COLECO
+	HALT_COLECO
 
 	
 	

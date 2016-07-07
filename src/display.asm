@@ -2838,6 +2838,7 @@ display_card_updatevrampatternscolors_end:
 
 
 card_dump:
+	
 	ld		hl,card_detail_buffer
 	ld		a,[hl]
 	cp		LCARDART_F_TILE	;left?	
@@ -2881,7 +2882,6 @@ card_dump_vram_dump_loop:
 	and		11111100b
 	ld		[dump_flags],a
 
-
 	ret
 
 
@@ -2899,10 +2899,10 @@ display_card:
 	
 	
 	call	battle_update_card_font_color
-	
+	HALT_COLECO
 	;art dump
 	call	display_card_art
-
+	HALT_COLECO
 	;card dump
 	jp	card_dump
 	

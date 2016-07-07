@@ -118,7 +118,7 @@ init_music:
 	LD      HL,INICIO
 	LD      [HOOK+1],HL
 	LD      A,$C3
-	LD      [HOOK],A
+	LD      [HOOK],A 
 	EI_M
 
 	ret
