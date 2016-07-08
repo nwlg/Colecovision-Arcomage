@@ -546,7 +546,7 @@ keyboard_polling_KEY_RIGHT:
 
 	call	keyboard_proccess_key
 	and		a
-	jr.		z,keyboard_polling_end					;key still pressed , exit
+	jr.		z,keyboard_polling_end_dont_update_player_card					;key still pressed , exit
 
 	ld		b,12
 	call	INICIA_EFECTO
@@ -571,7 +571,7 @@ keyboard_polling_KEY_LEFT:
 
 	call	keyboard_proccess_key
 	and		a
-	jr.		z,keyboard_polling_end					;key still pressed , exit
+	jr.		z,keyboard_polling_end_dont_update_player_card					;key still pressed , exit
 
 
 	ld		b,12
@@ -595,7 +595,7 @@ keyboard_polling_KEY_DOWN:
 
 	call	keyboard_proccess_key
 	and		a
-	jr.		z,keyboard_polling_end					;key still pressed , exit
+	jr.		z,keyboard_polling_end_dont_update_player_card					;key still pressed , exit
 
 	ld		b,12
 	call	INICIA_EFECTO
@@ -624,7 +624,7 @@ keyboard_polling_KEY_UP:
 
 	call	keyboard_proccess_key
 	and		a
-	jr		z,keyboard_polling_end					;key still pressed , exit
+	jr.		z,keyboard_polling_end_dont_update_player_card					;key still pressed , exit
 
 
 	ld		b,12
@@ -653,7 +653,7 @@ keyboard_polling_KEY_SPACE:
 
 	call	keyboard_proccess_key
 	and		a
-	jr		z,keyboard_polling_end					;key still pressed , exit
+	jr.		z,keyboard_polling_end_dont_update_player_card					;key still pressed , exit
 
 
 

@@ -1331,6 +1331,7 @@ battle_update_card_font_color_leftorrightcardalreadyset:
 display_title_screen:
 
 	DI_M
+	call	#41
 	call	activate_rom_page3
 
 	;ld		bc,ret_address_1
@@ -1348,6 +1349,7 @@ ret_address_1:
 	;jp		unpack_rle_2_vram
 	call	DEPLET
 
+	call	#44
 	EI_M
 
 	ld		hl,title_screen_tiles
