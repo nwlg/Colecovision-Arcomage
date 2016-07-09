@@ -20,7 +20,7 @@ mmenu_main_loop:
 
 mmenu_load_save_main_loop:
 
-	ld		a,3		
+	ld		a,2		
 	ld		[number_menu_options],a				;number of menu options
 	ld		a,1								
 	ld		[action_number_set],a				;action number set 
@@ -108,10 +108,7 @@ mmenu_perform_action_saveload:
 	cp		0
 	jr		z,mmenu_tape_action
 	
-	cp		1
-	jr.		z,mmenu_sram_action
-	
-	cp		2							;goto main menu
+	cp		1							;goto main menu
 	jr		z,mmenu_saveload_back
 	
 	
@@ -156,6 +153,8 @@ mmenu_tape_action:
 	;stop music & fx
 	call	PLAYER_OFF
 	;call	savegame_on_tape					;;;;COLECOVISION TODO
+	call	#1000;save_game
+	xor		a
 	
 	and		a
 	jr		z,mmenu_tape_action_no_error

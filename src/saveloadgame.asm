@@ -1,3 +1,9 @@
+
+arcomage_id:
+	db	"ARCOMAGE"
+	;db	"PIRATE.."
+
+
 ;save/load game module
 ;saveload_buffer
 ;player_deck_status

@@ -3814,20 +3814,15 @@ init_save_load_menu:
 	;options
 	ld		hl,main_menu_save_load_tape			
 	ld		de,NAMTBL+MMENU_FIRST_OPTION_START
-	ld		bc,4
-	call	0x005c
-
-	ld		hl,main_menu_save_load_sram			
-	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*2)
-	ld		bc,9
+	ld		bc,7
 	call	0x005c
 
 	ld		hl,main_menu_save_load_back			
-	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*4)
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*2)
 	ld		bc,4
 	call	0x005c
 
-	ld		a,3
+	ld		a,2
 	call	mmenu_display_cursor
 	
 	ret

@@ -161,7 +161,3 @@ music_onoff:			equ	dump_flags				+ 1; 1				;TODO: remove if not needed next refe
 good_rand_offset:		equ	dump_flags				+ 1; 1
 font_buffer:			equ	music_onoff				+ 1	;56*8	
 music_buffer:			equ	music_onoff				+ 1; 1318
-IF DEBUG_MODE==1
-debug_buffer1:			equ	good_rand_offset		+ 1	;3
-show_debug_vars:		equ debug_buffer1			+ 3 ;1					
-ENDIF

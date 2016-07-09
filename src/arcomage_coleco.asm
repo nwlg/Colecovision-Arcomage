@@ -442,6 +442,47 @@ finale_colors:
 	incbin	"binary_data/finale.bin.col.plet5"
 	
 	
+begin_extra_code:
+	org		#1000
+	
+	jp		save_game
+	jp		load_game
+	
+	include 	"saveloadgame.asm"	
+	include 	"eeprom.asm"
+	
+
+save_game:
+	call	deck_status2buffer
+	ld		hl,saveload_buffer
+	ld		b,114	
+	ld		c,0
+.loop_save_game:
+	push	bc
+	
+	ld		b,DEVICE_ADDRESS
+	ld		a,[hl]
+	;c set
+	push	hl
+	call	EEPROM_WRITE	
+	pop		hl
+	
+	inc		hl
+	pop		bc
+	inc		c
+	djnz	.loop_save_game
+	
+	ret
+
+
+
+load_game:	
+	
+	
+	
+end_extra_code:
+	
+	org		begin_extra_code + (end_extra_code - #1000)
 	
 	ds      10000h-$,0FFh       ; Filled up 16KB
 
@@ -726,6 +767,17 @@ INITSGM         LD      SP,#3000;PGMRAM + PGMRAMS
     
 				call	init_bios_redirection
         
+				;locate extra code from #1000
+				call	activate_rom_page3
+
+				ld		hl,begin_extra_code
+				ld		de,#1000
+				ld		bc,end_extra_code-#1000
+				ldir	
+					
+				call	restore_ram_page3
+        
+        
 				;COLECO STUFF
 				;default page 1 set
 				ld		hl,#FF90
@@ -859,10 +911,12 @@ wrtvdp_nosav:
 
 
 wrtvrm:			DI_M
+				push	hl
                 push    af
                 call    setwrt
                 pop     af
                 out     (VDPDATA),a
+                pop		hl
                 EI_M
                 ret
                 
@@ -886,6 +940,7 @@ setwrt:
 ;- A: DATA
 
 FILVRM			DI_M
+				push	de
 				push	hl
 				PUSH	BC
 				
@@ -904,6 +959,7 @@ FILVRM			DI_M
 				OR		E
 				JP		NZ,.LOOP
 				pop		hl
+				pop		de
 				EI_M
 				RET                
 

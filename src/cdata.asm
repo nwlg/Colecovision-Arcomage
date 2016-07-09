@@ -174,11 +174,6 @@ tinymagebank3_colors:
 drop_text:
 	db	"-OUT-"
 
-arcomage_id:
-	db	"ARCOMAGE"
-	;db	"PIRATE.."
-
-
 
 generic_enemy_name:
 	db	0,0,"FOE",0
@@ -211,10 +206,8 @@ main_menu_credits_txt:
 	
 	
 main_menu_save_load_tape:
-	db	"TAPE"
-	
-main_menu_save_load_sram:
-	db	"PAC/FMPAC"
+	db	"CONFIRM"
+
 
 main_menu_save_load_back:
 	db	"BACK"
@@ -225,8 +218,7 @@ main_menu_saveload_loaded:
 	db	"LOADED    "
 main_menu_saveload_error:
 	db	"ERROR     "
-main_menu_saveload_nofound:
-	db	"NOT FOUND!"
+
 
 
 	
