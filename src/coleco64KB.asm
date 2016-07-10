@@ -42,16 +42,16 @@ setrompage0:
 	cp		68					;C means a=1-68 else 69-101
 	jr		c,.set_page_2
 .set_page_3:
-	;ld		hl,#FFB0
-	ld		hl,SLOT_2
+	ld		hl,#FFB0
+	;ld		hl,SLOT_2
 	jr		.cont
 .set_page_2:
-	;ld		hl,#FFA0
-	ld		hl,SLOT_1
+	ld		hl,#FFA0
+	;ld		hl,SLOT_1
 .cont:
 	;switch page
-	ld		a,[hl]			
-	;ld		[hl],#ff
+	;ld		a,[hl]			
+	ld		[hl],#ff
 	ld		[current_coleco_page],hl
 
 	pop		hl
@@ -64,10 +64,10 @@ setrompage0:
 recbios:
 restore_ram_page3: ;return to the normal page (1)
 	push	hl
-	;ld		hl,#FF90
-	ld		hl,SLOT_0
-	ld		a,[hl]			
-	;ld		[hl],#ff
+	ld		hl,#FF90
+	;ld		hl,SLOT_0
+	;ld		a,[hl]			
+	ld		[hl],#ff
 	ld		[current_coleco_page],hl		
 	pop		hl
 	ret
@@ -78,10 +78,10 @@ restore_ram_page3: ;return to the normal page (1)
 activate_rom_page3:
 	push	hl
 	;actually is the 4th page
-	;ld		hl,#FFB0
-	ld		hl,SLOT_2
-	ld		a,[hl]			
-	;ld		[hl],#ff
+	ld		hl,#FFB0
+	;ld		hl,SLOT_2
+	;ld		a,[hl]			
+	ld		[hl],#ff
 	ld		[current_coleco_page],hl	
 	pop		hl
 	ret

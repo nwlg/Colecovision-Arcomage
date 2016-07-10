@@ -1642,8 +1642,8 @@ display_player_gameover_finalboss_defeated:
 
 
 
-	ld		hl,display_player_gameover_finalboss_defeated_end
-	push	hl								;ret value
+	;ld		hl,display_player_gameover_finalboss_defeated_end
+	;push	hl								;ret value
 
 	call	activate_rom_page3
 
@@ -1661,9 +1661,10 @@ display_player_gameover_finalboss_defeated_1:
 	call	DEPLET
 display_player_gameover_finalboss_defeated_2:
 
-	jp		restore_ram_page3
+	call	restore_ram_page3
 
 display_player_gameover_finalboss_defeated_end:
+	EI_M
 
 	HALT_COLECO
 

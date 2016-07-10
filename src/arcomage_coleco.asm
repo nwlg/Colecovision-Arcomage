@@ -380,112 +380,7 @@ ENDM
 
 
 
-;COLECO ..... Second 16KB block
-
-	org		#C000
-cards_regs_packed:
-	incbin	"binary_data/arcomage_cardsinfo.pletter.bin"
-;TABLA_SONG:     
-;	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
-SONG_0:		;BATTLE MUSIC
-	incbin	"../music/battle_track.mus"	
-SONG_1:		;MENU MUSIC
-	incbin	"../music/menu_track.mus.pletter"	
-SONG_2:		;SHOP MUSIC
-	incbin	"../music/shop_track.mus.pletter"
-
-
-	include "cdata.asm"	
-
-
-
-
-	ds      10000h-$,0FFh       ; Filled up 16KB
-	
-	
-	
-	
-;COLECO ..... Third 16KB block
-
-	org		#C000
-	
-	include "cardsart.asm"	
-	
-	ds      10000h-$,0FFh       ; Filled up 16KB
-
-
-
-
-;COLECO ..... Fourth 16KB block	
-	
-
-	org		#C000	
-	
-	include "cardsart2.asm"
-	
-
-title_screen_tiles:
-	incbin	"binary_data/title_screen.bin.til.optimized.plet5"
-title_screen_colors:
-	incbin	"binary_data/title_screen.bin.col.optimized.plet5"
-battle_patterns:
-	incbin	"binary_data/battle_tiles.bin.til.optimized.plet5"
-battle_patterns_colors:
-	incbin	"binary_data/battle_tiles.bin.col.optimized.plet5"
-
-	
-shop_patterns:		
-	incbin	"binary_data/shop_tiles.bin.pletter.til"
-finale_patterns:
-	incbin	"binary_data/finale.bin.til.plet5"
-finale_colors:	
-	incbin	"binary_data/finale.bin.col.plet5"
-	
-	
-begin_extra_code:
-	org		#1000
-	
-	jp		save_game
-	jp		load_game
-	
-	include 	"saveloadgame.asm"	
-	include 	"eeprom.asm"
-	
-
-save_game:
-	call	deck_status2buffer
-	ld		hl,saveload_buffer
-	ld		b,114	
-	ld		c,0
-.loop_save_game:
-	push	bc
-	
-	ld		b,DEVICE_ADDRESS
-	ld		a,[hl]
-	;c set
-	push	hl
-	call	EEPROM_WRITE	
-	pop		hl
-	
-	inc		hl
-	pop		bc
-	inc		c
-	djnz	.loop_save_game
-	
-	ret
-
-
-
-load_game:	
-	
-	
-	
-end_extra_code:
-	
-	org		begin_extra_code + (end_extra_code - #1000)
-	
-	ds      10000h-$,0FFh       ; Filled up 16KB
-
+/*
 
 
 
@@ -501,7 +396,7 @@ end_extra_code:
 	org		#c000
 	ds      10000h-$,0FFh       ; Filled up 16KB
 
-
+*/
 
 
 
@@ -631,7 +526,8 @@ BEGIN_GAME:
 
 	;call	show_all_sprites
 	;jr		$
-	
+	xor		a
+	ld		[cheat],a
 	call	init_vars
 
 	call	init_player_deck_status
@@ -1556,8 +1452,10 @@ check_if_battle_ends_finish:
 
 
 check_if_battle_ends_gameoverman:
+	DI_M
 	call	PLAYER_OFF
-	jr.		BEGIN
+	;jr.		BEGIN
+	jp		BEGIN_GAME
 
 
 	ret
@@ -5244,6 +5142,144 @@ init_vars:
 	
 	
 	
+	
+	
+
+;COLECO ..... Second 16KB block
+
+	org		#C000
+cards_regs_packed:
+	incbin	"binary_data/arcomage_cardsinfo.pletter.bin"
+;TABLA_SONG:     
+;	DW      SONG_0;SONG_1		;tabla de etiquetas de los módulos. 
+SONG_0:		;BATTLE MUSIC
+	incbin	"../music/battle_track.mus"	
+SONG_1:		;MENU MUSIC
+	incbin	"../music/menu_track.mus.pletter"	
+SONG_2:		;SHOP MUSIC
+	incbin	"../music/shop_track.mus.pletter"
+
+
+	include "cdata.asm"	
+
+
+
+
+	ds      10000h-$,0FFh       ; Filled up 16KB
+	
+	
+	
+	
+;COLECO ..... Third 16KB block
+
+	org		#C000
+	
+	include "cardsart.asm"	
+	
+	ds      10000h-$,0FFh       ; Filled up 16KB
+
+
+
+
+;COLECO ..... Fourth 16KB block	
+	
+
+	org		#C000	
+	
+	include "cardsart2.asm"
+	
+
+title_screen_tiles:
+	incbin	"binary_data/title_screen.bin.til.optimized.plet5"
+title_screen_colors:
+	incbin	"binary_data/title_screen.bin.col.optimized.plet5"
+battle_patterns:
+	incbin	"binary_data/battle_tiles.bin.til.optimized.plet5"
+battle_patterns_colors:
+	incbin	"binary_data/battle_tiles.bin.col.optimized.plet5"
+
+	
+shop_patterns:		
+	incbin	"binary_data/shop_tiles.bin.pletter.til"
+finale_patterns:
+	incbin	"binary_data/finale.bin.til.plet5"
+finale_colors:	
+	incbin	"binary_data/finale.bin.col.plet5"
+	
+	
+begin_extra_code:
+	org		#1000
+	
+	jp		save_game
+	jp		load_game
+	
+	include 	"saveloadgame.asm"	
+	include 	"eeprom.asm"
+	
+
+save_game:
+	call	deck_status2buffer
+	ld		hl,saveload_buffer
+	ld		b,114	
+	ld		c,0
+.loop_save_game:
+	push	bc
+	
+	ld		b,DEVICE_ADDRESS
+	ld		a,[hl]
+	;c set
+	push	hl
+	call	EEPROM_WRITE	
+	pop		hl
+	
+	inc		hl
+	pop		bc
+	inc		c
+	djnz	.loop_save_game
+	
+	ret
+
+
+
+
+
+
+
+load_game:	
+	ld		hl,saveload_buffer
+	ld		b,114	
+	ld		c,0
+.loop_load_game:
+	push	bc
+	
+	ld		b,DEVICE_ADDRESS
+	;c set
+	push	hl
+	call	EEPROM_READ	
+	pop		hl
+
+	ld		a,b
+	ld		[hl],a
+
+	
+	inc		hl
+	pop		bc
+	inc		c
+	djnz	.loop_load_game
+
+	call	buffer2deck_status
+
+	ret
+	
+	
+	
+end_extra_code:
+	
+	org		begin_extra_code + (end_extra_code - #1000)
+	
+	ds      10000h-$,0FFh       ; Filled up 16KB
+
+
 	
 	
 	

@@ -154,7 +154,7 @@ mmenu_tape_action:
 	call	PLAYER_OFF
 	;call	savegame_on_tape					;;;;COLECOVISION TODO
 	call	#1000;save_game
-	xor		a
+	xor		a					;never error
 	
 	and		a
 	jr		z,mmenu_tape_action_no_error
@@ -186,7 +186,9 @@ mmenu_tape_action_load:
 	;stop music & fx
 	call	PLAYER_OFF
 	;call	loadgame_from_tape				;;;;COLECOVISION TODO
-
+	call	#1003;load_game
+	;xor		a			;never error!
+	
 	push	af
 
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;call	buffer2deck_status
