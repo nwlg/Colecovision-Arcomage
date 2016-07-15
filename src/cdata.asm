@@ -1,8 +1,10 @@
 logo_patterns:
-	incbin	"binary_data/logo.bin.pletter.til"
+	;incbin	"binary_data/logo.bin.pletter.til"
+	incbin	"binary_data/coleco_logo_tiles.bin.pletter.til"
 
 logo_patterns_colors:
-	incbin	"binary_data/logo.bin.pletter.col"
+	;incbin	"binary_data/logo.bin.pletter.col"
+	incbin	"binary_data/coleco_logo_tiles.bin.pletter.col"
 
 logo_scr:
 	incbin	"binary_data/logo.bin.pletter.scr"
@@ -17,8 +19,8 @@ right_blank_card:
 	incbin	"binary_data/blank_right_card.bin.pletter.scr"
 
 shop_patterns_colors:
-	incbin	"binary_data/shop_tiles.bin.pletter.col"
-	
+	;incbin	"binary_data/shop_tiles.bin.pletter.col"
+	incbin	"binary_data/coleco_shop_tiles.bin.pletter.col"
 shop_screen:
 	incbin	"binary_data/shop_screen.bin.pletter.scr"
 	
@@ -201,7 +203,7 @@ main_menu_option3_txt:
 main_menu_option4_txt:
 	db	"LOAD"
 main_menu_credits_txt:
-	db	"BITVISION SOFTWARE 2015"
+	db	"BITVISION SOFTWARE 2015-2016"
 
 	
 	

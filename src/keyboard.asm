@@ -510,6 +510,19 @@ keyboard_polling:
 	and		a
 	jr.		nz,keyboard_polling_KEY_ESC
 	
+	
+	OUT (KEYENA),A
+	nop
+	nop
+	IN A,(JOY1DTA)
+	bit		0,a
+	jr		nz,keyboard_polling_clean_pressed_flag
+	;cheat
+	ld		a,1
+	ld		[cpu_tower_height],a
+	ld		[cpu_wall_height],a
+	call	update_Y_flags_coord
+		
 
 keyboard_polling_clean_pressed_flag:	
 	;no key was pressed , we should unset keyboard_pressed to 0
@@ -812,9 +825,9 @@ wait_press_space_flashing_eyes_skip_eyes_update2:
 	jr		z,wait_press_space_flashing_eyes_2
 
 
-	call	cls_tinymage_eyes				;remove eyes
+	jp		cls_tinymage_eyes				;remove eyes
 
-	ret
+	;ret
 	
 
 

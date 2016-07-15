@@ -464,11 +464,11 @@ scroll_text_load_ASCII_loop:
 	ld		hl,CHRTBL+(46*8)  + (256*8)
 	ld		de,text_buffer+(26*8*2)+16+8
 	ld		bc,8
-	call	0x0059
+	jp		0x0059
 	
 	
 	
-	ret
+	;ret
 
 
 

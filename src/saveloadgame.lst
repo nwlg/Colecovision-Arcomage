@@ -1,0 +1,196 @@
+Sjasm Z80 Assembler v0.42c - www.xl2s.tk             [2016.07.09 - 09:50:21]
+
+saveloadgame.asm
+Errors: 28
+
+       1   00:0000                      ;save/load game module
+       2   00:0000                      ;saveload_buffer
+       3   00:0000                      ;player_deck_status
+       4   00:0000                      
+       5   00:0000                      ;saveload_buffer structure
+       6   00:0000                      ;		ARCOMAGE  R C  DS1	DS2       DS102  G1 G2  QCE
+       7   00:0000                      ;		__ID____  _ _   _    _   ...    _	 _  _    _
+       8   00:0000                      ;byte 
+       9   00:0000                      ;offset	0	   7  8 9   10   11        111  112 113  114
+      10   00:0000                      ;
+      11   00:0000                      ; R   - random byte
+      12   00:0000                      ; CRC - !(overflowed checksum) = !CRC  (! means cpl was applied)
+      13   00:0000                      ; DS1 - first card status
+      14   00:0000                      ; DSX - Xth card status
+      15   00:0000                      ; G1 G2 - Gold bytes
+      16   00:0000                      ; QCE - Quest Current Enemy
+      17   00:0000                      
+      18   00:0000                      ;saveload_buffer -> player_deck_status
+      19   00:0000                      ;ret a=0 if everything went smooth, a=1 if crc error, a=2 if wrong id
+      20   00:0000                      buffer2deck_status:
+      21   00:0000                      	
+      22   00:0000                      	;firstly check block id
+      23   00:0000  06 08               	ld		b,8	
+saveloadgame.asm(24) : Label not found: saveload_buffer
+      24   00:0002  21 00 00            	ld		hl,saveload_buffer
+saveloadgame.asm(25) : Label not found: arcomage_id
+      25   00:0005  11 00 00            	ld		de,arcomage_id
+      26   00:0008                      buffer2deck_status_validate_id_loop:
+      27   00:0008  4E                  	ld		c,[hl]
+      28   00:0009  1A                  	ld		a,[de]
+      29   00:000A  B9                  	cp		c
+      30   00:000B  20 48               	jr		nz,buffer2deck_status_wrong_id
+      31   00:000D  23                  	inc		hl
+      32   00:000E  13                  	inc		de
+      33   00:000F  10 F7               	djnz	buffer2deck_status_validate_id_loop
+      34   00:0011                      	
+      35   00:0011                      
+      36   00:0011                      	;second thing, let's validate crc
+saveloadgame.asm(37) : Label not found: saveload_buffer
+      37   00:0011  3A 08 00            	ld		a,[saveload_buffer+8]					;random byte
+      38   00:0014                      	
+saveloadgame.asm(39) : Label not found: saveload_buffer
+      39   00:0014  21 0A 00            	ld		hl,saveload_buffer+8+1+1
+      40   00:0017  06 66               	ld		b,102
+      41   00:0019                      buffer2deck_status_crc_loop:
+      42   00:0019  86                  	add		a,[hl]
+      43   00:001A  23                  	inc		hl
+      44   00:001B  10 FC               	djnz	buffer2deck_status_crc_loop
+      45   00:001D                      	
+      46   00:001D  47                  	ld		b,a										;save calculated crc
+saveloadgame.asm(47) : Label not found: saveload_buffer
+      47   00:001E  3A 70 00            	ld		a,[saveload_buffer+8+1+1+102]			;coins byte0
+      48   00:0021  80                  	add		b
+      49   00:0022  47                  	ld		b,a
+saveloadgame.asm(50) : Label not found: saveload_buffer
+      50   00:0023  3A 71 00            	ld		a,[saveload_buffer+8+1+1+102+1]			;coins byte1
+      51   00:0026  80                  	add		b
+      52   00:0027  47                  	ld		b,a
+saveloadgame.asm(53) : Label not found: saveload_buffer
+      53   00:0028  3A 72 00            	ld		a,[saveload_buffer+8+1+1+102+2]			;quest_current_enemy
+      54   00:002B  80                  	add		b	
+      55   00:002C  47                  	ld		b,a
+      56   00:002D                      
+saveloadgame.asm(57) : Label not found: saveload_buffer
+      57   00:002D  3A 09 00            	ld		a,[saveload_buffer+8+1]
+      58   00:0030  2F                  	cpl												;!a
+      59   00:0031                      
+      60   00:0031  B8                  	cp		b
+      61   00:0032  20 1E               	jr		nz,buffer2deck_status_crc_error
+      62   00:0034                      
+saveloadgame.asm(63) : Label not found: saveload_buffer
+      63   00:0034  21 0A 00            	ld		hl,saveload_buffer+8+1+1
+saveloadgame.asm(64) : Label not found: player_deck_status
+      64   00:0037  11 00 00            	ld		de,player_deck_status
+      65   00:003A  01 66 00            	ld		bc,102
+      66   00:003D  ED B0               	ldir	
+      67   00:003F                      	
+saveloadgame.asm(68) : Label not found: saveload_buffer
+      68   00:003F  21 70 00            	ld		hl,saveload_buffer+8+1+1+102
+      69   00:0042  7E                  	ld		a,[hl]
+saveloadgame.asm(70) : Label not found: shop_coins
+      70   00:0043  32 00 00            	ld		[shop_coins],a
+      71   00:0046  23                  	inc		hl
+      72   00:0047  7E                  	ld		a,[hl]
+saveloadgame.asm(73) : Label not found: shop_coins
+      73   00:0048  32 01 00            	ld		[shop_coins+1],a
+      74   00:004B  23                  	inc		hl
+      75   00:004C  7E                  	ld		a,[hl]
+saveloadgame.asm(76) : Label not found: quest_current_enemy
+      76   00:004D  32 00 00            	ld		[quest_current_enemy],a
+      77   00:0050                      	
+      78   00:0050  AF                  	xor		a
+      79   00:0051  C9                  	ret
+      80   00:0052                      
+      81   00:0052                      buffer2deck_status_crc_error:
+      82   00:0052  3E 01               	ld		a,1
+      83   00:0054  C9                  	ret
+      84   00:0055                      buffer2deck_status_wrong_id:
+      85   00:0055  3E 02               	ld		a,2
+      86   00:0057  C9                  	ret
+      87   00:0058                      	
+      88   00:0058                      	
+      89   00:0058                      	
+      90   00:0058                      ;	
+      91   00:0058                      ;player_deck_status -> saveload_buffer
+      92   00:0058                      ;updates saveload_buffer
+      93   00:0058                      deck_status2buffer:
+      94   00:0058                      	;block ID
+saveloadgame.asm(95) : Label not found: arcomage_id
+      95   00:0058  21 00 00            	ld		hl,arcomage_id							;"ARCOMAGE" is the block id for savegames
+saveloadgame.asm(96) : Label not found: saveload_buffer
+      96   00:005B  11 00 00            	ld		de,saveload_buffer
+      97   00:005E  01 08 00            	ld		bc,8									;8 characters ;-)
+      98   00:0061  ED B0               	ldir
+      99   00:0063                      	
+saveloadgame.asm(100) : Label not found: saveload_buffer
+     100   00:0063  21 08 00            	ld		hl,saveload_buffer+8
+     101   00:0066                      	;generate a quick random number
+     102   00:0066  ED 5F               	ld		a,r
+     103   00:0068  77                  	ld		[hl],a									;save random byte
+     104   00:0069                      	
+     105   00:0069  06 66               	ld		b,102
+saveloadgame.asm(106) : Label not found: player_deck_status
+     106   00:006B  21 00 00            	ld		hl,player_deck_status
+     107   00:006E                      deck_status2buffer_crc_loop:
+     108   00:006E  86                  	add		a,[hl]
+     109   00:006F  23                  	inc		hl
+     110   00:0070  10 FC               	djnz	deck_status2buffer_crc_loop	
+     111   00:0072                      
+     112   00:0072  47                  	ld		b,a										;save crc on b
+saveloadgame.asm(113) : Label not found: shop_coins
+     113   00:0073  3A 00 00            	ld		a,[shop_coins]
+     114   00:0076  80                  	add		b
+     115   00:0077  47                  	ld		b,a
+saveloadgame.asm(116) : Label not found: shop_coins
+     116   00:0078  3A 01 00            	ld		a,[shop_coins+1]
+     117   00:007B  80                  	add		b
+     118   00:007C  47                  	ld		b,a
+saveloadgame.asm(119) : Label not found: quest_current_enemy
+     119   00:007D  3A 00 00            	ld		a,[quest_current_enemy]
+     120   00:0080  80                  	add		b	
+     121   00:0081                      													;a holds crc again
+     122   00:0081  2F                  	cpl												;!a
+saveloadgame.asm(123) : Label not found: saveload_buffer
+     123   00:0082  21 09 00            	ld		hl,saveload_buffer+8+1
+     124   00:0085  77                  	ld		[hl],a									;save crc. Includes random byte, gold bytes and quest_current_enemy and all its bits are upside down (cpl). Source code of this game is available 
+     125   00:0086                      													;so doesn't make sense to make up a complex algorithm to avoid cheating savegames
+saveloadgame.asm(126) : Label not found: player_deck_status
+     126   00:0086  21 00 00            	ld		hl,player_deck_status
+saveloadgame.asm(127) : Label not found: saveload_buffer
+     127   00:0089  11 0A 00            	ld		de,saveload_buffer+8+1+1
+     128   00:008C  01 66 00            	ld		bc,102
+     129   00:008F  ED B0               	ldir	
+     130   00:0091                      	
+saveloadgame.asm(131) : Label not found: saveload_buffer
+     131   00:0091  21 70 00            	ld		hl,saveload_buffer+8+1+1+102
+saveloadgame.asm(132) : Label not found: shop_coins
+     132   00:0094  3A 00 00            	ld		a,[shop_coins]
+     133   00:0097  77                  	ld		[hl],a
+     134   00:0098  23                  	inc		hl
+saveloadgame.asm(135) : Label not found: shop_coins
+     135   00:0099  3A 01 00            	ld		a,[shop_coins+1]
+     136   00:009C  77                  	ld		[hl],a
+     137   00:009D  23                  	inc		hl	
+saveloadgame.asm(138) : Label not found: quest_current_enemy
+     138   00:009E  3A 00 00            	ld		a,[quest_current_enemy]
+     139   00:00A1  77                  	ld		[hl],a
+     140   00:00A2                      	
+     141   00:00A2                      	;buffer ready
+     142   00:00A2                      
+     143   00:00A2  C9                  	ret
+
+    LABELS
+-------------------------------------------------
+00:00000000 X buffer2deck_status
+00:00000008   buffer2deck_status_validate_id_loop
+00:00000019   buffer2deck_status_crc_loop
+00:00000052   buffer2deck_status_crc_error
+00:00000055   buffer2deck_status_wrong_id
+00:00000058 X deck_status2buffer
+00:0000006E   deck_status2buffer_crc_loop
+
+
+ Output: saveloadgame.out
+-------------------------------------------------
+
+ Page: 00
+  Org: 00000000  Size: *  Used: 000000A3
+
+   Address   Length Align   Label
+   00000000     163         buffer2deck_status

@@ -497,7 +497,9 @@ BEGIN_GAME:
 	;call	setup_page3_activation
 
 	;call	set_new_palette_if_P_pressed
-	;call	check_cheat_mode
+
+	xor		a
+	ld		[cheat],a
 
 	call 	screen2x16
 	
@@ -526,8 +528,8 @@ BEGIN_GAME:
 
 	;call	show_all_sprites
 	;jr		$
-	xor		a
-	ld		[cheat],a
+	;xor		a
+	;ld		[cheat],a
 	call	init_vars
 
 	call	init_player_deck_status
@@ -1164,21 +1166,21 @@ paletteMSX1:
 		dw	$272,$373,$562,$674,$512,$266,$666,$777	
 
 */
-/*
+
 check_cheat_mode:
-	xor		a
-	ld		[cheat],a
+
 	
-	ld		hl,KEY_C 
-	call	get_keyboard 
+	ld		hl,KEY_ESC
+	call	get_keyboard
 	and		a
-	ret		z		
+	ret		z
+
 
 	ld		a,1
 	ld		[cheat],a
 
 	ret
-*/
+
 
 ;hl	dest
 ;a		lines
@@ -5190,17 +5192,22 @@ SONG_2:		;SHOP MUSIC
 	
 
 title_screen_tiles:
-	incbin	"binary_data/title_screen.bin.til.optimized.plet5"
+	;incbin	"binary_data/title_screen.bin.til.optimized.plet5"
+	incbin	"binary_data/coleco_title_screen.bin.pletter.til"
 title_screen_colors:
-	incbin	"binary_data/title_screen.bin.col.optimized.plet5"
+	;incbin	"binary_data/title_screen.bin.col.optimized.plet5"
+	incbin	"binary_data/coleco_title_screen.bin.pletter.col"
 battle_patterns:
-	incbin	"binary_data/battle_tiles.bin.til.optimized.plet5"
+	;incbin	"binary_data/battle_tiles.bin.til.optimized.plet5"
+	incbin	"binary_data/coleco_battle_tiles.bin.pletter.til"
 battle_patterns_colors:
-	incbin	"binary_data/battle_tiles.bin.col.optimized.plet5"
+	;incbin	"binary_data/battle_tiles.bin.col.optimized.plet5"
+	incbin	"binary_data/coleco_battle_tiles.bin.pletter.col"
 
 	
 shop_patterns:		
-	incbin	"binary_data/shop_tiles.bin.pletter.til"
+	;incbin	"binary_data/shop_tiles.bin.pletter.til"
+	incbin	"binary_data/coleco_shop_tiles.bin.pletter.til"
 finale_patterns:
 	incbin	"binary_data/finale.bin.til.plet5"
 finale_colors:	
@@ -5220,7 +5227,7 @@ begin_extra_code:
 save_game:
 	call	deck_status2buffer
 	ld		hl,saveload_buffer
-	ld		b,114	
+	ld		b,115	
 	ld		c,0
 .loop_save_game:
 	push	bc
@@ -5247,7 +5254,7 @@ save_game:
 
 load_game:	
 	ld		hl,saveload_buffer
-	ld		b,114	
+	ld		b,115	
 	ld		c,0
 .loop_load_game:
 	push	bc
@@ -5267,9 +5274,9 @@ load_game:
 	inc		c
 	djnz	.loop_load_game
 
-	call	buffer2deck_status
+	jp		buffer2deck_status
 
-	ret
+	;ret
 	
 	
 	

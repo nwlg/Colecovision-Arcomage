@@ -1094,13 +1094,13 @@ load_logo:
 	;patterns
 	ld		hl,logo_patterns
 	ld		de,CHRTBL+(1*8)
-	ld		bc,87*8
+	;ld		bc,87*8
 	call	DEPLET
 
 	;colors
 	ld		hl,logo_patterns_colors
 	ld		de,CLRTBL+(1*8)
-	ld		bc,87*8
+	;ld		bc,87*8
 	call	DEPLET
 
 	ret
@@ -1352,20 +1352,6 @@ ret_address_1:
 	call	#44
 	EI_M
 
-	ld		hl,title_screen_tiles
-	ld		a,[hl]
-	ld		[#7000],a
-	inc		hl
-	ld		a,[hl]
-	ld		[#7001],a
-	inc		hl
-	ld		a,[hl]
-	ld		[#7002],a
-	inc		hl
-	ld		a,[hl]
-	ld		[#7003],a
-	inc		hl
-
 
 ret_address_2:
 	call	restore_ram_page3
@@ -1379,6 +1365,9 @@ display_title_screen_loop:
 	call	get_keyboard
 	and		a
 	ret		nz
+	
+	
+	call	check_cheat_mode
 	
 	
 	jr		display_title_screen_loop
@@ -3767,8 +3756,8 @@ main_menu_display_options:
 	call	0x005c
 
 	ld		hl,main_menu_credits_txt			
-	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*13)-9
-	ld		bc,23
+	ld		de,NAMTBL+MMENU_FIRST_OPTION_START+(32*13)-9-3
+	ld		bc,23+5
 	call	0x005c
 
 
